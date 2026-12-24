@@ -11,6 +11,8 @@ const metal=(b,v,d,at=0)=>[1,1.483,1.932,2.546,3.27,4.61].forEach((k,i)=>tone(b*
 const pluck=(f,v,at=0,d=1.4,to)=>{tone(f,f*.998,d,v,'triangle',at,1,.003,to);tone(f*2.003,f*2,d*.5,v*.45,'sawtooth',at,0,.002,to);nz(f*6,f*3,.03,v*.5,2,'bandpass',at,0,.001,to)};
 const SCALE=[0,3,5,7,10];const note=(i,b=220)=>b*Math.pow(2,(SCALE[((i%5)+5)%5]+12*Math.floor(i/5))/12);
 let combo=0;
+const VOL={m:1,s:1,a:1};try{const v=JSON.parse(localStorage.getItem('sp_vol')||'{}');for(const k in VOL)if(v[k]>=0&&v[k]<=1.5)VOL[k]=+v[k]}catch{}
+
 const SFX={
  swing(h=1){nz(500*h,2600*h,.13,.22,1.4,'bandpass',0,0,.03);nz(3000,900,.12,.08,3,'bandpass',.05)},
  hit(cr,big){ // 살을 파고드는 저음 + 뼈 부서지는 중음 + 칼날 울림
@@ -44,5 +46,5 @@ function setMusic(k){const n=mNat();mWant=k==='town'?'t_'+n:k==='hunt'?'h_'+n:(R
 function mPlay(b,L,at,g0){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+L;s.connect(g).connect(mLP);g.gain.setValueAtTime(.0001,at);if(g0)g.gain.linearRampToValueAtTime(g0,at+1.2);s.start(at,.5);return{s,g}}
 const mStop=o=>{const t=AC.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.45);o.s.stop(t+2.6)};
 function music(){heat=Math.max(0,heat-.0022);if(!AC)return;if(!mLP){mLP=AC.createBiquadFilter();mLP.type='lowpass';mLP.frequency.value=18000;mus.disconnect();mus.connect(out);mLP.connect(mus)}
- const t=AC.currentTime,c=music.cur;if(t-mTm>.25){mTm=t;const calm=mNow[0]==='h'&&heat<.2;mus.gain.setTargetAtTime(document.hidden?0:mNow[0]==='t'?.55:calm?.5:.66,t,calm?1.2:.3);if(c&&c.st)c.st.g.gain.setTargetAtTime(heat>.3?.8:.0001,t,heat>.3?.35:1.8)}
+ const t=AC.currentTime,c=music.cur;if(t-mTm>.25){mTm=t;const calm=mNow[0]==='h'&&heat<.2;mus.gain.setTargetAtTime(document.hidden?0:VOL.m*(mNow[0]==='t'?.55:calm?.5:.66),t,calm?1.2:.3);if(c&&c.st)c.st.g.gain.setTargetAtTime(heat>.3?.8:.0001,t,heat>.3?.35:1.8)}
  if(TRK[mWant]&&mWant!==mNow&&!music.b){music.b=1;const k=mWant,sk=k[0]==='h'&&S?'s_'+k[2]+S.cls:null;Promise.all([track(k),sk&&TRK[sk]?track(sk).catch(()=>null):null]).then(([b,sb])=>{const at=AC.currentTime+.06,n=mPlay(b,TRK[k],at,1);if(sb)n.st=mPlay(sb,TRK[sk],at,0);if(c){mStop(c);c.st&&mStop(c.st)}music.cur=n;mNow=k}).catch(()=>{}).then(()=>{setTimeout(()=>music.b=0,1200)})}}
