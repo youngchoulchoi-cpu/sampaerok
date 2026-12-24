@@ -9,7 +9,7 @@
   const no=lk?(i>8?RSK[i-9]+'차 환생에 배웁니다':REQ[i]+'레벨에 배웁니다'):U&&P.ug<100?`투지 ${Math.floor(P.ug)}/100`:cd?`${cd}초 뒤에 다시 쓸 수 있습니다`:!U&&P.mp<q[2]?'기력이 부족합니다':'';
   return box(q[0],k,d[0],`<div class="ts">${x.join('')}</div>${no?`<p class="no">${no}</p>`:''}`)};
  const T_={atk:()=>box('공격','Space','가까운 적을 공격합니다. 누르고 있으면 계속 공격합니다.'),ult:()=>skTip(ULT,'E'),dodge:()=>box('회피','Shift','구르며 공격을 피합니다.',P.dgc>0?`<p class="no">${Math.ceil(P.dgc)}초 뒤에 다시 쓸 수 있습니다</p>`:''),pot:()=>box('회복약','Q','마시면 체력을 회복합니다.',`<div class="ts">${tg('보유 '+fmt(S.pot)+'개')}</div>`),auto:()=>box('자동 사냥','F','임무에 맞는 사냥터로 가서 알아서 싸웁니다.',`<p class="${auto?'ok':'no'}">${auto?'켜짐':'꺼짐'}</p>`),ss:()=>box(shN(),'T',shT()+'. 공격할 때마다 1개씩 씁니다.',`<div class="ts">${tg('보유 '+fmt(S.shot)+'개')}</div><p class="${S.son?'ok':'no'}">${S.son?'켜짐':'꺼짐'}</p>`),mnt:()=>box('탈것 타기·내리기','Z')};
- const MK={'m-bag':'B','m-skill':'K','m-raid':'L','m-map':'M','m-rank':'P','m-set':'O','m-chat':'Enter','m-party':'N','m-pvp':'V',mini:'M',me:'H','m-fun':'J',pkm:'X'};
+ const MK={'m-bag':'B','m-skill':'K','m-raid':'L','m-map':'M','m-rank':'P','m-set':'O','m-chat':'Enter','m-party':'N','m-pvp':'V',mini:'M',me:'H','m-fun':'J','m-cube':'U',pkm:'X'};
  const SEL='#act button,#slots button,#bd .skr .orb,#menu button,#mini,#mnt,#me,#pkm';
  const html=e=>{if(!S||!started)return'';const m=/^s([0-3])$/.exec(e.id);if(m)return skTip(S.sk.q[+m[1]],+m[1]+1);if(e.dataset.a==='slot')return skTip(S.sk.q[+e.dataset.k],+e.dataset.k+1);if(e.closest('.skr'))return skTip([...e.closest('#bd').querySelectorAll('.skr')].indexOf(e.closest('.skr')));if(T_[e.id])return T_[e.id]();const n=e.getAttribute('aria-label')||e.dataset.n;return n?box(n,MK[e.id]):''};
  let el=null,px=0,py=0,last='',ht=0;

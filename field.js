@@ -5,7 +5,7 @@ const pwLv=(l,r)=>(l+8)*(1+.25*(r||0)),pkLv=q=>(q.lv>=5||q.rb>0)&&(S.lv>=5||S.rb
 function pkOk(q){return pkLv(q)&&!ptIn(q)&&(q.nat!==S.nat||!!S.pm||hosOn(q))}
 // 상대가 보낸 피해를 받을지: 적국이거나, 상대나 내가 무차별이거나, 내가 먼저 때린 상대
 function pkTake(o){return pkLv(o)&&!ptIn(o)&&(o.nat!==S.nat||!!(o.pv&&o.pv.pm)||!!S.pm||(P.atkd[o.peer]||0)>now)}
-function pkHurt(o,d,id){if(P.dead)return;d*=clamp(Math.pow(pwLv(S.lv,S.rb)/pwLv(o.lv,o.rb),.75),.02,4);const c=Math.min(d,P.cap);if(c<1)return;P.cap-=c;if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;hurt(c+st.def*.5,id)}
+function pkHurt(o,d,id){if(P.dead)return;const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);const c=R_>1.3?Math.min(d,st.hp*Math.min(1.2,.5*R_)):Math.min(d,P.cap);if(c<1)return;P.cap=Math.max(0,P.cap-c);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;hurt(c+st.def*.5,id)}
 function pkGo(o){if(P.dead)return;const f=tgt!==o;tgt=o;P.chase=1;P.hunt=o.peer;path=[];dest=null;if(f)SFX.ui()}
 function pkForce(o){$('pvs').hidden=true;if(!S.pm&&o.nat===S.nat&&!hosOn(o))pkSet(1);pkGo(o)}
 function pkSet(v){S.pm=v?1:0;dirty=1;log(v?'무차별: 파티원을 뺀 모두를 공격합니다. 싸울 뜻이 없는 같은 나라 유저를 쓰러뜨리면 전공을 잃고 이름이 붉어집니다.':'전쟁: 적국만 공격합니다.');pkBtn();save()}
@@ -60,7 +60,7 @@ function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=d
  player=dt=>{p0(dt);if(S)ui(dt);if(!P.dead)P.pvd=0};
  // 죽음: 누구에게 졌는지 기록
  hurt=(d,f)=>{const dead=P.dead;h0(d,f);if(!dead&&P.dead&&!PV.on&&f&&peers.has(f)){const o=peers.get(f),r=pkScore(o,0);P.pvd=1;P.dead=Math.max(P.dead,7);P.hunt='';toast(`${o.name} 님에게 패배${r?` · ${r}점`:''}`);save();fk=''}};
- deal=(m,mul,o)=>{if(m.br&&m.inv>0&&!(m.dead)){num(m.x,hgt(m.x,m.z)+2.4,m.z,'회피','#9fe8ff',17);return}if(m.peer&&!PV.on)P.atkd[m.peer]=now+60;return d0(m,mul,o)};
+ deal=(m,mul,o)=>{if(m.br&&m.inv>0&&!(m.dead)){num(m.x,hgt(m.x,m.z)+2.4,m.z,'회피','#9fe8ff',17);return}if(m.peer&&!PV.on){P.atkd[m.peer]=now+60;const a=P.pk&&P.pk[m.peer]||0,r=d0(m,mul,o),d=(P.pk&&P.pk[m.peer]||0)-a;if(d>0)ghHit(m,d,a);return r}return d0(m,mul,o)};
  pvKill=(o,k)=>{const bad=o.nat===S.nat&&!(o.pv&&(o.pv.pm||o.pv.red))&&!hosOn(o);k0(o,k);const d=pkScore(o,1);later(()=>toast(`${o.name} 처치${d?` · +${d}점`:''}`),.05);wave(o.x,o.z,6,0xffb050,.6);if(bad){S.honor=Math.max(0,S.honor-30);S.red=Date.now()+600000;log('싸울 뜻이 없는 같은 나라 유저를 쓰러뜨려 전공 30을 잃고, 10분 동안 이름이 붉어집니다.')}if(typeof fnc==='function')fnc('foe');P.hunt='';save(1)};
  unitTick=(u,dt)=>u.br&&!PV.on?u.br(u,dt):ut0(u,dt);
  advAct=(a,k)=>{if(a==='pkm'){pkSet(+k);open('pvp');return true}if(a==='pkg'){const q=pkList().find(q=>q.k===k);if(q&&!q.safe){shut();if(q.o.peer)pkGo(q.o);else{tgt=q.o;P.chase=1;if(q.d>24)route(q.o.x,q.o.z,10)}}else open('pvp');return true}return a0(a,k)};
@@ -71,3 +71,11 @@ function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=d
 
 /* 다른 창을 보는 동안에도 전장에 남아 있음: 받은 피해·부활·접속 정보를 계속 처리 (멈춘 채 안 죽는 일을 막음) */
 {let last=0;setInterval(()=>{if(!started||!S||!document.hidden){last=0;return}const t=performance.now(),dt=last?Math.min(2,(t-last)/1000):1;last=t;if(t-(P.vis||0)<700)return;now+=dt;P.cap=Math.min(st.hp*.45,P.cap+st.hp*.22*dt);P.inv=Math.max(0,(P.inv||0)-dt);if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;P.pvd=0;home();P.hp=st.hp*.6;P.mp=st.mp;if(P.m){P.m.dead=0;resetAnim(P.m)}dirty=1}}else{const s=inBase(P.x,P.z,S.nat);P.hp=Math.min(st.hp,P.hp+st.hp*(s?.07:.008)*dt)}lastS=-9;pushP()},500);const t0=tick;tick=dt=>{P.vis=performance.now();t0(dt)}}
+
+/* 자리를 비워 멈춘 상대(휴대폰 화면 꺼짐, 다른 앱 사용): 피해에 응답이 없으면 내 화면에서 직접 쓰러뜨림 */
+const ghMx=o=>(CLS[o.job||o.cls].hp+o.lv*30)*1.9*(1+.25*(o.rb||0));
+function ghHit(o,d,a){const R_=pwLv(S.lv,S.rb)/pwLv(o.lv,o.rb);if(!o.g0){o.g0=now;o.gd=0;o.ga=a}o.gd+=d*clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4)/ghMx(o)}
+{const on0=onPeers,p0=player,ov0=overlay;let t=0;const clr=o=>{o.g0=0;o.gd=0;o.fz=0;o.gk=0};
+ onPeers=ch=>{const keep=new Map();for(const[k,o]of peers)keep.set(k,o.sg);on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;const sg=[q.x,q.z,q.r,q.a,q.h].join();o.rh=o.hp;if(keep.get(p.peer)!==undefined&&keep.get(p.peer)!==sg)clr(o);o.sg=sg;if(o.fz)o.hp=o.gk?0:Math.max(0,o.rh-o.gd)}};
+ player=dt=>{p0(dt);if((t-=dt)>0||!S)return;t=.15;for(const o of peers.values()){if(!o.g0)continue;if(o.gk){if(now-o.gk>14){clr(o);o.hp=o.rh||1}continue}if(!(P.atkd[o.peer]>now+54)){clr(o);o.hp=o.rh===undefined?o.hp:o.rh;continue}if(!o.fz&&now-o.g0>2.4&&!PV.on)o.fz=1;if(!o.fz)continue;o.hp=Math.max(0,(o.rh===undefined?1:o.rh)-o.gd);if(o.hp>0)continue;o.gk=now;if(P.pk)P.pk[o.peer]=o.ga;dirty=1;const n=pvS().day.o[o.name+o.nat]||0;SFX.kill(5);pillar(o.x,o.z,1.5,9,0xff3a20,1);log(`자리를 비운 ${o.name} 님을 쓰러뜨렸습니다.`);if(n<5){S.pk++;gain(80*o.lv,40*o.lv);qhit('pk')}pvKill(o,o.pv?o.pv.k:0);if(tgt===o)tgt=null}};
+ overlay=dt=>{ov0(dt);if(!started||PV.on)return;for(const q of peers.values())if(q.fz&&!q.gk&&Math.hypot(q.x-P.x,q.z-P.z)<40){const p=proj(q.x,hgt(q.x,q.z)+2.1+(q.mt?.8:0),q.z);if(p)text('자리 비움',p[0],p[1]-23,13,'#c8d0de')}}}
