@@ -1,11 +1,13 @@
 /* 외형: 성별·키·덩치·어깨·얼굴형·이목구비·머리·눈썹·수염·피부. 값은 정수 30칸으로 저장하고 접속 정보로 나눔 */
 const LKN=['s','h','b','w','f','hs','hc','sk','ec','br','be','ag','mk','kn'],LKV=['jaw','chin','cheek','bone','esz','eta','egap','eop','nw','nh','nl','mw','lip','mc','ba','age'];
 const LKF=['기본형','둥근형','각진형','다이아형','아래넓은형','브이라인','긴 네모형','달걀형'],LKFK=[0,'round','square','diamond','tri','inv','rect','oval'];
-const LKHC=[['칠흑',0x17141a],['흑갈색',0x2c1c14],['밤색',0x4f2e1a],['갈색',0x7a4a28],['적갈색',0x7a2c16],['진홍',0xa81c1c],['금색',0xd0a050],['은회색',0xa8b0ba],['백발',0xeeeae2],['쪽빛',0x24386e],['보라',0x5c2f80],['청록',0x1e6e70]],LKSK=[['아주 밝음',1.09,1.07,1.08],['밝음',1.04,1.03,1.03],['보통',1,1,1],['건강함',.9,.84,.79],['구릿빛',.77,.67,.59],['짙음',.56,.45,.38]],LKEC=[['갈색',0x5a2c12],['흑색',0x1c1210],['호박색',0xc07818],['푸른색',0x3a7ad0],['초록색',0x3c9450],['은색',0xa8b4c0],['붉은색',0xc82418],['보라',0x8a48d0]];
+const LKHC=[['칠흑',0x17141a],['흑갈색',0x2c1c14],['밤색',0x4f2e1a],['갈색',0x7a4a28],['적갈색',0x7a2c16],['진홍',0xa81c1c],['금색',0xd0a050],['은회색',0xa8b0ba],['백발',0xeeeae2],['쪽빛',0x24386e],['보라',0x5c2f80],['청록',0x1e6e70]],LKSK=[['아주 밝음',1.09,1.07,1.08],['밝음',1.04,1.03,1.03],['보통',1,1,1],['건강함',.9,.84,.79],['구릿빛',.77,.67,.59],['짙음',.56,.45,.38]],LKEC=[['갈색',0x3e2413],['흑색',0x1c1210],['호박색',0xc07818],['푸른색',0x3a7ad0],['초록색',0x3c9450],['은색',0xa8b4c0],['붉은색',0xc82418],['보라',0x8a48d0]];
 const LKH=['짧은 머리','단정한 머리','가르마','헝클 머리','단발','층진 단발','긴 생머리','묶은 머리','땋은 머리','곱슬머리'],LKB=['없음','콧수염','턱수염','콧수염과 턱수염','덥수룩한 수염','까칠한 수염'],LKM=['없음','칼자국','전투 문양','눈화장','이마 꽃무늬','입술 연지','꽃무늬와 연지'];
 const lkI=(v,a,b,d)=>{v=Math.round(+v);return isFinite(v)?clamp(v,a,b):d};
 function lkRead(a){if(!Array.isArray(a)||a.length<14)return null;const R=[[0,1],[-10,10],[-10,10],[-10,10],[0,7],[-1,10],[0,11],[0,5],[0,7],[-1,7],[0,5],[0,1],[0,6],[0,1]],o={};LKN.forEach((k,i)=>o[k]=lkI(a[i],R[i][0],R[i][1],R[i][0]<0&&i>4?-1:0));o.v=LKV.map((_,i)=>lkI(a[14+i],-10,10,0));return o}
 const lkPack=o=>[...LKN.map(k=>o[k]),...o.v],lkDef=(s,n)=>({s,h:0,b:0,w:0,f:0,hs:-1,hc:n==='j'?0:1,sk:2,ec:0,br:-1,be:0,ag:0,mk:0,kn:s?0:1,v:LKV.map(()=>0)});
+// 꾸미지 않은 사람의 얼굴: 나라와 직업마다 다른 고해상도 얼굴을 기본으로 줌
+const lkAuto=(n,c,j)=>{const f=c===0&&j!==3?0:1,i='kcj'.indexOf(n)*3+(j||c),M=[[-1,5,[3,2,-1,2,2,2,0,1,-1,1,0,0,1,0,2,0],0,6],[6,7,[4,3,-2,3,1,3,0,0,0,1,1,0,1,-1,3,0],3,2],[7,0,[2,3,-2,3,2,4,0,1,-1,1,0,0,1,0,2,0],5,6],[2,5,[5,3,-1,3,1,2,0,0,1,1,0,1,0,0,4,0],1,2]],F=[[7,7,[-3,-1,1,2,4,2,0,2,-3,0,-1,-1,3,1,0,0],0,3],[6,5,[-4,-1,0,3,4,4,0,2,-3,1,-1,0,3,1,0,0],0,1],[8,7,[-2,0,1,1,5,1,0,3,-3,0,-2,-1,2,2,0,0],0,3],[8,5,[-3,0,1,2,4,3,0,2,-2,0,-1,0,4,1,0,0],0,3]],q=(f?F:M)[i%4],o=lkDef(f,n);o.hs=q[0];o.kn=q[0]===-1?1:0;o.f=q[1];o.v=q[2].slice();o.be=q[3];o.br=q[4];o.sk=2;o.hc=n==='j'?0:i%3===2?1:0;return lkPack(o)};
 const LKG={},lkJson=n=>LKG[n]||(LKG[n]=fetch(n+'.json').then(r=>r.json()).then(j=>{const d={S:j.S,k:j.k,p:{}};for(const m in j.p)d.p[m]=j.p[m].map(([s,b])=>{const t=atob(b),a=new Int8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i)<<24>>24;return[s,a]});return d}).catch(e=>{delete LKG[n];throw e}));
 const lkMorph=ap=>{const l=[];if(ap.f)l.push([LKFK[ap.f],.92]);LKV.forEach((k,i)=>{const v=ap.v[i]/10;if(v)l.push([k+(v>0?'+':'-'),Math.abs(v)])});return l};
 /* 재질: 얼굴은 고해상도 그림을 덧입히고 수염·흉터·화장을 섞음 */
@@ -20,6 +22,10 @@ float h=clamp(max(max(a.x*bw.x,a.y*bw.y),a.z*bw.z),0.,1.);c=mix(c,bc,h*.93);lkS=
  else if(kind==='hair'){r=new T.MeshStandardMaterial({map:tex(`hg${ap.hs}.webp`),alphaTest:.42,side:T.DoubleSide,roughness:[2,9].includes(ap.hs)?.72:.42,metalness:.04,color:hc.clone().multiplyScalar(1.9)})}
  else if(kind==='knot')r=new T.MeshStandardMaterial({color:hc.clone().multiplyScalar(.75),roughness:.45});
  else r=new T.MeshStandardMaterial({map:tex(kind==='lash'?'lash.webp':ap.br>=0?`brow${['006','002','009','001','003','005','008','011'][ap.br]}.webp`:'brow001.webp',1),transparent:true,alphaTest:.08,depthWrite:false,roughness:1,color:kind==='lash'?0x100c0a:hc.clone().multiplyScalar(.8),polygonOffset:true,polygonOffsetFactor:-2});
+ {const f0=r.onBeforeCompile,lit=c=>`#include <lights_fragment_end>\n#if NUM_DIR_LIGHTS>0\n{vec3 Lk=directionalLights[0].direction,Lc=directionalLights[0].color;${c}}\n#endif`;
+ // 살결은 그늘 경계에 붉은 기운, 머리카락은 결을 따라 흐르는 윤기, 눈썹은 살 위로 살짝 띄움
+ if(kind==='skin'){r.onBeforeCompile=q=>{f0(q);q.fragmentShader=q.fragmentShader.replace('#include <lights_fragment_end>',lit('float nl=dot(normal,Lk);reflectedLight.directDiffuse+=material.diffuseColor*Lc*vec3(.030,.009,.005)*smoothstep(-.35,.1,nl)*(1.-smoothstep(.1,.7,nl));'))};r.customProgramCacheKey=()=>'lk_skin'}
+ if(kind==='brow'){r.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 pz=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.012,1.);gl_Position.z=pz.z/pz.w*gl_Position.w;}')};r.customProgramCacheKey=()=>'lk_brow'}}
  r.side=T.DoubleSide;r.vertexColors=!['eye','brow','lash'].includes(kind);r.envMapIntensity=.8;return LKM_[key]=r}
 /* 얼굴 꼭짓점 옮기기 */
 function lkGeo(src,S,add){const p=src.attributes.position,n=p.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=p.getX(i);a[i*3+1]=p.getY(i);a[i*3+2]=p.getZ(i)}add(a,1/S);const g=new T.BufferGeometry();for(const k in src.attributes)if(k!=='position')g.setAttribute(k,src.attributes[k]);g.setAttribute('position',new T.BufferAttribute(a,3));g.setIndex(src.index);return g}
@@ -27,7 +33,9 @@ const lkS_=q=>q.skeleton.boneInverses[0].elements;
 async function lkLoad(ap){const f=ap.s?'f':'m',m=lkMorph(ap).length;return Promise.all([m?lkJson('face_'+f):null,ap.hs>=0&&ap.hs<10||ap.br>=0?loadG('hair'+f):null])}
 function lkApply(o,ap,[face,hair]){const P=o.parts,f=ap.s,L=lkMorph(ap);o.ap=ap;o.lk=lkPack(ap).slice(4).join('.');
  if(!o.lk0){o.lk0={head:[...P.head.children],hair:P.hair.isSkinnedMesh?[P.hair]:[...P.hair.children],geo:new Map()};for(const q of o.lk0.head)o.lk0.geo.set(q,q.geometry)}
- const D=(m,a,k)=>{if(face)for(const[n,w]of L){const i=face.k.indexOf(n);if(i<0||!face.p[m])continue;const[s,d]=face.p[m][i],t=s*w*k;for(let j=0;j<d.length;j++)a[j]+=d[j]*t}};
+ const D=(m,a,k)=>{if(!face)return;const M=m==='skin'?skull():null;for(const[n,w]of L){const i=face.k.indexOf(n);if(i<0||!face.p[m])continue;const[s,d]=face.p[m][i],t=s*w*k;for(let j=0;j<d.length;j++)a[j]+=d[j]*t*(M?M[j/3|0]:1)}};
+ // 얼굴형을 바꿔도 머리카락에 덮이는 정수리와 뒤통수는 그대로 둠
+ const skull=()=>{if(o.lk0.sk)return o.lk0.sk;const q=o.lk0.head.find(q=>(q.userData.mt0||q.userData.mt)==='skin'),F=lkS_(q),p=o.lk0.geo.get(q).attributes.position,N=p.count,w=new Float32Array(N);let T_=-9,a=9,b=-9;for(let i=0;i<N;i++)T_=Math.max(T_,p.getY(i)*F[5]+F[13]);for(let i=0;i<N;i++)if(p.getY(i)*F[5]+F[13]>T_-.14){const z=p.getZ(i)*F[10]+F[14];a=Math.min(a,z);b=Math.max(b,z)}const c=(a+b)/2;for(let i=0;i<N;i++){const y=T_-(p.getY(i)*F[5]+F[13]),z=p.getZ(i)*F[10]+F[14]-c;w[i]=ss(.045,.095,y)*(1-(1-ss(-.02,.035,z))*(1-ss(.14,.19,y)))}return o.lk0.sk=w};
  for(const q of[...P.head.children])if(q.userData.lkx)P.head.remove(q);
  for(const q of o.lk0.head){const m=q.userData.mt0||(q.userData.mt0=q.userData.mt),g=o.lk0.geo.get(q);q.geometry=L.length&&face?lkGeo(g,lkS_(q)[0],(a,k)=>D(m,a,k)):g;q.userData.mt='ap:'+m}
  for(const q of P.hands.isSkinnedMesh?[P.hands]:P.hands.children)if((q.userData.mt0||q.userData.mt)==='skin'){q.userData.mt0='skin';q.userData.mt='ap:skin'}
