@@ -14,7 +14,7 @@ const RWL=[
  {n:'산허리',s:'l',k:[2,4],p:2.5,o:{hp:20,df:15}},{n:'거인의 숨',s:'l',k:[9,10],p:4,o:{hp:32,ls:2.5,df:12},u:[2]},{n:'용의 심장',s:'l',k:[15,17],p:5,o:{hp:50,ak:16,ls:3},u:[10]},
  {n:'밤안개',s:'k',k:[5,1],p:2.5,o:{ev:6,ms:6}},{n:'달그림자',s:'k',k:[12,7],p:4,o:{ev:8,cl:8,hp:18},u:[4]},{n:'천의',s:'k',k:[14,19],p:5,o:{ev:10,cl:14,df:35,hp:25},u:[5,3]}];
 const rwG=q=>q.p<3?3:4,skRun=i=>i.rw!==undefined||!!(i.k&&i.k.some(x=>x)),skCost=i=>Math.round(400*Math.pow((i.k||[]).length+1,2)*(1+i.r*.6)*(1+gLv(i)/40)),skOut=i=>Math.round(600*(i.k||[]).filter(x=>x).length*(1+gLv(i)/40));
-const rune=(k,own)=>{const u=runeImg(k);return`<i class="rn t${rnT(k)}${own===0?' no':''}"><img alt="" data-rn="${k}" ${u?`src="${u}" style="opacity:1"`:''}><b>${RN[k][0]}</b></i>`},skRow=i=>i.k&&i.k.length?`<div class="skr_">${i.k.map(k=>k?rune(k):'<i class="rn em"></i>').join('')}</div>`:'';
+const rune=(k,own)=>{const u=runeImg(k);return`<i class="rn t${rnT(k)}${own===0?' no':''}" style="--g:#${new T.Color(RSK3[k][1]).lerp(new T.Color(1,1,1),.35).getHexString()}"><img alt="" data-rn="${k}" ${u?`src="${u}" style="opacity:1"`:''}><b>${RN[k][0]}</b></i>`},skRow=i=>i.k&&i.k.length?`<div class="skr_">${i.k.map(k=>k?rune(k):'<i class="rn em"></i>').join('')}</div>`:'';
 const skDots=i=>`<i class="skd">${i.k.map(k=>`<em class="${k?'f t'+rnT(k):''}"></em>`).join('')}</i>`;
 /* 룬 얻기 */
 function rPop(k){const u=runeImg(k);if(!u){later(()=>rImg[k]&&rPop(k),.6);return}const o=$('rpop');o&&o.remove();const e=document.createElement('div');e.id='rpop';e.style.setProperty('--c',RNC[rnT(k)]);e.innerHTML=`<img alt="" src="${u}"><b>「${RN[k][0]}」</b><small>${RN[k][1]}</small>`;$('hud').append(e);setTimeout(()=>e.remove(),1950)}
