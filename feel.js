@@ -60,7 +60,7 @@ function mkQuest(){const l=S.lv,n=S.q||0,x=(k)=>Math.round(need(l)*k+20),g=k=>Ma
 function quest(){if(S.qd&&S.qd[0]==='war')S.qd[3]='요새 점령·수비 또는 적 40명';if(!S.qd||!Array.isArray(S.qd)||S.qd.length<6){S.qd=mkQuest();S.qn=Math.min(S.qn||0,0)}return S.qd}
 // 레벨이 올라 사냥터 등급이 바뀌면 임무와 목적지를 새 사냥터로 바꿈
 function onLevel(){const t=tierI(S.lv);if(S.ti===t)return;const up=S.ti!==undefined&&t>S.ti;S.ti=t;retier();if(!up)return;const q=quest(),z=huntZone();if(q[0]==='k'){const r=Math.min(q[2]-1,S.qn||0);S.qd=mkQuest();if(S.qd[0]==='k')S.qn=Math.min(S.qd[2]-1,r)}toast(`새 사냥터: ${z.n}`);log(`레벨에 맞는 사냥터가 열렸습니다. ${z.n} · 권장 ${z.lv}레벨`);if(auto&&!RD.on){tgt=null;path=[];huntGo()}hud()}
-const goal=()=>{const q=quest();if(q[0]==='k')return huntZone(q[1]);return huntZone(q[0]==='pk'?Math.max(2,TIERS[tierI(S.lv)][1]):undefined)};
+let goal=()=>{const q=quest();if(q[0]==='k')return huntZone(q[1]);return huntZone(q[0]==='pk'?Math.max(2,TIERS[tierI(S.lv)][1]):undefined)};
 function huntGo(){if(RD.on)return;const q=quest();if(q[0]==='b'){const b=bossUp();if(b)return route(b.x,b.z,9)}if(q[0]==='war')return Math.hypot(P.x,P.z)>4&&route(0,0,3);const z=goal();if(Math.hypot(P.x-z.x,P.z-z.z)>z.r*.95)route(z.x,z.z,z.r*.55)}
 // 자동 사냥 중에는 목적지에서만 새 적을 고르고, 가는 길에는 덤비는 적만 상대
 function autoPick(){if(RD.on)return near(30);const q=quest();if(q[0]==='war')return near(14);if(q[0]==='b'){const b=bossUp();if(b&&td(b)<24)return b}const z=goal();if(Math.hypot(P.x-z.x,P.z-z.z)<z.r*1.1)return near(26);const a=near(9);return a&&(a.agr||a.peer||a.boss)?a:null}
