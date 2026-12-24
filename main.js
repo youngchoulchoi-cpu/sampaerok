@@ -49,7 +49,7 @@ function unitTick(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=
  if(u.o&&u.o.g.visible){const k=u.push||0;if(k>0){u.push=Math.max(0,k-dt*5);slide(u,u.px*k*dt*7,u.pz*k*dt*7,.4)}u.o.g.position.set(u.x,hgt(u.x,u.z),u.z);u.o.g.rotation.y=u.r;feelUnit(u,dt);const sp=Math.hypot(u.x-q.x,u.z-q.z)/dt;u.sp0+=((mv?sp:0)-u.sp0)*Math.min(1,dt*9);if(dp<30||(now*30|0)%2)anim(u.o,u.sp0,now,dp<30?dt:dt*2)}}
 function hitBy(u){const c=u.opt.cls;if(!u.o)return;if(c===0){strike(u.o,'sword',1.9,.3);SFX.swing(.8);later(()=>{if(!u.dead&&Math.hypot(P.x-u.x,P.z-u.z)<3.4)hurt(u.atk*rnd(.85,1.15))},.3);const y=hgt(u.x,u.z);later(()=>slash(u.x,y+1.2*(u.scale||1),u.z,1.7,u.r,.25,u.npc?NAT[u.nat].c:0xffb090,.2),.24)}else{strike(u.o,'shoot',1.2);if(c===1)u.o.bow=.45;SFX.arrow();const a=V(u.x,hgt(u.x,u.z)+1.4,u.z);shot(a,()=>V(P.x,hgt(P.x,P.z)+1.1,P.z),c===1?0xffffff:NAT[u.nat].c,{arrow:c===1,n:1,size:.2},()=>hurt(u.atk*rnd(.8,1.05)))}}
 /* ───────── 전투 ───────── */
-const foePeer=q=>PV.on?pvpFoe(q):!pvpBusy(q)&&!RD.on&&!q.raid&&pkOk(q)&&!inBase(q.x,q.z,q.nat)&&!inBase(P.x,P.z,S.nat)&&q.hp>0;
+const foePeer=q=>PV.on?pvpFoe(q):!pvpBusy(q)&&!RD.on&&!q.raid&&pkOk(q)&&(sgOpen(q)||!inBase(q.x,q.z,q.nat)&&!inBase(P.x,P.z,S.nat))&&q.hp>0;
 const side_=(x,z)=>{if(x>500)return 'r';const d=Math.hypot(x,z);if(d<30.5)return 'f';if(d<40)return 'b';if(d>189)return 'x';for(const k of NK)if(Math.hypot(x-NAT[k].x,z-NAT[k].z)<23.500)return k;return 'o'},reach=m=>side_(m.x,m.z)===side_(P.x,P.z);
 const td=m=>Math.hypot(m.x-P.x,m.z-P.z)-(m.boss?m.scale*.55:.35),gone=m=>!m||m.dead||(m.peer&&!peers.has(m.peer));
 function near(r=22){let b=null,d=r;for(const m of units)if(!m.dead&&(reach(m)||td(m)<3.5)){const k=td(m)-(m.agr?7:0)-(quest()[0]==='pk'&&m.npc?5:0);if(k<d)d=k,b=m}for(const q of peers.values())if(foePeer(q)&&td(q)<Math.min(d,14))d=td(q),b=q;for(const q of BS)if(!q.dead&&!q.shield&&td(q)<r&&(!b||quest()[0]==='b'||RD.on))b=q;return b}
@@ -186,7 +186,7 @@ function onPeers(ch){const seen=new Set();for(const p of ch.peers){if(p.sameTab|
   if(q.m&&typeof q.m.t==='string'&&q.m.n!==o.say){o.say=q.m.n;const t=q.m.t.slice(0,60);o.bub=[t,now+6];log(o.name+': '+t,1)}
   mountPeer(o,q.v);wallPeer(p.peer,q.W);peerBoss(p.peer,o,q);
   // PK: 상대가 나에게 준 누적 피해를 반영 (한 번에 최대 체력의 35%까지)
-  const g=q.g&&typeof q.g==='object'?nn(q.g[MYP()],0,1e9):0;if(g>(o.hit||0)){const d=g-(o.hit||0);if(pkTake(o)&&!inBase(P.x,P.z,S.nat)&&Math.hypot(o.tx-P.x,o.tz-P.z)<30)pkHurt(o,d,p.peer)}o.hit=g;
+  const g=q.g&&typeof q.g==='object'?nn(q.g[MYP()],0,1e9):0;if(g>(o.hit||0)){const d=g-(o.hit||0);if(pkTake(o)&&(sgOpen(o)||!inBase(P.x,P.z,S.nat))&&Math.hypot(o.tx-P.x,o.tz-P.z)<30)pkHurt(o,d,p.peer)}o.hit=g;
   if(q.y&&q.y.n!==o.kx){o.kx=q.y.n;if(q.y.p===MYP()&&o.lastHit&&now-o.lastHit<12){S.pk++;const hn=o.nat!==S.nat?15:0;S.honor+=hn;log(`${o.name} 님을 쓰러뜨렸습니다.${hn?' 전공 +15':''}`);SFX.kill(5);SFX.gong(.8);pillar(o.x,o.z,1.5,9,0xff3a20,1);gain(80*o.lv,40*o.lv);qhit('pk');rank()}}
   if(Array.isArray(q.o)&&q.o[0]===war.ep&&nn(q.o[1],0,Date.now()+60000)>(war.seen||0)&&q.o[1]>(P.capT||0)){war.seen=q.o[1];if(war.own!==o.nat)capture(o.nat,0)}}
  peers.forEach((o,k)=>{if(!seen.has(k)){o.m&&sc.remove(o.m.g);o.m&&dropTrail(o.m);peers.delete(k)}});$('net').textContent=peers.size?`${peers.size+1}명 접속 중`:'혼자 접속 중'}
