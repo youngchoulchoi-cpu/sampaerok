@@ -39,12 +39,12 @@ const SFX={
 function drum(at,v,to){tone(96,41,.38,v*.85,'sine',at,1,.002,to);nz(900,120,.07,v*.35,.8,'lowpass',at,0,.001,to)}
 const tick2=(at,v)=>nz(3800,2600,.035,v*.16,2,'bandpass',at,0,.001,mus);
 // 직접 작곡한 음악: 나라마다 본성·사냥 곡이 다르고, 전투가 붙으면 직업별 연주가 같은 박자로 겹쳐짐
-const TRK=/*TRK*/{"t_k":64.0,"t_c":61.276599,"t_j":61.538458,"h_k":64.0,"h_c":66.206893,"h_j":61.714286,"war":60.0,"boss":58.181814,"s_k0":16.0,"s_k1":16.0,"s_k2":16.0,"s_c0":16.551723,"s_c1":16.551723,"s_c2":16.551723,"s_j0":20.571429,"s_j1":20.571429,"s_j2":20.571429},MB=new Map();let heat=0,mNow='',mLP,mWant='t_k',mTm=0;
+const TRK=/*TRK*/{"t_k":64.0,"t_c":61.276599,"t_j":61.538458,"h_k":64.0,"h_c":66.206893,"h_j":61.714286,"war":60.0,"title":67.5,"boss":58.181814,"s_k0":16.0,"s_k1":16.0,"s_k2":16.0,"s_c0":16.551723,"s_c1":16.551723,"s_c2":16.551723,"s_j0":20.571429,"s_j1":20.571429,"s_j2":20.571429},MB=new Map();let heat=0,mNow='',mLP,mWant='t_k',mTm=0;
 async function track(k){if(MB.has(k)){const b=MB.get(k);MB.delete(k);MB.set(k,b);return b}const b=await AC.decodeAudioData(await(await fetch(k+'.mp3')).arrayBuffer());MB.set(k,b);if(MB.size>6)MB.delete(MB.keys().next().value);return b}
 const mNat=()=>typeof S!=='undefined'&&S?S.nat:typeof pn!=='undefined'?pn:'k';
-function setMusic(k){const n=mNat();mWant=k==='town'?'t_'+n:k==='hunt'?'h_'+n:(RD.on||BS.some(b=>!b.dead&&Math.hypot(b.x-P.x,b.z-P.z)<28))?'boss':'war'}
+function setMusic(k){const n=mNat();if(typeof started!=='undefined'&&!started){mWant='title';return}mWant=k==='town'?'t_'+n:k==='hunt'?'h_'+n:(RD.on||BS.some(b=>!b.dead&&Math.hypot(b.x-P.x,b.z-P.z)<28))?'boss':'war'}
 function mPlay(b,L,at,g0){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;s.loopStart=.3;s.loopEnd=.3+L;s.connect(g).connect(mLP);g.gain.setValueAtTime(.0001,at);if(g0)g.gain.linearRampToValueAtTime(g0,at+1.2);s.start(at,.5);return{s,g}}
 const mStop=o=>{const t=AC.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.45);o.s.stop(t+2.6)};
 function music(){heat=Math.max(0,heat-.0022);if(!AC)return;if(!mLP){mLP=AC.createBiquadFilter();mLP.type='lowpass';mLP.frequency.value=18000;mus.disconnect();mus.connect(out);mLP.connect(mus)}
- const t=AC.currentTime,c=music.cur;if(t-mTm>.25){mTm=t;const calm=mNow[0]==='h'&&heat<.2;mus.gain.setTargetAtTime(document.hidden?0:VOL.m*(mNow[0]==='t'?.55:calm?.5:.66),t,calm?1.2:.3);if(c&&c.st)c.st.g.gain.setTargetAtTime(heat>.3?.8:.0001,t,heat>.3?.35:1.8)}
+ const t=AC.currentTime,c=music.cur;if(t-mTm>.25){mTm=t;const calm=mNow[0]==='h'&&heat<.2;mus.gain.setTargetAtTime(document.hidden?0:VOL.m*(mNow==='title'?.8:mNow[0]==='t'?.55:calm?.5:.66),t,calm?1.2:.3);if(c&&c.st)c.st.g.gain.setTargetAtTime(heat>.3?.8:.0001,t,heat>.3?.35:1.8)}
  if(TRK[mWant]&&mWant!==mNow&&!music.b){music.b=1;const k=mWant,sk=k[0]==='h'&&S?'s_'+k[2]+S.cls:null;Promise.all([track(k),sk&&TRK[sk]?track(sk).catch(()=>null):null]).then(([b,sb])=>{const at=AC.currentTime+.06,n=mPlay(b,TRK[k],at,1);if(sb)n.st=mPlay(sb,TRK[sk],at,0);if(c){mStop(c);c.st&&mStop(c.st)}music.cur=n;mNow=k}).catch(()=>{}).then(()=>{setTimeout(()=>music.b=0,1200)})}}
