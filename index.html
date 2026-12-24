@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>삼패록</title>
+<meta name="description" content="해동·중원·부상 세 나라가 겨루는 3D 웹 MMORPG. 가입 없이 바로 접속해 친구와 함께 싸우세요.">
+<meta property="og:title" content="삼패록"><meta property="og:description" content="해동·중원·부상 세 나라가 겨루는 3D 웹 MMORPG. 가입 없이 바로 접속해 친구와 함께 싸우세요."><meta property="og:type" content="website"><meta property="og:image" content="cover.jpg">
+<meta name="theme-color" content="#070a10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="삼패록">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Serif+KR:wght@700;900&family=Gothic+A1:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="ui.css?v=12241324">
+</head>
+<body>
+<script src="skin.js?v=12241324"></script>
+<canvas id="gl"></canvas><div id="vig"></div><canvas id="ov"></canvas><div id="cut"><i></i><b></b></div>
+
+<section id="title">
+  <div><h1>삼패록</h1><p class="crest" role="presentation">해동 · 중원 · 부상, 세 나라의 패권 전쟁</p></div>
+  <div id="make">
+    <div id="new"><div class="pk" id="nat"></div><div class="pk" id="cls"></div><p id="desc"></p>
+    <input id="nm" maxlength="10" placeholder="이름 (최대 10자)" aria-label="캐릭터 이름" autocomplete="off"></div>
+    <button class="go" id="go" disabled><i></i><span>전장을 준비하는 중</span></button>
+    <button class="go sub" id="renew" hidden>새 캐릭터 만들기</button>
+  </div>
+</section>
+
+<main id="hud" hidden>
+  <div id="me"><div id="bars"><span id="hn"></span><div class="bar"><u id="hp"></u><em id="hpt"></em></div><div class="bar"><u id="mp"></u><em id="mpt"></em></div></div><div id="face" class="orb"><i></i></div><b id="lv"></b><div id="gold"></div></div>
+  <button id="quest"></button><div id="war"></div>
+  <button id="mini" class="orb" aria-label="지도 열기"><canvas width="192" height="192"></canvas></button>
+  <div id="net">혼자 접속 중</div><nav id="menu"></nav><div id="more" hidden></div>
+  <div id="boss" hidden><b></b><div class="bar"><s></s><u></u><p></p><em></em></div><div></div></div>
+  <div id="combo"></div><div id="rinfo" hidden></div><div id="log" aria-live="polite"></div>
+  <div id="stick" aria-label="이동 조이스틱"><i></i></div>
+  <button id="talk" hidden>상인과 거래</button><div id="act"></div><div id="exp" aria-label="경험치"><u id="xp"></u></div><div id="toast" role="status"></div>
+</main>
+
+<section id="sheet" hidden><div role="dialog" aria-labelledby="sh"><header><h2 id="sh" class="crest"></h2><button id="shut" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div id="bd"></div></div></section>
+
+<script src="three.min.js?v=12241324"></script>
+<script src="GLTFLoader.js?v=12241324"></script>
+<script src="data.js?v=12241324"></script><script src="sound.js?v=12241324"></script><script src="chars.js?v=12241324"></script><script src="cape.js?v=12241324"></script><script src="fx.js?v=12241324"></script><script src="arms.js?v=12241324"></script><script src="gearfx.js?v=12241324"></script><script src="world.js?v=12241324"></script><script src="flora.js?v=12241324"></script><script src="wall.js?v=12241324"></script><script src="view.js?v=12241324"></script><script src="main.js?v=12241324"></script><script src="ui.js?v=12241324"></script><script src="adv.js?v=12241324"></script><script src="jobs.js?v=12241324"></script><script src="feel.js?v=12241324"></script><script src="env.js?v=12241324"></script><script src="icons.js?v=12241324"></script><script src="ui2.js?v=12241324"></script><script src="mount.js?v=12241324"></script><script src="pvp.js?v=12241324"></script><script src="job.js?v=12241324"></script><script src="party.js?v=12241324"></script><script src="rebirth.js?v=12241324"></script><script src="net.js?v=12241324"></script><script src="glue.js?v=12241324"></script>
+<script>init().catch(e=>{console.error(e);$("go").lastChild.textContent="불러오지 못했습니다. 새로고침해 주십시오"})</script>
+</body>
+</html>

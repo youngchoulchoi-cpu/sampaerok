@@ -1,0 +1,1 @@
+{"name": "삼패록", "short_name": "삼패록", "start_url": ".", "display": "fullscreen", "orientation": "any", "background_color": "#070a10", "theme_color": "#070a10", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
