@@ -39,7 +39,7 @@ function gobBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=
 const coins=(x,z,n)=>{const y=hgt(x,z);for(let i=0;i<n*Q;i++)part(x,y+1,z,rnd(-4,4),rnd(3,8),rnd(-4,4),rnd(.6,1.1),.13,i%3?0xffc830:0xfff0a0,14,.6,1)};
 function evWin(t){fnc('ev');const k=EV.k;SFX.quest();coins(EV.x,EV.z,40);toast(`${EVN[k]} 성공 · ${t}`);log(`돌발 사건 성공: ${EV.n}. ${t}`);evEnd();save()}
 function evEnd(){for(const u of EV.u)if(!u.dead&&EV.k==='gob')coins(u.x,u.z,10);evTmp();EV.k='';EV.t=rnd(120,190)}
-function evTick(dt){const free=started&&!P.dead&&!RD.on&&!PV.on&&!TW.on;if(!EV.k){if(free&&!NK.some(k=>inBase(P.x,P.z,k))&&P.x<400&&side_(P.x,P.z)!=='b'){EV.t-=dt;if(EV.t<=0){const L=['gob','box','raid','star','gob'];if(S.lv>=5)L.push('duel','duel');let k=L[Math.floor(rnd(L.length))];if(k===EV.lk)k=L[Math.floor(rnd(L.length))];if(evStart(k))EV.lk=k;else EV.t=6}}return}
+function evTick(dt){const free=started&&!P.dead&&!RD.on&&!PV.on&&!TW.on;if(!EV.k){if(free&&!NK.some(k=>inBase(P.x,P.z,k))&&P.x<500&&side_(P.x,P.z)!=='b'){EV.t-=dt;if(EV.t<=0){const L=['gob','box','raid','star','gob'];if(S.lv>=5)L.push('duel','duel');let k=L[Math.floor(rnd(L.length))];if(k===EV.lk)k=L[Math.floor(rnd(L.length))];if(evStart(k))EV.lk=k;else EV.t=6}}return}
  if(RD.on||PV.on||TW.on)return evEnd();const d=Math.hypot(P.x-EV.x,P.z-EV.z),al=EV.u.filter(u=>!u.dead);
  if(EV.k==='gob'&&!al.length){const r=Math.random()<.5;if(r){const i=mkItem(S.lv,2+(Math.random()<.25));addItem(i)}evWin(`${fmt(gold(2.2))}냥${r?'과 장비':''}`);return}
  if(EV.k==='raid'&&!al.length){give(gold(1.6),need(S.lv)*.06);S.honor+=8;S.shot+=80;evWin('냥, 전공 8, '+shN()+' 80');return}

@@ -17,6 +17,8 @@ const MOB=[
  {n:'망자병',lv:5,hp:210,atk:23,xp:42,g:20,sp:3,opt:{n:'c',cls:0,low:1,mob:1,eq:{w:0,a:2,h:2}}},
  {n:'적귀',lv:9,hp:460,atk:42,xp:100,g:42,sp:4.4,ag:1,scale:1.14,horn:1,opt:{n:'j',cls:0,low:1,mob:2,eq:{w:1,a:-1,h:-1}}},
  {n:'철혈무장',lv:14,hp:980,atk:70,xp:230,g:90,sp:4,ag:1,scale:1.24,opt:{n:'j',cls:0,low:1,mob:1,eq:{w:2,a:2,h:2}}}];
+{const B=MOB[3],mk=(lv,o)=>{const q=(a,b,p)=>Math.pow(a/b,p);MOB.push({lv,hp:Math.round(B.hp*q(lv+3,17,1.62)),atk:Math.round(B.atk*q(lv+6,20,1.06)),xp:Math.round(B.xp*q(lv,14,1.45)),g:Math.round(B.g*q(lv,14,1.15)),sp:4.2,ag:1,...o})};
+mk(18,{n:'설인',sp:4,scale:1.5,horn:1.2,opt:{n:'c',cls:0,low:1,mob:2,eq:{w:2,a:3,h:-1}}});mk(23,{n:'사막 약탈자',sp:4.6,scale:1.12,opt:{n:'k',cls:0,low:1,mob:3,eq:{w:3,a:1,h:2}}});mk(28,{n:'늪귀',sp:3.8,scale:1.3,horn:1.6,opt:{n:'j',cls:0,low:1,mob:2,eq:{w:0,a:-1,h:-1}}});mk(34,{n:'화염무장',sp:4.3,scale:1.38,opt:{n:'c',cls:0,low:1,mob:1,eq:{w:4,a:4,h:4}}});mk(40,{n:'석림 검귀',sp:5,scale:1.18,opt:{n:'j',cls:0,low:1,mob:1,eq:{w:3,a:3,h:3}}});mk(46,{n:'해적 두목',sp:4.6,scale:1.28,opt:{n:'k',cls:0,low:1,mob:3,eq:{w:3,a:3,h:1}}})}
 const BOSS={n:'천년귀왕',lv:18,hp:15000,atk:140,cycle:300};
 const RAR=[['평범한','#c9cfd2'],['정예','#8fdc8a'],['명장의','#6cc0ff'],['영웅의','#cf97ff'],['전설의','#ffb14d']];
 const SLOT={w:['무기',['검','활','지팡이','쌍검','검','보주장']],h:['투구',['투구','투구','관','투구','투구','관']],a:['갑옷',['갑옷','갑옷','법의','갑옷','갑옷','법의']],c:['장신구',['호패','호패','호패','호패','호패','호패']]};
