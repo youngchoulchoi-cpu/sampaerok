@@ -198,7 +198,7 @@ function draw(dt){const f=sc.fog.color,cw=cam.matrixWorld.elements,fx_=-cw[8],fz
 
 /* ── 소리 ── */
 const SN={g:null,b:{},s:{},t:0,p:{}};
-const sLoad=k=>SN.p[k]||(SN.p[k]=fetch(`wx_${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).then(b=>SN.b[k]=b).catch(()=>{setTimeout(()=>delete SN.p[k],3e4)}));
+const sLoad=k=>SN.p[k]||(SN.p[k]=FGET(`wx_${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).then(b=>SN.b[k]=b).catch(()=>{setTimeout(()=>delete SN.p[k],3e4)}));
 function wxSnd(dt){if(typeof AC==='undefined'||!AC||AC.state!=='running'||(SN.t-=dt)>0)return;SN.t=.3;const t=AC.currentTime,sl=mute||document.hidden||A.off;if(!SN.g){SN.g=AC.createGain();SN.g.gain.value=0;SN.g.connect(AC.destination)}SN.g.gain.setTargetAtTime(sl?0:VOL.a*.55,t,.35);
  for(const[k,v0]of[['rain',A.q],['wind',A.a*(.62+.5*A.gs*A.g+.0)]]){const v=sl||!VOL.a?0:v0,e=SN.s[k];if(v>.02&&!e){if(SN.b[k]){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=SN.b[k];s.loop=true;s.loopStart=.3;s.loopEnd=18.3;g.gain.value=0;s.connect(g).connect(SN.g);s.start(t,.3+Math.random()*17);SN.s[k]={s,g,z:0}}else sLoad(k)}if(e){e.g.gain.setTargetAtTime(v,t,.9);e.z=v>.01?0:e.z+.3;if(e.z>6){try{e.s.stop()}catch{}e.g.disconnect();delete SN.s[k]}}}if(!sl&&want.t)sLoad('thunder')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&SN.g)SN.g.gain.cancelScheduledValues(AC.currentTime),SN.g.gain.setValueAtTime(0,AC.currentTime)});

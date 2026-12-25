@@ -21,7 +21,7 @@ function bufCast(i){const j=jk(),c=CLS[j],[n,,mp,cd0]=c.sk[i],l=S.sk.l[i]||1,[ke
  flash(x,y+2,z,C[0],3,.6);bufSend(keys,heal,rev,l);return true}
 /* ── 능력치에 반영 ── */
 {const c0=calc,e0=ensure,h0=hurt,d0=deal,s0=slay,a0=attack,u0=useSkill,p0=player,o0=open,v0=advAct,ac0=actions,hd0=hud,on0=onPeers,sv0=skillView,b0=begin,at0=auraTick;
- ensure=()=>{e0();S.job=jobOf(S.job,S.cls);if(typeof S.shot!=='number'||!isFinite(S.shot)){S.shot=500;S.son=1}S.shot=clamp(Math.floor(S.shot),0,99999)};
+ ensure=()=>{e0();S.job=jobOf(S.job,S.cls);if(typeof S.shot!=='number'||!isFinite(S.shot)){S.shot=500;S.son=1}S.shot=clamp(Math.floor(S.shot),0,99999999)};
  calc=()=>{c0();const k=PV.on&&PV.kind!=='d'?0:1;P.rh=P.rm=0;if(!k)return;const m={};for(const b in P.bf){const l=bufOn(b);if(l){const f=BUF[b].f(l);for(const q in f)m[q]=(m[q]||0)+f[q]}}const g=q=>m[q]||0;st.atk*=1+g('ak');st.def*=1+g('df');st.hp=Math.round(st.hp*(1+g('hp')));st.as=Math.min(.95,st.as+g('as'));st.crit=Math.min(.85,st.crit+g('cr'));st.cd+=g('cd');st.ls=Math.min(.24,st.ls+g('ls'));st.ms=Math.min(.45,st.ms+g('ms'));st.ev=Math.min(.5,st.ev+g('ev'));st.cl=Math.min(.5,st.cl+g('cl'));P.rh=g('rh');P.rm=g('rm')};
  hurt=(d,f)=>{if(!(P.sh>0)||P.dead)return h0(d,f);const s=P.sh,t0=P.hp+s;P.hp=t0;h0(d,f);if(P.dead||P.hp<=0){P.sh=0;return}const l=t0-P.hp;P.sh=Math.max(0,s-l);P.hp=Math.max(1,t0-l-P.sh);if(l>0){ringP(P.x,hgt(P.x,P.z)+1.1,P.z,2.2,0xffe08a,.25);if(!P.sh){delete P.bf.sh;num(P.x,hgt(P.x,P.z)+2.6,P.z,'보호막 소멸','#ffe08a',16);bfHud()}}};
  /* ── 정령탄 ── */
@@ -38,7 +38,7 @@ function bufCast(i){const j=jk(),c=CLS[j],[n,,mp,cd0]=c.sk[i],l=S.sk.l[i]||1,[ke
   if(P.m&&P.m.slot2)P.m.slot2.visible=!P.mt;
   // 자동: 익힌 버프는 장착하지 않아도 이어 가고, 의선은 다친 아군을 먼저 돌봄
   if(auto&&jk()&&!P.dead&&P.acd<=0&&(abT-=dt)<=0&&!P.mt){abT=.35;const j=jk();if(j===5){const hurtN=[...peers.values()].some(o=>o.nat===S.nat&&o.hp>0&&o.hp<.55&&Math.hypot(o.x-P.x,o.z-P.z)<BR),dn=[...peers.values()].some(o=>o.nat===S.nat&&o.hp<=0&&Math.hypot(o.x-P.x,o.z-P.z)<BR);if((P.hp<st.hp*.35||dn)&&bufCast(7))return;if((P.hp<st.hp*.65||hurtN)&&bufCast(2))return}for(const i of[2,4,5,6])if(JCAST[j][i][0].length&&P.mp>st.mp*.25&&bufCast(i))return}
-  if((hudT-=dt)<=0){hudT=.3;bfHud(1);const e=$('ss');if(e){const t=S.shot>=1e5?Math.floor(S.shot/1e4)+'만':fmt(S.shot);if(e.lastChild.textContent!==t)e.lastChild.textContent=t;e.classList.toggle('on',!!S.son&&S.shot>0);e.classList.toggle('low',S.shot<=0);e.setAttribute('aria-pressed',!!S.son)}if(S.son&&S.shot<=0&&!P.ssW){P.ssW=1;log(shN()+'이 부족합니다. 본성 상인에게서 사실 수 있습니다.')}if(S.shot>0)P.ssW=0}}
+  if((hudT-=dt)<=0){hudT=.3;bfHud(1);const e=$('ss');if(e){const t=fmt(S.shot);if(e.lastChild.textContent!==t)e.lastChild.textContent=t;e.classList.toggle('on',!!S.son&&S.shot>0);e.classList.toggle('low',S.shot<=0);e.setAttribute('aria-pressed',!!S.son)}if(S.son&&S.shot<=0&&!P.ssW){P.ssW=1;log(shN()+'이 부족합니다. 본성 상인에게서 사실 수 있습니다.')}if(S.shot>0)P.ssW=0}}
  auraTick=(dt,t)=>{at0(dt,t);scarfTick(dt)};
  /* ── 아군이 나눠 준 버프, 정령탄 빛 ── */
  onPeers=ch=>{const old=new Map();for(const[k,o]of peers)old.set(k,o.a);on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;const r=Math.floor(nn(q.i,0,5));if(r&&o.m&&o.m.wp&&old.has(p.peer)&&old.get(p.peer)!==o.a&&Math.hypot(o.x-P.x,o.z-P.z)<26)shotLoad(o.m,r-1,0,{x:o.x,z:o.z});

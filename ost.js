@@ -1,6 +1,6 @@
 /* 나라 노래: 본성과 캐릭터 고르는 화면, 공성 승리 때 나옴. 긴 노래라 조금씩 받아 재생하고 끝과 처음을 겹쳐 이음 */
-const OST={k:{f:'ost_k.mp3',n:'달려라 해동이여',hook:149},c:{f:'ost_c.mp3',n:'붉은 깃발 높이',hook:147.8},j:{f:'ost_j.mp3',n:'보랏빛 맹세',hook:119}},OP={n:'',a:null,b:null,g:null,fail:{},fc:null,pos:{}};
-const ostWant=()=>{if(!AC||mute||document.hidden)return'';if(OP.fc&&started&&now<OP.fc.t)return OP.fc.n;let n='';if(!started)n=typeof LB==='undefined'||LB.m==='splash'||LB.m==='x'?'':LB.m==='new'?pn:local?local.nat:pn;else if(mWant==='t_'+S.nat)n=S.nat;return OST[n]&&!OP.fail[n]?n:''};
+const OST={k:{f:'ost_k.mp3',n:'달려라 해동이여',hook:149},c:{f:'ost_c.mp3',n:'붉은 깃발 높이',hook:147.8},j:{f:'ost_j.mp3',n:'보랏빛 맹세',hook:119}},OP={n:'',a:null,b:null,g:null,fail:{},fc:null,pos:{},rn:'kcj'[Math.floor(Math.random()*3)]};
+const ostWant=()=>{if(!AC||mute||document.hidden)return'';if(OP.fc&&started&&now<OP.fc.t)return OP.fc.n;let n='';if(!started)n=typeof LB!=='undefined'&&LB.m==='new'?pn:OP.rn;else if(mWant==='t_'+S.nat||mWant[0]==='h'&&hsT%390>=185)n=S.nat;return OST[n]&&!OP.fail[n]?n:''};
 function ostEl(n){const e=new Audio(OST[n].f);e.preload='auto';e.playsInline=true;const s=AC.createMediaElementSource(e),g=AC.createGain();g.gain.value=0;s.connect(g).connect(mLP);return{e,g,n}}
 const ostFade=(o,v,s)=>o&&o.g.gain.setTargetAtTime(v,AC.currentTime,s);
 function ostStop(o,s=.5){if(!o)return;ostFade(o,0,s);setTimeout(()=>{o.e.pause();o.e.removeAttribute('src');o.e.load();try{o.g.disconnect()}catch{}},s*5000)}

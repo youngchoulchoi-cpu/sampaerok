@@ -1,6 +1,10 @@
 /* 캐릭터: 실사 인체(MakeHuman CC0) + 동작(UAL CC0) + 직접 제작한 3국 갑옷. 장비 부품별로 켜고 끔 */
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),HEXC=h=>new T.Color(h);
 const LOADS=[],TX={};let loaded=0;const texL=new T.TextureLoader();
+// 그림 하나가 늦거나 실패해도 나머지가 끝없이 기다리지 않게 함. 실패한 파일은 몇 번 다시 받음
+LOADS.push=function(...a){for(const p of a)Array.prototype.push.call(this,Promise.race([p,new Promise(r=>setTimeout(r,9000))]));return this.length};
+const napT=ms=>new Promise(r=>setTimeout(r,ms)),FGET=async(u,n=5)=>{for(let i=0;;i++){try{const r=await fetch(i?u+'?r='+i:u);if(r.ok)return r;throw Error(r.status+' '+u)}catch(e){if(i>=n)throw e;await napT(350*(i+1)**2)}}};
+{const l0=texL.load.bind(texL);texL.load=(u,ok,pg,er)=>{let n=0,done=0,t;const again=()=>{if(done)return;if(++n>5){done=1;er&&er();return}setTimeout(()=>{if(done)return;const m=new Image();m.onload=()=>{if(done)return;done=1;t.image=m;t.needsUpdate=true;ok&&ok(t)};m.onerror=again;m.src=u+'?r='+n},300*n*n)};t=l0(u,q=>{if(done)return;done=1;ok&&ok(q)},pg,again);setTimeout(()=>{if(!done&&!n)again()},12000);return t}}
 function tex(n,srgb,rep){const k=n;if(TX[k])return TX[k];let res;const t=texL.load(n,()=>{loaded++;res()},undefined,()=>{loaded++;res()});LOADS.push(new Promise(r=>res=r));t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.encoding=T.sRGBEncoding;return TX[k]=t}
 const pbr=(n,o={})=>new T.MeshStandardMaterial({map:tex(n+'_a.jpg',1),normalMap:tex(n+'_n.jpg'),roughnessMap:tex(n+'_r.jpg'),metalnessMap:tex(n+'_r.jpg'),aoMap:null,roughness:1,metalness:1,...o});
 // 나라별 색: 겉감, 안감, 머리끈·비단, 망토
@@ -25,8 +29,9 @@ function mat(m,n,f,rar,mob){const key=[m,n,f,['skin','eye','brow','lash','hair',
 const softT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 const GLB={},gl0=new T.GLTFLoader();let CLIPS={};
 // 공개 링크 방문자에게도 전달되도록 모델을 글자 형식(JSON)으로 담아 읽음
-const glbBuf=async n=>{const b=(await(await fetch(n+'.glb.json')).json()).b;if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b).buffer;const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+const glbBuf=async n=>{const b=(await(await FGET(n+'.glb.json')).json()).b;if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b).buffer;const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 const loadG=n=>GLB[n]||(GLB[n]=glbBuf(n).then(b=>new Promise((ok,no)=>gl0.parse(b,'',g=>{loaded++;ok(g)},no))).catch(e=>{GLB[n]=null;throw e}));
+loadG('anim').catch(()=>{});
 async function loadAnim(){const g=await loadG('anim');g.animations.forEach(a=>{a.tracks=a.tracks.filter(t=>!/scale$/.test(t.name)&&!(/position$/.test(t.name)&&!/hips/.test(t.name)));CLIPS[a.name]=a})}
 // SkinnedMesh 복제
 function cloneSk(src){const map=new Map(),c=src.clone();const walk=(a,b)=>{map.set(a,b);a.children.forEach((x,i)=>walk(x,b.children[i]))};walk(src,c);const SK_={};src.traverse(o=>{if(o.isSkinnedMesh){const d=map.get(o),s=o.skeleton;if(s.key_===undefined){let h=s.bones.length;for(let i=0;i<s.bones.length;i++){const e=s.boneInverses[i].elements;h+='|'+s.bones[i].id+','+(e[12]+e[13]*3+e[14]*7+e[0]*11+e[5]*13).toFixed(4)}s.key_=h}d.skeleton=SK_[s.key_]||(SK_[s.key_]=new T.Skeleton(s.bones.map(b=>map.get(b)),s.boneInverses));d.bindMatrix.copy(o.bindMatrix)}});return c}

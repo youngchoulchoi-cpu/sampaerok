@@ -1,7 +1,7 @@
 /* 실사 풍경: 돌·기와·나무·땅의 고해상도 질감, 층별로 섞이는 땅, 그림자 받는 풀, 자갈, 깎인 바위와 석림, 공기 원근, 필름 색감.
    지형·건물은 world/flora/biome.js가 만들고, 여기서는 재질과 모양만 갈아 끼움. 질감을 못 받으면 원래 그림을 그대로 씀 */
 /* 어떤 기기에서 새 재질이 만들어지지 않으면 기록해 두고 다음부터 원래 그림을 씀 */
-const NORL=(()=>{try{return localStorage.getItem('norl')==='1'||/[?&]norl/.test(location.search)}catch{return false}})();
+const NORL=(()=>{try{if(localStorage.getItem('norl')==='1')localStorage.removeItem('norl');return localStorage.getItem('norl2')==='1'||/[?&]norl/.test(location.search)}catch{return false}})();
 if(!NORL){const GL2=R.capabilities.isWebGL2,LO=Q0_<1,PH=matchMedia('(pointer:coarse)').matches,RLX={t:0,lod:[],ok:1};window.RL=RLX;
 /* ── 질감 갈아 끼우기 ── */
 const SW={};for(const n of['wall','pave','wood','roof','bark','plaster','thatch','rock','grass']){SW[n+'_a.jpg']=`rl_${n}_a.webp`;SW[n+'_n.jpg']=`rl_${n}_n.jpg`}
@@ -132,4 +132,4 @@ const safe=(n,f)=>{try{f()}catch(e){console.warn('RL '+n,e)}};
  const PC={x:[.30,.27,.23],s:[.34,.36,.40],d:[.40,.29,.17],w:[.12,.12,.09],v:[.075,.068,.066],o:[.36,.32,.25]},pcT=[.30,.27,.23];const f0=floraTick;floraTick=(dt,t)=>{f0(dt,t);if(cam.position.x>500){if(RLX.peb)RLX.peb.visible=false;return}RW.value+=((typeof WX!=='undefined'&&WX.wet||0)-RW.value)*Math.min(1,dt*.5);
   if(WM.grass&&RLX.gn){const k=Q/Q0_;WM.grass.geometry.instanceCount=k>.75?RLX.gn:Math.round(RLX.gn*(k>.5?.75:.5))}
   if((RLX.t-=dt)>0)return;RLX.t=.2;lodTick();if(RLX.peb){const p=RLX.peb,b=bioAt(P.x,P.z),c=PC['sdwvxo'[b]||'x'],u=p.material.uniforms;for(let i=0;i<3;i++)pcT[i]+=(c[i]-pcT[i])*.12;u.tc.value.setRGB(...pcT);let a=b===0||b===1?0:1;const r=Math.hypot(P.x,P.z);if(r<44)a=0;for(const k of NK)if(Math.hypot(P.x-NAT[k].x,P.z-NAT[k].z)<34)a=0;u.am.value+=(a-u.am.value)*.3;p.visible=u.am.value>.03&&Q/Q0_>.45}}}}
-if(!NORL){const g=R.getContext(),ok=new Set();const look=()=>{if(g.isContextLost())return;for(const p of R.info.programs||[]){if(ok.has(p.program))continue;if(!p.program)continue;if(g.getProgramParameter(p.program,g.LINK_STATUS)===false){if(g.isContextLost())return;console.warn('재질 실패',p.name,g.getProgramInfoLog(p.program));let k=0;try{localStorage.setItem('norl','1');k=localStorage.getItem('norl')==='1'}catch{}if(k){try{save()}catch{}location.reload()}return}ok.add(p.program)}};let n=0;const t=setInterval(()=>{if(!readyOK)return;look();if(++n>5)clearInterval(t)},4000)}
+if(!NORL){const g=R.getContext(),ok=new Set();const look=()=>{if(g.isContextLost())return;for(const p of R.info.programs||[]){if(ok.has(p.program))continue;if(!p.program)continue;if(g.getProgramParameter(p.program,g.LINK_STATUS)===false){if(typeof RD!=='undefined'&&RD.on||n>3)return;if(g.isContextLost())return;console.warn('재질 실패',p.name,g.getProgramInfoLog(p.program));let k=0;try{localStorage.setItem('norl2','1');k=localStorage.getItem('norl2')==='1'}catch{}if(k&&!started)location.reload();return}ok.add(p.program)}};let n=0;const t=setInterval(()=>{if(!readyOK)return;look();if(++n>5)clearInterval(t)},4000)}
