@@ -22,7 +22,7 @@ function mat(m,n,f,rar,mob){const key=[m,n,f,['skin','eye','brow','lash','hair',
 
  // 비치는 스타킹: 정면은 살빛이 비치고 옆으로 갈수록 짙어짐
  else if(m==='stock'){r=new T.MeshStandardMaterial({map:tex('skin_f.jpg',1),roughness:.46,color:0xffffff});r.onBeforeCompile=q=>{q.uniforms.sk={value:HEXC({k:0x0c0a10,c:0xe9e2da,j:0x140a12}[n]||0x0c0a10)};q.uniforms.sd={value:n==='c'?.42:.60};q.fragmentShader='uniform vec3 sk;uniform float sd;\n'+q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vec3(1.03,.975,1.10);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float e=1.-abs(dot(normalize(vViewPosition),normal));diffuseColor.rgb=mix(diffuseColor.rgb,sk,clamp(sd+(1.-sd)*pow(e,1.15),0.,.97));}')};r.customProgramCacheKey=()=>'stock'}
- else if(m==='boot')r=pbr('leather',{color:HEXC({k:0x3a3634,c:0xb89a78,j:0x2c2a30}[n]||0x3a3634),roughness:.55,metalness:0,envMapIntensity:1.2});
+ else if(m==='boot'){r=pbr('leather',{color:HEXC({k:0x3a3634,c:0xb89a78,j:0x2c2a30}[n]||0x3a3634),roughness:.55,metalness:0,envMapIntensity:1.2,normalScale:new T.Vector2(n==='c'?.18:.14,n==='c'?.18:.14)});r.roughnessMap=null;r.metalnessMap=null;r.roughness=.30;}
  else if(m==='felt')r=pbr('cloth',{color:0x15151a,metalness:0});
  else if(m==='cloth')r=pbr('cloth',{color:HEXC(f?c.cloth2:c.cloth).multiplyScalar(dark),metalness:0});
  else if(m==='silk'||m==='cape')r=pbr('silk',{color:HEXC(m==='cape'?c.cape:c.silk).multiplyScalar(mob?.6:1.15)});
