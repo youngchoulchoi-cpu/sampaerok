@@ -17,13 +17,13 @@
 #bars .bar em{position:absolute;inset:0;z-index:3;text-align:center;font:800 13.5px/21px var(--go)!important;letter-spacing:-.01em;text-shadow:0 1px 1px #000,0 0 3px #000,0 0 3px #000!important;white-space:nowrap}#bars .bar+.bar em{line-height:18px!important;font-size:12px!important}#bars .bar em.k1{font-size:11.5px!important}#bars .bar em.k2{font-size:10px!important;letter-spacing:-.03em}
 #bars .bar.lo .lx::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;animation:lxL .5s infinite alternate}@keyframes lxL{to{opacity:.42}}
 /* ── 경험치: 화면 맨 아래에 딱 붙는 금빛 물길과 가운데 현판 ── */
-#exp{bottom:0!important;left:0!important;right:0!important;height:calc(22px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#0a0704,#05070d 9px,#1a1408)!important;border:0!important;box-shadow:0 -4px 10px #000b!important}#exp u,#exp::after{display:none!important}
-.xq{position:absolute;inset:6px 0 0;overflow:hidden;z-index:1;contain:strict}.xq>*{position:absolute;inset:0}.xq>b{overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1)}.xq>b::before{content:'';position:absolute;left:0;top:0;bottom:0;right:-300px;background:url(hd_xp.webp) 0 0/200px 100%;animation:xqF 8s linear infinite;will-change:transform}@keyframes xqF{to{transform:translateX(-200px)}}
+#exp{bottom:0!important;left:0!important;right:0!important;height:calc(34px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#0a0704,#05070d 9px,#1a1408)!important;border:0!important;box-shadow:0 -4px 10px #000b!important}#exp u,#exp::after{display:none!important}
+.xq{position:absolute;inset:8px 0 0;overflow:hidden;z-index:1;contain:strict}.xq>*{position:absolute;inset:0}.xq>b{overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1)}.xq>b::before{content:'';position:absolute;left:0;top:0;bottom:0;right:-300px;background:url(hd_xp.webp) 0 0/230px 100%;animation:xqF 8s linear infinite;will-change:transform}@keyframes xqF{to{transform:translateX(-230px)}}
 .xq>b::after{width:46px;background:linear-gradient(90deg,#fff0,#ffeaa8c0 82%,#fff)}.xq>i{display:none}
 .xq>em{background:linear-gradient(90deg,#fff0,#fff,#fff0);opacity:0}.xq.up>em{animation:xqU .5s}@keyframes xqU{0%{opacity:.9;transform:translateX(-70%)}100%{opacity:0;transform:translateX(80%)}}
-.xr{position:absolute;left:0;right:0;top:-1px;height:9px;z-index:2}.xk{position:absolute;top:6px;width:10px;margin-left:-5px;height:16px;z-index:2}
-.xc{position:absolute;left:50%;top:-2px;width:232px;height:26px;margin-left:-116px;z-index:3}
-#exp::before{z-index:4!important;inset:0 0 auto 0!important;height:22px;font:800 12px/22px var(--go)!important;color:#ffeec0!important;text-shadow:0 1px 2px #000,0 0 4px #000!important}
+.xr{position:absolute;left:0;right:0;top:-1px;height:12px;z-index:2;}.xk{position:absolute;top:8px;width:15px;margin-left:-7px;height:26px;z-index:2;}
+.xc{position:absolute;left:50%;top:-1px;width:300px;height:35px;margin-left:-150px;z-index:3;}
+#exp::before{z-index:4!important;inset:0 0 auto 0!important;height:34px;font:800 15px/34px var(--go)!important;color:#ffeec0!important;text-shadow:0 1px 2px #000,0 0 4px #000!important}
 /* ── 탄과 회복약 갯수는 언제나 한 줄 ── */
 #ss span,#pot span{white-space:nowrap;letter-spacing:-.02em}#ss span.w1{font-size:12px}#ss span.w2{font-size:11px;padding:0 4px}#ss span.w3{font-size:9.5px;padding:0 3px}
 /* ── 구천의 탑 현판 ── */
@@ -45,7 +45,7 @@
 #twf .tx{width:100vw;margin:-46px -50vw;text-align:center;animation:fTx 1.9s both}@keyframes fTx{0%{transform:scale(2.6);opacity:0}15%{transform:scale(.94);opacity:1}21%,80%{transform:none;opacity:1}100%{transform:translateY(-22px) scale(1.06);opacity:0}}
 #twf .tx small{display:block;font:900 15px/18px var(--se);letter-spacing:.42em;text-indent:.42em;color:#ffe6b0;text-shadow:0 1px 3px #000}#twf .tx b{display:block;font:900 58px/60px var(--se);background:linear-gradient(#fff 12%,#ffe9a0 40%,#e79a24 62%,#fff0b8 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 9px var(--a)) drop-shadow(0 3px 2px #000)}#twf .tx b i{font-style:normal;font-size:34px;margin-left:3px}#twf .tx span{display:block;margin-top:1px;font:900 15px/19px var(--go);color:#fff;text-shadow:0 0 8px var(--b),0 1px 3px #000}
 #twf.q>*{animation-duration:1.05s}
-@media(max-height:560px) and (min-width:560px){#ss{translate:0 -9px}#twi{top:104px!important}#twf{top:8%}}
+@media(max-height:560px) and (min-width:560px){#ss{translate:0 -4px}#twi{top:104px!important}#twf{top:8%}}
 @media(prefers-reduced-motion:reduce){.lx>b::before,.xq>b::before,#twi .md .rg{animation:none}}`;document.head.append(s);
  const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e},pc=(e,v)=>{e.style.transform=`translateX(${(-100*(1-clamp(v,0,1))).toFixed(2)}%)`};
  const mk=(id,c)=>{const u=$(id),b=u.parentNode,x=E('span','lx'+c,'<s></s><b></b><i></i>');u.after(x);return{u,b,s:x.children[0],f:x.children[1],v:-1}},A=[mk('hp',''),mk('mp',' m')],X=E('span','xq','<b></b><i></i><em></em>');$('xp').after(X);$('exp').append(E('span','xr'),...[1,2,8,9].map(i=>{const k=E('span','xk');k.style.left=i*10+'%';return k}),E('span','xc'));let xv=-1,xt=0;

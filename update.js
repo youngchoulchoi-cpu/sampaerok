@@ -16,4 +16,11 @@ function upResume(d){if(!d||!S||d.n!==S.name)return;if(Math.abs(d.x)<=WR&&Math.a
  let rs=null;try{rs=JSON.parse(sessionStorage.getItem('sp_rs')||'null');sessionStorage.removeItem('sp_rs')}catch{}if(!rs||typeof rs!=='object'||Date.now()-rs.t>9e5)rs=null;
  const b0=begin;begin=async s=>{const r=await b0(s);if(rs){const d=rs;rs=null;upResume(d)}return r};
  // 업데이트로 다시 열린 것이면 시작 단추를 누르지 않아도 이어감
- const i0=init;init=async()=>{const h=window.claude&&claude.hot;const r=await i0();const d=h&&h.data;if(d&&d.play&&d.rs){rs=d.rs;rs.up=1}if(rs&&rs.up&&DX()&&!started){const w=()=>{audioOn();removeEventListener('pointerdown',w,true);removeEventListener('keydown',w,true)};addEventListener('pointerdown',w,true);addEventListener('keydown',w,true);begin(local)}return r}}
+ const i0=init;init=async()=>{const h=window.claude&&claude.hot;const r=await i0();const d=h&&h.data;if(d&&d.play&&d.rs){rs=d.rs;rs.up=1}if(rs&&rs.up&&DX()&&!started){sndWake();begin(local)}return r}}
+// 업데이트로 다시 열리면 누르지 않아도 소리를 바로 켬. 브라우저가 막은 때만 안내를 띄우고 첫 손길에 켬
+function sndCan(cb){let a;try{a=new(window.AudioContext||window.webkitAudioContext)()}catch{return cb(false)}let n=0;const iv=setInterval(()=>{const k=a.state==='running';if(!k&&++n<12)return;clearInterval(iv);a.close().catch(()=>{});cb(k)},80)}
+function sndWake(){const ev=['pointerdown','pointerup','touchend','click','keydown'];let tip=null;
+ const end=()=>{ev.forEach(e=>removeEventListener(e,go,true));if(tip)tip.remove();tip=null};
+ const go=()=>{audioOn();if(!AC)return;if(AC.state==='running')return end();AC.onstatechange=()=>{if(AC.state==='running'){AC.onstatechange=null;end()}}};
+ ev.forEach(e=>addEventListener(e,go,true));
+ sndCan(k=>{if(k)return go();if(AC||mute)return;tip=document.createElement('div');tip.id='sndt';tip.setAttribute('role','status');tip.textContent='화면을 한 번 누르면 소리가 켜집니다';tip.style.cssText='position:fixed;z-index:70;left:50%;top:30%;transform:translateX(-50%);padding:11px 18px;font:800 15px/1.4 var(--go);color:#ffe9b0;background:#0d1424f2;border:1px solid #ffd878;border-radius:22px;pointer-events:none;white-space:nowrap';document.body.append(tip)})}

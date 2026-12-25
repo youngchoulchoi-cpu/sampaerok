@@ -4,7 +4,9 @@
 
 | 대화 | 지금 하는 일 | 만지는 파일 |
 |---|---|---|
-| 파천1 (리니지2 스타일 MMORPG 제작) | 투구·장비·강화 (올린 기록을 보고 적음) | `crest.js` `legend.js` `gear2.js` `gearfx.js` `adv.js` `chars.js` |
+| 파천1 (리니지2 스타일 MMORPG 제작) | 얼굴·체형·옷(22:40~), 아이템 그림 전체, 구천탑 경기장·관중, 레이드 입장·퇴장 렉 | `f*.glb` `m*.glb` `chars.js` `gearfx.js` `crest.js` `legend.js` `hudfit.js` `itm.js` `aud.js` `tower.js` `rdfast.js` `raid*.js` `update.js` `boot.js` |
 | 파천2 | 상황별 전투 음악 90곡 (22:30~) | `sound.js` `ost.js` `bgm.js` `b_*.mp3` |
 
 파천2가 끝낸 것: 금룡 체력바·얇은 경험치 줄·둥근 용틀 창·메뉴 그림(`epic.js` `lux.js` `hd_*` `ep_w_*` `pp_sym.webp`), 전투 효과음 비율(`feel.js` `sound.js`)
+
+파천1이 끝낸 것(22:40): 화면 자리 규칙은 `hudfit.js`로 모음(메뉴 세로 배치, 경험치 줄 17px, 임무 창 간격). 업데이트 뒤 소리가 바로 켜지게 `update.js`의 `sndWake`가 `audioOn()`을 부릅니다. `sound.js`의 `audioOn`과 `AC` 이름은 그대로 두십시오.

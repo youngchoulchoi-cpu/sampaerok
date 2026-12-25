@@ -21,7 +21,7 @@ const BOOT={q:[],on:0,done:0};
  const say=()=>{const e=document.querySelector('#lsp .tap');if(e&&!readyOK&&!AC&&!e.dataset.s&&/준비하는/.test(e.textContent)){e.dataset.s=1;e.insertAdjacentHTML('beforeend','<small>화면을 누르면 노래가 나옵니다</small>')}};
  const go=()=>{if(!AC)audioOn();const e=document.querySelector('#lsp .tap small');if(e)e.remove()};
  for(const n of['pointerdown','keydown','touchend'])addEventListener(n,()=>{if(!started)go()},{capture:true,passive:true});
- try{const a=new(window.AudioContext||window.webkitAudioContext)();if(a.state==='running')go();a.close()}catch{}
+ sndCan(k=>{if(k&&!started)go()});
  say();const iv=setInterval(()=>{if(readyOK){clearInterval(iv);return}say();if(AC)try{music()}catch{}},200);
  const s=document.createElement('style');s.textContent=`#bcv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 45%,#2a1408,#05060c 70%);transition:opacity .4s}#bcv.x{opacity:0;pointer-events:none}#bcv b{font:900 24px var(--se);color:#ffe6a8;text-shadow:0 0 16px #ff9a30}#bcv i{position:relative;width:min(260px,60vw);height:5px;border-radius:3px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #c99a4c}#bcv u{position:absolute;inset:0;background:linear-gradient(90deg,#0000,#ffd878,#0000);animation:lxS 1.1s infinite}#lsp .tap small{display:block;margin-top:7px;font:700 14px var(--go);letter-spacing:0;color:#ffe2a0;opacity:.92}#lsp:not(.ok) i{overflow:hidden}#lsp:not(.ok) i::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,#fff0 35%,#fff9 50%,#fff0 65%);animation:lxS 1.6s infinite}`;document.head.append(s)}
 /* 받다가 실패한 그림은 잠시 뒤 스스로 다시 받음 */
