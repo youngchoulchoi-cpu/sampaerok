@@ -25,7 +25,7 @@ const SLT={w:'공격력',a:'방어력·체력',h:'방어력·체력',c:'치명�
 /* 전설 이상은 지금 차림에 가장 이로운 영웅 세트(0~9번)의 한 부위로도 침: 전설로 바꿔 끼다가 세트가 깨져 오히려 약해지는 일이 없음 */
 const SWT={ak:1,hp:.5,df:.15,cr:1.3,cd:.35,as:.7,ls:1,cl:.5,sd:.3,ev:.3,ms:.3},setSc=(t,n)=>{let v=0;for(const b of GSET[t].b)if(n>=b[0])for(const q in b[1])v+=b[1][q]*(SWT[q]||.3);return n>7?v+8:v};
 const setCnt=()=>{const c={},o={};let L=0;for(const k in S.eq){const i=S.eq[k];if(!i)continue;if(i.t!==undefined)c[i.t]=(c[i.t]||0)+1;if(i.r===4||i.rw!==undefined)L++;else if(i.t<10)o[i.t]=(o[i.t]||0)+1}if(L){let h=-1,b=0;for(let t=0;t<10;t++){const v=setSc(t,(o[t]||0)+L)+(o[t]||0)*.01;if(v>b){b=v;h=t}}if(h>=0)c[h]=(o[h]||0)+L}return c};
-/* 강화 승계: 갈아입으면 높은 강화 단계가 새 장비로 옮겨 감 */
+/* 강화는 강화한 그 장비에만 남음. 원할 때만 '강화 옮기기' 단추로 두 장비의 단계를 맞바꿈 */
 function eqMove(o,i){if(!(o.e>i.e))return;[o.e,i.e]=[i.e,o.e];fixOpt(i);const n=OB[o.r]+Math.floor(o.e/3);if(o.o&&o.o.length>n)o.o.length=n}
 const eqBest=i=>{const a=eqAt(i.s);if(a.length<2)return a[0];const f=a.find(q=>!S.eq[q]);return f||a.slice().sort((x,y)=>cpAt(i,y)-cpAt(i,x))[0]},eqCmp=i=>{const p=eqPos(i);if(p)return S.eq[p];const a=eqAt(i.s);return S.eq[a.length<2?a[0]:eqBest(i)]};
 const DPOS={h:[50,0,50,17],e1:[21,8,46,21],e2:[79,8,54,21],k:[0,24,40,31],n:[100,24,51,28],w:[0,40,33,53],a:[100,40,55,38],g:[0,56,35,54],l:[100,56,54,49],r1:[0,72,36,55],r2:[100,72,65,55],c:[14,88,46,52],b:[50,100,50,90]},
