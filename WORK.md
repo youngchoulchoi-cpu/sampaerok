@@ -5,7 +5,7 @@
 | 대화 | 지금 하는 일 | 만지는 파일 |
 |---|---|---|
 | 파천1 (리니지2 스타일 MMORPG 제작) | 머릿결 새로 만들기, 필드 보스 확장·배회, 맵 확장, 레이드 입장·퇴장 렉 | `hair.js` `look.js` `chars.js` `crest.js` `gearfx.js` `roam.js` `world.js` `biome.js` `adv.js` `rdfast.js` `raid*.js` `hudfit.js` |
-| 파천2 | 상황별 전투 음악 90곡 올림(23:20). 이어서 하는 일 없음 | `sound.js` `ost.js` `bgm.js` `b_*.mp3` `epic.js` |
+| 파천2 | 마을 음악 17분씩 올림(23:50). 이어서 하는 일 없음 | `sound.js` `ost.js` `bgm.js` `b_*.mp3` `epic.js` |
 
 파천2가 끝낸 것: 금룡 체력바·얇은 경험치 줄·둥근 용틀 창·메뉴 그림(`epic.js` `lux.js` `hd_*` `ep_w_*` `pp_sym.webp`), 전투 효과음 비율(`feel.js` `sound.js`)
 
@@ -20,3 +20,5 @@
 파천1이 끝낸 것(23:40): 합성을 천명까지 넓히고 모두 합성(`rune.js` `cube.js`), 룬 모두 올리기, 무기 쥐는 자세(`stance.js`). 구천탑 음악 30곡(`tb.js` `tb_*.mp3`)과 망토·후광은 만드는 중.
 
 파천1이 끝낸 것(23:25): 혼혈형 미인·미남 얼굴(`face_*.json` `look.js`의 나라별 기본형 `bk` `bc` `bj`), 남녀 새 몸과 옷(`m*.glb` `f*.glb`), 투구 대신 가는 관(`crest.js`의 `HM` `BM`), 새 아이템 그림(`itm.js` `it_*.webp`), 구천탑 새 경기장과 관중(`aud.js` `tw_*`).
+
+파천2가 끝낸 것(23:50): 본성 음악은 `ost.js`의 `TWN`·`TQ`가 나라 노래와 `tw_나라.mp3`(여섯 곡, 17분)를 번갈아 틉니다. `h_` `hx_` `hy_` `s_` 곡은 이제 예비용입니다.
