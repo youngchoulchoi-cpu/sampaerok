@@ -5,6 +5,8 @@
 - "Horse" by MAXDESIGN-3D (CC BY 4.0, 수정함) https://creativecommons.org/licenses/by/4.0/
 - 효과음: JC Sounds (CC BY 4.0), dklon (CC BY 3.0), Additional Sound FX by Will Leamon (OGA-BY 3.0), 그 외 CC0
 - 인체 원형 MakeHuman (CC0), 기본 동작 Quaternius (CC0)
+- 전투 음악 악기 소리: VSCO 2 Community Edition by Versilian Studios (CC0), GeneralUser GS by S. Christian Collins
+- 화면 장식 그림(용 계기판, 창틀, 메뉴 그림): Canva AI로 생성한 뒤 다듬음
 - 글꼴: Song Myung, Noto Serif KR, Gothic A1 (SIL Open Font License, Google Fonts)
 
 Copyright (c) 2021 Dan Motzenbecker
