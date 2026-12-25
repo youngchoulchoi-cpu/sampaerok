@@ -19,4 +19,6 @@
   if(du){const s2=o.slot2,w=s2.userData;if(!w.q)w.q=s2.quaternion.clone();const off=o.dead||o.hs;w.k=clamp((w.k||0)+(off?-dt*9:dt*6),0,1);const at=hit&&!off?1:0;if(at&&!w.h)w.t=0;w.h=at;w.t=(w.t||0)+dt;w.a=(w.a||0)+(at-(w.a||0))*Math.min(1,dt*16);
    if(w.k>0){ax();const p=clamp(w.t/.42,0,1),e=p*p*(3-2*p),th=1.25-2.6*e,a=w.a;
     dir(mix(mix(mix(.40,-.72,n),.62,g),.85*Math.cos(th),a),mix(mix(mix(-.88,-.40,n),.72,g),.62-1.05*e,a),mix(mix(mix(.24,.34,n),-.26,g),.95*Math.sin(th),a));put(s2,w.k,0)}}};
- const c0=charAt;charAt=(o,x,z_,r,sp,dt)=>{const q=c0(o,x,z_,r,sp,dt);if(o&&o.wp&&(o===P.m||Math.hypot(x-P.x,z_-P.z)<26))hold(o,r,sp||0,dt||.016);return q};globalThis.wpHold=hold}
+ // 캐릭터 창에서 세워 보일 때: 그 자세에 맞춰 한 번에 맞추고, 끝나면 되돌림
+ globalThis.wpShow=(o,r)=>{const L=[o.slot,o.slot2].filter(Boolean),q=L.map(x=>x.quaternion.clone()),c=o.opt.cls;f.set(Math.sin(r),0,Math.cos(r));const ax=()=>l.set(Math.cos(r),0,-Math.sin(r));for(const x of L)if(!x.userData.q)x.userData.q=x.quaternion.clone();if(o.slot){ax();c===0?dir(.34,-.90,-.24):c===2?dir(.08,1,-.05):dir(.46,.88,.10);put(o.slot,1,c===1)}if(o.slot2&&o.opt.job===3){ax();dir(.34,-.90,.24);put(o.slot2,1,0)}return()=>L.forEach((x,i)=>x.quaternion.copy(q[i]))};
+ const c0=charAt;charAt=(o,x,z_,r,sp,dt)=>{const q=c0(o,x,z_,r,sp,dt);if(o&&o.wp&&(o===P.m||Math.hypot(x-P.x,z_-P.z)<26))hold(o,o.g.rotation.y,sp||0,dt||.016);return q};globalThis.wpHold=hold}
