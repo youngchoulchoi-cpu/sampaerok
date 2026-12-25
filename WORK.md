@@ -4,7 +4,7 @@
 
 | 대화 | 지금 하는 일 | 만지는 파일 |
 |---|---|---|
-| 파천1 (리니지2 스타일 MMORPG 제작) | 실사 얼굴, 실사 무기(`twpn.js` `tw_*`), 이어서 할 것: 망토·보스·공성·탑·렉 | `twpn.js` `grip.js` `stance.js` `look.js` `hair.js` `gearfx.js` `chars.js` `view.js` 얼굴·몸·무기 모델 |
+| 파천1 (리니지2 스타일 MMORPG 제작) | 설정 창 정리, 화면 크기별 자리, 게스트 시작과 계정 퀘스트, 실사 얼굴, 이어서: 망토·보스·공성·탑·렉 | `twpn.js` `grip.js` `stance.js` `look.js` `hair.js` `gearfx.js` `chars.js` `view.js` 얼굴·몸·무기 모델 |
 | 파천2 | 마을 음악 17분씩 올림(23:50). 이어서 하는 일 없음 | `sound.js` `ost.js` `bgm.js` `b_*.mp3` `epic.js` |
 
 파천2가 끝낸 것: 금룡 체력바·얇은 경험치 줄·둥근 용틀 창·메뉴 그림(`epic.js` `lux.js` `hd_*` `ep_w_*` `pp_sym.webp`), 전투 효과음 비율(`feel.js` `sound.js`)

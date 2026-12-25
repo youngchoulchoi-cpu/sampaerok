@@ -5,6 +5,9 @@
 @media(max-height:720px) and (max-width:699px){#menu{grid-template-columns:repeat(6,44px);gap:4px!important}#menu>button{width:44px!important;height:44px!important}#more.fz{top:230px!important}}
 @media(max-width:699px) and (min-height:861px){#more.fz{width:min(300px,calc(100vw - 76px))!important}}
 @media(max-height:560px) and (min-width:560px){#menu{right:114px!important;gap:4px!important}#more.fz{right:218px!important;top:6px!important}#war{top:7px!important;left:50%!important;right:auto!important;transform:translateX(-62%);white-space:nowrap}#war br{display:none}}
+/* 정탄 단추: 낮고 넓은 화면에서는 메뉴 밑이 좁아 무차별 단추 왼쪽으로 옮김. 요새 주인은 한 줄로 */
+@media(min-width:700px) and (min-height:561px) and (max-height:720px){#hud #ss{right:194px!important;bottom:280px!important;top:auto!important;left:auto!important}}
+@media(min-height:561px),(max-width:559px){#war{white-space:nowrap;width:auto!important;font-size:12px!important;letter-spacing:-.4px}}
 /* ── 경험치: 맨 아래에 붙는 두툼한 금빛 물길 ── */
 #exp{height:calc(17px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#0b0d16,#04050a)!important;box-shadow:0 -1px 0 #ffe2a0,0 -3px 0 #a87428,0 -4px 0 #3a2208,0 -5px 0 #d9a84e,0 -8px 12px #000b!important}
 .xq{inset:0 0 auto 0!important;height:17px!important}.xq::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff5c 0,#ffffff14 30%,#0000 46%,#0000 66%,#00000066)}
@@ -22,3 +25,16 @@
 @media(max-width:699px){#cht{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}#hud.hc{bottom:calc(65px + env(safe-area-inset-bottom,0px))!important}}
 @media(min-width:700px){#cht{bottom:calc(27px + env(safe-area-inset-bottom,0px))!important}#hud.hc{bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}}
 #hud:not(.hc){bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}`;document.head.append(s)}
+
+/* 메뉴 창이 화면 밖으로 나가지 않게: 열릴 때 자리를 재서 옆으로 넓히거나 위로 올림 */
+{const e=$('more'),put=(k,v)=>e.style.setProperty(k,v,'important'),fit=()=>{for(const k of['top','right','width','grid-template-columns','max-height','overflow-y'])e.style.removeProperty(k);const c=$('cht'),cb=$('combo');if(cb)cb.style.visibility=e.hidden?'':'hidden';if(c)c.style.visibility='';if(e.hidden)return;
+ const H=innerHeight-24,box=()=>e.getBoundingClientRect(),h=()=>e.offsetHeight;let t=e.offsetTop+(e.offsetParent?e.offsetParent.getBoundingClientRect().top:0),o=t-e.offsetTop;
+ if(t+h()>H){const m=$('menu').getBoundingClientRect();if(innerWidth>=600&&m.left>420){put('right',innerWidth-m.left+8+'px');put('width','396px');put('grid-template-columns','repeat(4,1fr)');t=m.top}t=Math.max(8,Math.min(t,H-h()));put('top',t-o+'px');if(h()>H-8){put('max-height',H-8+'px');put('overflow-y','auto')}}
+ if(c){const a=box(),b=c.getBoundingClientRect();if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>4&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>4)c.style.visibility='hidden'}};
+ new MutationObserver(fit).observe(e,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>e.hidden||fit())}
+
+/* 설정: 휴대폰 진동과 화면 흔들림. 기기마다 따로 기억 */
+var OPTV={vb:1,sk:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc_opt')||'{}'))}catch{}
+ const o=open,a0=advAct,row=()=>`<div class="sec">전투 진동</div><div class="row"><button data-a="opt" data-k="vb">휴대폰 진동 ${OPTV.vb?'끄기':'켜기'}</button><button data-a="opt" data-k="sk">화면 흔들림 ${OPTV.sk?'끄기':'켜기'}</button></div>`;
+ open=w=>{const r=o(w);if(w==='set'){const d=document.createElement('div');d.innerHTML=row();d.id='optv';$('bd').prepend(d)}return r};
+ advAct=(a,k,b)=>{if(a!=='opt')return a0(a,k,b);OPTV[k]=OPTV[k]?0:1;if(!OPTV.vb&&navigator.vibrate)try{navigator.vibrate(0)}catch{}try{localStorage.setItem('pc_opt',JSON.stringify(OPTV))}catch{}toast((k==='vb'?'휴대폰 진동':'화면 흔들림')+(OPTV[k]?'을 켰습니다':'을 껐습니다'));const e=$('optv');if(e)e.innerHTML=row();return true}}

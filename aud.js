@@ -317,7 +317,7 @@ function mind(dt){const f=TW.st==='fight',al=f?TW.u.length:0;
  if(bless&&now>bless){bless=0;calc()}if(box&&boxT&&now>boxT){boxT=0;box.className=''}}
 let cd=0,bd=0,hT=0,wvA=0,lastD=0;
 /* ───────── 11. 게임에 잇기 ───────── */
-function show(v){const E=AU.E;if(!E)return;E.g.visible=v;sky.visible=!v;if(v){lastV=null;cur=null;sky_(0,1)}}
+const show=v=>{const E=AU.E;if(!E)return;E.g.visible=v;sky.visible=!v;if(v){lastV=null;cur=null;sky_(0,1)}};
 AU.tick=dt=>{const t0=performance.now();U.uT.value=now%3600;U.uM.value.set(CALM?AU.c*.6:AU.c,AU.b,AU.h,0);mind(dt);mix(dt);if(AU.E&&AU.E.g.visible){sky_(dt);AU.E.dome.position.copy(cam.position);cull()}AU.ms+=(performance.now()-t0-AU.ms)*.05};
 {const s=document.createElement('style');s.textContent=`
 #aum{position:absolute;left:50%;top:228px;z-index:2;transform:translate(-50%,-8px);width:max-content;max-width:min(360px,76vw);padding:8px 14px 10px;text-align:center;font:600 13.5px/1.42 var(--go);color:#eef0f8;word-break:keep-all;pointer-events:none;opacity:0;transition:opacity .45s,transform .45s;background:radial-gradient(closest-side,#0a0c22e0,#0a0c22a8 62%,#0a0c2200);text-shadow:0 1px 3px #000,0 0 6px #000}#aum.on{opacity:1;transform:translate(-50%,0)}#aum b{font:900 14.5px/1.4 var(--se);color:var(--c);text-shadow:0 0 9px color-mix(in srgb,var(--c) 60%,#0000),0 1px 2px #000}#aum q{display:block;quotes:none;font:700 15px/1.4 var(--se);color:#fff6e2}#aum em{display:block;font:800 13px/1.5 var(--go);font-style:normal;color:#ffd878}

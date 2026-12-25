@@ -24,7 +24,7 @@ Object.assign(SFX,{
 /* ── 맞는 순간 ── */
 const FBW=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.82,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),FBC=FBW.clone(),FBR=FBW.clone();FBC.color.set(0xffb030);FBC.opacity=1;FBR.color.set(0xff2a18);FBR.opacity=.8;
 const FBS=new Set();function bodyFlash(o,mt,d){if(!o||!o.mg||FBS.size>5&&!FBS.has(o))return;if(o.fbk!==o.mg){if(o.fb)o.fb.forEach(k=>o.m.remove(k));o.fb=o.mg.map(q=>{const k=new T.SkinnedMesh(q.geometry,mt);k.bind(q.skeleton,q.bindMatrix);k.frustumCulled=false;k.renderOrder=5;k.visible=false;k.layers.enable(1);o.m.add(k);return k});o.fbk=o.mg}for(const k of o.fb){k.material=mt;k.visible=true}o.fbt=d;FBS.add(o)}
-const CK=V();let SPL=0,SPC='#fff',vbT=0;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,vib=(p,g=110)=>{const t=performance.now();if(t-vbT<g||S.vb===0)return;vbT=t;try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
+const CK=V();let SPL=0,SPC='#fff',vbT=0;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,vib=(p,g=110)=>{const t=performance.now();if(t-vbT<g||OPTV.vb===0)return;vbT=t;try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 // 순간 정지: 한 번 걸면 한동안 다시 걸지 않아 연속 타격에서도 화면이 끊기지 않음
 let sTm=0,sTc=0;const hold=(s,f)=>{const t=performance.now();if(f?t-sTc<520:t-sTm<420)return;sTm=t;if(f)sTc=t;stop=Math.max(stop,Math.min(s,.075))};
 // 때린 순간: 방향이 있는 불똥, 몸 번쩍임, 밀림과 젖혀짐, 멈칫, 화면 반동
