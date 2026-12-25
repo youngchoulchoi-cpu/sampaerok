@@ -43,7 +43,7 @@ const ENC=e=>e>=15?0xff3a28:e>=12?0xff9a2a:e>=9?0xc070ff:e>=6?0x40e0ff:0xbfe0ff;
 // 보간용 임시값
 const Q0=new T.Quaternion(),X1=V(1,0,0),E0=new T.Euler();
 /* 키와 비율: 뼈대는 그대로 두고 허벅지와 종아리를 길이 방향으로만 늘이고 머리는 살짝 작게. 옷과 갑옷도 함께 늘어남 */
-const TALL=[{leg:1.12,hd:.95},{leg:1.145,hd:.945}],TLK=[0,0],TLI={},tlM=(b,k)=>{const a=b.position.clone().normalize(),m=new T.Matrix4(),e=m.elements,v=[a.x,a.y,a.z];for(let r=0;r<3;r++)for(let c=0;c<3;c++)e[c*4+r]=(r===c?1:0)+(k-1)*v[r]*v[c];return m};
+const TALL=[{leg:1.17,hd:.935},{leg:1.20,hd:.93}],TLK=[0,0],TLI={},tlM=(b,k)=>{const a=b.position.clone().normalize(),m=new T.Matrix4(),e=m.elements,v=[a.x,a.y,a.z];for(let r=0;r<3;r++)for(let c=0;c<3;c++)e[c*4+r]=(r===c?1:0)+(k-1)*v[r]*v[c];return m};
 function tall(o){const C=TALL[o.f?1:0],B=o.bones,k=C.leg;if(!B.thighL||!B.footL)return;if(!TLK[o.f?1:0]){o.m.updateMatrixWorld(true);const y=b=>b.matrixWorld.elements[13];TLK[o.f?1:0]=1+(k-1)*(y(B.thighL)-y(B.footL))/y(B.hips)}
  const L={};for(const s of'LR'){L['thigh'+s]=tlM(B['shin'+s],k);L['shin'+s]=tlM(B['foot'+s],k)}o.tl=L;const nm=b=>b.name.replace('DEF-','');o.m.traverse(q=>{if(!q.isSkinnedMesh)return;const s=q.skeleton;if(s.tl_)return;const key=(s.bones.length+'|'+s.boneInverses.map(i=>i.elements[12].toFixed(5)+i.elements[13].toFixed(5)).join());s.boneInverses=TLI[key]||(TLI[key]=s.boneInverses.map((i,j)=>{const m=L[nm(s.bones[j])];return m?m.clone().multiply(i):i}));s.tl_=1});
  for(const s of'LR'){B['shin'+s].position.multiplyScalar(k);B['foot'+s].position.multiplyScalar(k)}B.hips.position.multiplyScalar(TLK[o.f?1:0]);B.head.scale.setScalar(C.hd)}
@@ -60,7 +60,8 @@ const MG={};function merge(o,key){const src={};for(const k in o.parts)if(o.parts
  const q=l[0],k=new T.SkinnedMesh(g,m);k.bind(q.skeleton,q.bindMatrix);k.frustumCulled=false;k.castShadow=q.castShadow&&!o.opt.low;k.receiveShadow=!o.opt.low;o.m.add(k);o.mg.push(k)}for(const k in o.parts)o.parts[k].visible=false}
 const blobM=new T.MeshBasicMaterial({map:softT,color:0x000000,transparent:true,opacity:.6,depthWrite:false}),blobG=new T.PlaneGeometry(1.7,1.7);blobG.rotateX(-Math.PI/2);
 function dress(o,e){if(!o.rest&&!o.opt.raw)o.rest=restOf(o);const {n,mob}=o.opt,f=o.f,P=o.parts;o.opt.eq={...e};const a=e.a,h=e.h,sh={head:1,hands:1,hair:1,base:1,coat:a<2,armor1:a>=0&&a<2,armor2:a>=2,helm1:h>=0&&h<(o.opt.low?2:1),helm2:h>=2&&!!o.opt.low,cape:e.k>=0||e.a>=3||(e.k===undefined&&e.c>=2)};const cp_=sh.cape&&!o.opt.raw;if(!o.opt.raw&&P.cape)sh.cape=0;
- if(h>=2&&(!f||n==='x'))sh.hair=0;if(!f&&h>=0&&n!=='c')sh.hair=h<2?1:0;if(!o.opt.low&&h>0)sh.hair=f||h===4&&CR_.open.has((e.th||0)&31)?1:0;
+ // 사람의 머리는 늘 보이게. 도적 같은 적만 투구를 깊게 씀
+ if(o.opt.low&&(mob||n==='x')){if(h>=2&&(!f||n==='x'))sh.hair=0;if(!f&&h>=0&&n!=='c')sh.hair=h<2?1:0}else if(o.opt.low)sh.helm2=0;
  for(const k in P){P[k].visible=!!sh[k];const rar=k.startsWith('helm')?Math.max(0,h):Math.max(0,a);P[k].traverse(q=>{if(q.isMesh)q.material=mat(k==='cape'&&q.userData.mt==='silk'?'cape':q.userData.mt,n,f,rar,mob,k.startsWith('helm')?e.th:e.ta)})}
  if(P.cape&&!o.opt.raw)capeOn(o,cp_,n,Math.max(0,e.k>=0?e.k:a),mob);
  if(!o.opt.raw)merge(o,[n,f,o.opt.low?1:0,a,h,e.ta===e.th?'':'x','|'+(o.lk||'')+'|'].join());gearOn(o,e,o.src);if(o.opt.low&&!o.blob){o.blob=new T.Mesh(blobG,blobM);o.blob.position.y=.05;o.g.add(o.blob)}
