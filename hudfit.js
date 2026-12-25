@@ -7,6 +7,7 @@
 @media(max-height:560px) and (min-width:560px){#menu{right:114px!important;gap:4px!important}#more.fz{right:218px!important;top:6px!important}#war{top:7px!important;left:50%!important;right:auto!important;transform:translateX(-62%);white-space:nowrap}#war br{display:none}}
 /* 정탄 단추: 낮고 넓은 화면에서는 메뉴 밑이 좁아 무차별 단추 왼쪽으로 옮김. 요새 주인은 한 줄로 */
 @media(min-width:700px) and (min-height:561px) and (max-height:720px){#hud #ss{right:160px!important;bottom:173px!important;top:auto!important;left:auto!important}}
+@media(min-width:700px) and (min-height:561px) and (max-height:720px){#hud #mnt{right:6px;bottom:258px}}
 @media(min-height:561px),(max-width:559px){#war{white-space:nowrap;width:auto!important;font-size:12px!important;letter-spacing:-.4px}}
 /* ── 경험치: 맨 아래에 붙는 두툼한 금빛 물길 ── */
 #exp{height:calc(17px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#0b0d16,#04050a)!important;box-shadow:0 -1px 0 #ffe2a0,0 -3px 0 #a87428,0 -4px 0 #3a2208,0 -5px 0 #d9a84e,0 -8px 12px #000b!important}
@@ -48,3 +49,9 @@ var OPTV={vb:1,sk:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc
 @media(max-height:560px){#qcd{top:8vh!important;width:min(300px,44vw)!important}}
 @media(min-width:1100px) and (min-height:760px){#lvu{--w:300px!important}#lvu.g-big{--w:340px!important}#lvu.g-cp{--w:180px!important}#qcd{width:420px!important}#qcd .rw .t b{font-size:15.5px!important}#qcd .rw .t span{font-size:14px!important}}`;document.head.append(s);
  const q0=qcShow;qcShow=(...a)=>{const e=$('lvu');if(e&&!e.hidden)e.classList.add('g-cp');return q0(...a)}}
+
+/* 전투력은 늘 띄우지 않고, 장비를 바꾸거나 강화해 달라졌을 때만 잠깐 보여 줌 */
+{const s=document.createElement('style');s.textContent='#gold span+span,#talk{display:none!important}#cpf{position:fixed;left:50%;top:22%;transform:translate(-50%,8px);z-index:6;padding:7px 18px;border-radius:18px;background:linear-gradient(90deg,#0a0e1700,#0a0e17d8 18%,#0a0e17d8 82%,#0a0e1700);font:800 17px/1.3 var(--go);color:#ffe9b8;text-shadow:0 1px 2px #000;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}#cpf.on{opacity:1;transform:translate(-50%,0)}#cpf b{margin-left:8px;color:#7ff0a8}#cpf.dn b{color:#ff9a88}';document.head.append(s);
+ const e=document.createElement('div');e.id='cpf';e.setAttribute('role','status');document.body.append(e);let sg='',cp=0,who=null,tm=0;
+ const sig=()=>EQP.map(k=>{const i=S.eq[k];return i?[i.s,i.r,i.e||0,i.l||0,(i.k||[]).join('.')].join('_'):'-'}).join();
+ setInterval(()=>{if(typeof S==='undefined'||!S||!started||!S.eq||typeof st==='undefined'||!st.cp)return;const g=sig();if(who!==S.name+S.lv){who=S.name+S.lv;sg=g;cp=st.cp;return}if(g===sg){cp=st.cp;return}const d=Math.round(st.cp-cp);sg=g;cp=st.cp;if(!d)return;e.className=d<0?'dn':'';e.innerHTML=`전투력 ${fmt(st.cp)}<b>${d>0?'▲':'▼'} ${fmt(Math.abs(d))}</b>`;void e.offsetWidth;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),2200)},400)}

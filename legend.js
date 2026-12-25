@@ -91,9 +91,9 @@ const SP_='spine003',SHW=[['shoulderL',.5],['upper_armL',.5]];
 {const a0=gArmor;gArmor=(B,n,r,f,S_)=>{const c0=r===4&&ctx&&ctx.ta||0;if(!c0)return a0(B,n,r,f,S_);return inCol(n,c0,()=>{const q=tcOf(c0),c=GCOL[n][4];sheen(B,q);CR_.nb=1;try{a0(B,n,r,f,S_)}finally{CR_.nb=0}const yS=f?1.36:1.448,X0=f?.115:.135,fx=f?.9:1,by=f?1.33:1.4,bz=-(f?.15:.175),k=1+.12*q.gr;
  // 등 장식(crest.js)과 어깨 무늬
  CR_.back(B,c,q.th,by+.02,bz-.075);
- B.sym(()=>onGB(B,c,SHW,gLook(V(X0+.105,yS+.185*fx,.012),V(.92,.42,.15),V(-.35,1,0),.088*k),q.th));
- if(q.gr){ // 신화: 등 뒤 양옆에 뜬 빛 조각과 솟은 어깨 날
-  B.sym(()=>{for(let i=0;i<3;i++){const l=.17+.055*(2-i)+.03*q.gr;B.add(0,gHorn([[X0+.03+.035*i,yS+.10,-.03-.02*i],[X0+.09+.05*i,yS+.17+l*.35,-.06-.03*i],[X0+.10+.085*i,yS+.16+l,-.12-.04*i]],.03,.001,10,6,.34),i%2?c.m:c.t,SHW);B.add(2,gHorn([[X0+.045+.036*i,yS+.125,-.022-.02*i],[X0+.10+.05*i,yS+.18+l*.35,-.05-.03*i],[X0+.105+.083*i,yS+.17+l*.86,-.108-.04*i]],.006,.001,8,4),c.g,SHW)}})}
+ B.sym(()=>onGB(B,c,SHW,f?gLook(V(X0+.075,1.378,.022),V(.55,.80,.22),V(-.60,.75,-.1),.046*k):gLook(V(X0+.105,yS+.185*fx,.012),V(.92,.42,.15),V(-.35,1,0),.088*k),q.th));
+ if(q.gr){ // 신화: 솟은 어깨 날. 여자는 어깨에서 바로 자라난 짧은 날
+  const yS=f?1.265:1.448;B.sym(()=>{for(let i=0;i<3;i++){const l=(.17+.055*(2-i)+.03*q.gr)*(f?.45:1);B.add(0,gHorn([[X0+.03+.035*i,yS+.10,-.03-.02*i],[X0+.09+.05*i,yS+.17+l*.35,-.06-.03*i],[X0+.10+.085*i,yS+.16+l,-.12-.04*i]],.03,.001,10,6,.34),i%2?c.m:c.t,SHW);B.add(2,gHorn([[X0+.045+.036*i,yS+.125,-.022-.02*i],[X0+.10+.05*i,yS+.18+l*.35,-.05-.03*i],[X0+.105+.083*i,yS+.17+l*.86,-.108-.04*i]],.006,.001,8,4),c.g,SHW)}})}
  if(q.gr>1){ // 천명: 금빛 날개깃
 }})}}
 {const h0=gHelm;gHelm=(B,n,r,f,S_)=>{const c0=r===4&&ctx&&ctx.th||0;if(!c0){CR_.th=0;return h0(B,n,r,f,S_)}return inCol(n,c0,()=>{const q=tcOf(c0),c=GCOL[n][4];sheen(B,q);CR_.th=q.th;h0(B,n,r,f,S_);const H='head',ty=S_.top;

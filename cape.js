@@ -4,9 +4,9 @@ const CAPES=new Set(),cM=new T.Matrix4(),cA=V(),cB=V(),cC=V(),cN=V(),cF=V(),cQ=n
 const restOf=o=>{const l=[];o.g.traverse(q=>l.push([q,q.position.clone(),q.quaternion.clone(),q.scale.clone()]));return l},setPose=l=>{for(const[q,p,r,s]of l){q.position.copy(p);q.quaternion.copy(r);q.scale.copy(s)}};
 function mkCape(o){const cur=restOf(o);if(o.rest)setPose(o.rest);o.g.position.set(0,0,0);o.g.quaternion.set(0,0,0,1);o.g.scale.set(1,1,1);o.g.updateMatrixWorld(true);const c=mkCape0(o);setPose(cur);o.g.updateMatrixWorld(true);return c}
 function mkCape0(o){const src=o.parts.cape;let top=-9,mx=0;const pts=[];src.traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt!=='gold'){const n=q.geometry.attributes.position.count;for(let i=0;i<n;i+=1){cA.fromBufferAttribute(q.geometry.attributes.position,i);q.boneTransform(i,cA);cA.applyMatrix4(q.matrixWorld);pts.push([cA.x,cA.y,cA.z]);top=Math.max(top,cA.y)}}});
- let zc=-9;for(const p of pts)mx=Math.max(mx,Math.abs(p[0]));for(const p of pts)if(p[1]>top-.03&&Math.abs(p[0])<.03)zc=Math.max(zc,p[2]);if(zc<-5)zc=-.16;
+ let zc=-9;for(const p of pts)mx=Math.max(mx,Math.abs(p[0]));for(const p of pts)if(p[1]>top-.03&&Math.abs(p[0])<.03)zc=Math.max(zc,p[2]);if(zc<-5)zc=-.16;const EG_=o.f?.024:.075;if(o.f)zc=-.067; // 여자는 실제 등과 어깨 겉면에 바로 얹음
  const k=mx/.506,NX=o.opt.low?7:11,NY=o.opt.low?9:15,N=NX*NY,H=top-.10,R=[];
- for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const v=j/(NY-1),x=(i/(NX-1)-.5)*2,w=.43*k*(.385+.6*Math.pow(v,.78));R.push(x*w*(1-.12*x*x*(1-v)),top-v*H*(1-.035*x*x)-.03*x*x*(1-v),zc-.015-.1*v+.075*x*x*(1-v)+.052*Math.cos(x*11)*Math.pow(v,.7))}
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const v=j/(NY-1),x=(i/(NX-1)-.5)*2,w=.43*k*(.385+.6*Math.pow(v,.78));R.push(x*w*(1-.12*x*x*(1-v)),top-v*H*(1-.035*x*x)-.03*x*x*(1-v),zc-.015-.1*v+EG_*x*x*(1-v)+.052*Math.cos(x*11)*Math.pow(v,.7))}
  const c={o,NX,NY,N,R,k,H,top,p:new Float32Array(N*3),q:new Float32Array(N*3),n:new Float32Array(N*3),ac:0,ok:0,cs:[]};
  const L=(a,b,s)=>c.cs.push([a,b,Math.hypot(R[a*3]-R[b*3],R[a*3+1]-R[b*3+1],R[a*3+2]-R[b*3+2]),s]);
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*NX+i;if(i<NX-1)L(a,a+1,.9);if(j<NY-1)L(a,a+NX,1);if(i<NX-1&&j<NY-1){L(a,a+NX+1,.35);L(a+1,a+NX,.35)}if(i<NX-2)L(a,a+2,.22);if(j<NY-2)L(a,a+NX*2,.5);if(j<NY-4)L(a,a+NX*4,.22);if(i<NX-3)L(a,a+3,.1)}

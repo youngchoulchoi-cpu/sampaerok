@@ -53,7 +53,8 @@ function gBodice(B,n,r,c,SP,at,fr){const W2=[[SP,.8],['spine002',.2]],y0=1.165,o
  B.add(0,OCT,c.t,SP,gMx(at(y0+.006,0,o+.004),0,0,0,[.015+.0015*r,.024+.002*r,.008]));B.add(2,OCT,c.g,SP,gMx(at(y0+.006,0,o+.009),0,0,0,[.009+.001*r,.016+.0015*r,.007]));
  if(r>1){const d=at(y0-.034,0,o+.004);B.add(0,gTube([at(y0-.016,0,o+.004),d],.0016,4),c.t,SP);B.add(2,OCT,c.g,SP,gMx(d,0,0,0,[.005,.011,.005]))}}
 function gArmor(B,n,r,f,S){const c=GCOL[n][r],SP='spine003',yS=f?1.313:1.448,fx=f?.9:1,SH=[['shoulderL',.5],['upper_armL',.5]],X0=f?.115:.135;
- /* 어깨: 팔을 위에서 감싸는 겹판 */
+ /* 어깨: 팔을 위에서 감싸는 겹판. 여자는 실제 어깨 높이에 맞춰 눌러 앉히고, 허공에 뜨는 보석은 뺌 */
+ const add0=B.add;if(f){const K=new T.Matrix4().set(1,0,0,0, 0,.62,0,yS*(1-.62)-.001, 0,0,.80,.020-.005*.80, 0,0,0,1);B.add=(l,g,col,w,M,...q)=>g===OCT?undefined:add0.call(B,l,g,col,w,M?K.clone().multiply(M):K.clone(),...q)}
  const lame=(x0,wd,r0,r1,ph,pt,col,trim,tr=.006,wt=SH,sc=0)=>gPlate(B,(u,v)=>{const a=(u*2-1)*ph,pk=pt*Math.exp(-((a/.55)**2))+sc*Math.pow(Math.abs(Math.sin(a*3.2)),.7)*.02,R=r0+(r1-r0)*v+.018*Math.sin(v*Math.PI);return V(x0+(wd+pk)*v-.02*Math.abs(a)*v,yS+Math.cos(a)*R*1.02+.006,.005+Math.sin(a)*R)},12,3,wt,col,trim,tr);
  if(n==='j'&&r>0){ // 큰 어깨 방패(소데): 끈으로 엮은 가로판
   const rows=f?[0,2,3,3,4][r]:[0,3,4,5,6][r],wd=(.095+.014*r)*fx*(f?.54:1),L=(.052+.004*r)*(f?.58:1);for(let i=0;i<rows;i++){const x0=X0+.035+i*L*.82,bow=.03+.012*r,H=(u,v)=>{const z=(u*2-1)*wd*(1+.05*i),x=x0+v*L+(r>2?.035*(i===rows-1?1:0)*Math.abs(u*2-1)**2*v:0);return V(x,yS+.095*fx+.012*i-.01*i*i*.5+.012*v-bow*(z/wd)**2-(i?0:.01),z+.005)};gPlate(B,H,10,2,[['shoulderL',.42],['upper_armL',.58]],i%2&&r>2?c.d:c.m,i===rows-1||!i?c.t:null,.0065);
@@ -65,6 +66,7 @@ function gArmor(B,n,r,f,S){const c=GCOL[n][r],SP='spine003',yS=f?1.313:1.448,fx=
   if(r===2)gDisc(B,V(X0+.03,yS+.142*fx,.005),V(.25,1,0),.034,c,SH,r,V(1,0,0));
   if(r===3)for(let i=0;i<4;i++){const z=(i-1.5)*.05,l=(.2-Math.abs(i-1.5)*.045)*(f?.42:1);B.add(0,gHorn([[X0+.01,yS+.09,z],[X0+.03,yS+.15,z*1.5],[X0+.06+l*.45,yS+.13+l,z*2]],.03,.001,12,6,.42),i%2?c.m:c.d,SH);B.add(2,gHorn([[X0+.015,yS+.115,z],[X0+.035,yS+.158,z*1.5],[X0+.055+l*.36,yS+.13+l*.8,z*1.9]],.0075,.001,10,4),c.g,SH)}}
  if(r===4){const ty={k:'tiger',c:'lion',j:'dragon'}[n],q=(n==='j'?.062:.075)*(f?.58:1);gBeast(B,ty,gLook(V(X0+.075,yS+.115*fx,.012),V(.95,.34,.42),V(-.35,1,0),q*fx),{...c,m:n==='j'?c.t:c.m},SH);for(let i=0;i<3;i++){const z=(i-1)*.075;B.add(0,gHorn([[X0-.01,yS+.08,z-.02],[X0+.0,yS+.17,z*1.5-.03],[X0+.05,yS+.25-.02*Math.abs(i-1),z*1.9-.05]],.032,.001,10,6,.4),i%2?c.t:c.d,SH)}B.add(2,OCT,c.g,SH,gMx(V(X0+.13,yS+.29,.05),0,.4,.3,[.012,.034,.01]));B.add(2,OCT,c.g,SH,gMx(V(X0+.19,yS+.25,-.06),0,.4,.5,[.01,.028,.009]))}
+ if(f)B.add=add0;
  /* 목 가리개 */
  if(r>0)if(!f){const y0=f?1.42:1.505,H=[0,.018,.03,.05,.058][r],hz=.012;const col=(u,v)=>{const a=(u*2-1)*2.62+Math.PI,bk=.5-.5*Math.cos(a),R=(.1+.012*r*.5+.034*v)*(f?.88:1);return V(Math.sin(a)*R*1.08,y0-.012+v*(H*(.35+1.15*bk*bk)+.012),Math.cos(a)*R+hz-.01)};gPlate(B,col,14,2,SP,r>2?c.d:c.m,c.t,.0048+.0004*r);if(r>2)for(let i=0;i<7;i++){const u=.2+i*.1,p=col(u,1),q=col(u,.6),o=p.clone().sub(q).normalize();const l=.03+.03*Math.sin(i/6*Math.PI)*(r-1.6);B.add(0,gHorn([p.toArray(),p.clone().addScaledVector(o,l*.6).toArray(),p.clone().addScaledVector(o,l).add(V(0,l*.35,0)).toArray()],.014,.001,6,5,.5),i%2?c.m:c.t,SP)}}
  /* 가슴 */
