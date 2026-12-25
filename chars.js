@@ -70,11 +70,11 @@ function dress(o,e){if(!o.rest&&!o.opt.raw)o.rest=restOf(o);const {n,mob}=o.opt,
 // 동작 섞기: 가중치 합이 항상 1이 되게 직접 관리 (합이 1보다 작으면 양팔을 벌린 초기 자세가 섞여 나옴)
 function resetAnim(o){o.mix.stopAllAction();o.cur=o.hit=null;o.lock=0;o.wt={};o.wl={}}
 function play(o,k,fade=.16,sp=1){const a=o.act[k];if(!a)return;o.wt=o.wt||{};o.wl=o.wl||{};if(o.cur!==k){for(const[q,w]of[[a,o.wt],[a.lo,o.wl]])if(!w[k]){q.reset();q.play();w[k]=o.cur?.0001:1}o.cur=k;o.fd=Math.max(.05,fade)}a.setEffectiveTimeScale(sp);a.lo.setEffectiveTimeScale(sp)}
-function strike(o,k,sp=1,from=0,dur){if(!o)return;const a=o.act[k];if(!a)return;o.wt=o.wt||{};o.wl=o.wl||{};for(const[q,w]of[[a,o.wt],[a.lo,o.wl]]){q.reset();q.setEffectiveTimeScale(sp);q.time=from;q.play();if(!w[k])w[k]=.0001}o.hit=k;o.lock=dur||((a.getClip().duration-from)/sp-.14)}
+function strike(o,k,sp=1,from=0,dur){if(!o)return;if(k!=='roll')o.fgT=3;const a=o.act[k];if(!a)return;o.wt=o.wt||{};o.wl=o.wl||{};for(const[q,w]of[[a,o.wt],[a.lo,o.wl]]){q.reset();q.setEffectiveTimeScale(sp);q.time=from;q.play();if(!w[k])w[k]=.0001}o.hit=k;o.lock=dur||((a.getClip().duration-from)/sp-.14)}
 // 상체와 하체의 비중을 따로 섞음: 이동 중에는 다리가 계속 달리고 상체만 공격
 function blend1(o,w,on,lo,rate){let sum=0;for(const k in w){w[k]=clamp(w[k]+(k===on?rate:-rate),0,1);sum+=w[k]}if(sum<=0){w[on]=1;sum=1}for(const k in w){const a=lo?o.act[k].lo:o.act[k];if(w[k]<=0&&k!==on&&k!==o.cur){a.stop();delete w[k]}else{a.enabled=true;a.paused=a.loop===T.LoopOnce&&a.time>=a.getClip().duration-.001;a.setEffectiveWeight(w[k]/sum)}}}
 function blend(o,dt){const on=o.hit||o.cur,rate=dt/(o.hit?.07:Math.max(.12,o.fd||.16)),legs=o.hit&&o.hit!=='roll'&&!o.dead&&(o.run||0)>1.4?o.cur:on;blend1(o,o.wt,on,0,rate);blend1(o,o.wl,legs,1,rate);o.mix.update(dt)}
 function anim(o,sp,t,dt){if(o.dead){o.hit=null;play(o,'die',.12);blend(o,dt);capeS(o,0,t);return}
- if(o.lock>0){o.lock-=dt;if(o.lock<=0)o.hit=null}
- const k=sp>8.2?'sprint':sp>3?'run':sp>.2?'walk':o.war&&o.opt.cls===0?'ready':'idle';play(o,k,.18,(k==='run'?sp/5.6:k==='sprint'?sp/8.5:k==='walk'?sp/1.7:1)*(o.rev&&sp>.2?-1:1));o.run=(o.run||0)+(sp-(o.run||0))*Math.min(1,dt*6);blend(o,dt);capeS(o,o.run,t)}
+ if(o.fgT>0)o.fgT-=dt;if(o.lock>0){o.lock-=dt;if(o.lock<=0)o.hit=null}
+ const k=sp>8.2?'sprint':sp>3?'run':sp>.2?'walk':o.war&&o.opt.cls===0&&o.fgT>0?'ready':'idle';play(o,k,.18,(k==='run'?sp/5.6:k==='sprint'?sp/8.5:k==='walk'?sp/1.7:1)*(o.rev&&sp>.2?-1:1));o.run=(o.run||0)+(sp-(o.run||0))*Math.min(1,dt*6);blend(o,dt);capeS(o,o.run,t)}
 function capeS(o,sp,t){const r=clamp(sp/7,0,1);for(let i=1;i<4;i++){const b=o.bones['cape'+i];if(!b)return;E0.set((i===1?.05:.03)+r*(i===1?.62:.2)+Math.sin(t*(2+r*7)-i*1.1)*(.03+.07*r),0,Math.sin(t*1.7-i)*.03);b.quaternion.copy(b.userData.q).multiply(Q0.setFromEuler(E0))}}

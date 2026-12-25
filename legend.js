@@ -249,4 +249,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 .lt.g1 b,.lt.g2 b{color:var(--c)!important}#toast .rwt.g1::before{background:repeating-conic-gradient(#ff7ad0aa 0 8deg,#0000 13deg 26deg,#7ae8ffaa 26deg 34deg,#0000 39deg 52deg)}
 @media(max-height:560px){#lgw{top:44%}#lgw img,#lgw.g2 img{width:120px;height:120px}#lgw .ry,#lgw .rg,#lgw.g2 .ry,#lgw.g2 .rg{top:60px}#lgw u{top:60px}}
 @media(prefers-reduced-motion:reduce){#lgw *,.lgup *,.lgt1,.lgt2,#cbs .rs::before{animation:none!important}}`;document.head.append(s)}
-LG.MO=MO;LG.tcOf=tcOf;LG.amat=(k,c)=>{const p=wc;wc=c;try{return amat(k,4,'k')}finally{wc=p}}}
+LG.MO=MO;LG.tcOf=tcOf;LG.toG=(i,g)=>{i.g=g;i.p=gPow(i);i.n=gName(i);return i};LG.amat=(k,c)=>{const p=wc;wc=c;try{return amat(k,4,'k')}finally{wc=p}}}
