@@ -28,7 +28,7 @@ const PFX={pool:new Map(),n:0,hit:0,mk:0,cul:0,on:true};
   const c0=capeRun;capeRun=(c,dt,t)=>{if(c.o.cul&&PFX.on){c.ok=0;return}return c0(c,dt,t)}}
  // 6) 빛 번짐을 위해 한 번 더 그릴 때: 자리 계산을 되풀이하지 않고, 조명 상태를 따로 기억함
  //    (전에는 두 번 그릴 때마다 조명 수가 달라져 조명을 받는 모든 재질을 화면마다 다시 계산했음)
- {const r0=R.render.bind(R),B2=Object.create(sc);Object.defineProperty(B2,'matrixWorldAutoUpdate',{value:false,writable:true});R.render=(s,c)=>s===sc&&BLM.value===1&&PFX.on?r0(B2,c):r0(s,c);
+ {const r0=R.render.bind(R),B2=Object.create(sc);Object.defineProperty(B2,'matrixWorldAutoUpdate',{value:false,writable:true});R.render=(s,c)=>{if(s===sc&&BLM.value===1&&PFX.on)return r0(B2,c);if(s===sc&&SHH.on&&(SHH.n^=1)){const m=R.shadowMap,a=m.autoUpdate;m.autoUpdate=false;try{return r0(s,c)}finally{m.autoUpdate=a}}return r0(s,c)};
   // 같은 재질을 서로 다른 설정으로 번갈아 쓰지 않도록 쓰임새마다 짝을 따로 둠
   const TW_=new WeakMap(),twin=m=>{let b=TW_.get(m);if(!b){const u=m.uniforms;m.uniforms={};b=m.clone();m.uniforms=u;b.uniforms=u;b.userData=m.userData;TW_.set(m,b);m.addEventListener('dispose',()=>{b.dispose();TW_.delete(m)})}b.side=m.side;b.transparent=m.transparent;b.blending=m.blending;b.depthWrite=m.depthWrite;b.depthTest=m.depthTest;b.visible=m.visible;b.polygonOffset=m.polygonOffset;b.polygonOffsetFactor=m.polygonOffsetFactor;b.polygonOffsetUnits=m.polygonOffsetUnits;return b};
   const DM={},dep=(o,m)=>{const k=(o.isInstancedMesh?'i':o.isSkinnedMesh?'s':'m')+m.side+(m.wireframe?'w':'');return DM[k]||(DM[k]=m.clone())};
