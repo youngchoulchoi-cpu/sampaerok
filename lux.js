@@ -1,23 +1,29 @@
 /* 화려한 계기: 체력·기력·경험치 바, 탑의 현판과 층 알림, 탄 갯수 */
 {const s=document.createElement('style');s.textContent=`
-/* ── 체력과 기력: 보석을 깎아 넣은 듯한 막대 ── */
-#bars .bar{height:25px;margin:0;filter:drop-shadow(0 2px 3px #000a)}#bars .bar+.bar{height:21px;margin-top:-1px;margin-right:16px}
-#bars .bar::before{inset:3px 4px;clip-path:polygon(0 50%,9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%);background:linear-gradient(#020306,#141a26 60%,#232c3e)}
-#bars .bar::after{inset:0;border:0;border-image:none;background:linear-gradient(100deg,#fff6cf,#d9a444 18%,#8a5a1c 34%,#ffe9a8 50%,#a8742a 66%,#f6d27c 84%,#fff3c4);clip-path:polygon(evenodd,0 50%,10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%,4px 50%,12px calc(100% - 3px),calc(100% - 12px) calc(100% - 3px),calc(100% - 4px) 50%,calc(100% - 12px) 3px,12px 3px,4px 50%)}
-#bars .bar u{display:none}
-.lx{position:absolute;inset:3px 4px;overflow:hidden;clip-path:polygon(0 50%,9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%)}
-.lx>*{position:absolute;inset:0;will-change:transform}.lx>s{background:linear-gradient(#fff3c8,#ffb648);transition:transform .55s .22s cubic-bezier(.4,0,.2,1)}
-.lx>b{transition:transform .14s;background:linear-gradient(#ffffffb0 0,#ffffff38 30%,#fff0 46%,#0000 58%,#00000070),linear-gradient(90deg,#5a0410,#c4121f 34%,#ff3b32 74%,#ff8a5a)}
-.lx.m>b{background:linear-gradient(#ffffffb8 0,#ffffff3c 30%,#fff0 46%,#0000 58%,#00000070),linear-gradient(90deg,#06185e,#1550d8 38%,#28a4ff 76%,#8cf0ff)}
-.lx>b::after,.xq>b::after{content:'';position:absolute;right:0;top:0;bottom:0;width:26px;background:radial-gradient(60% 90% at 100% 50%,#fff,#ffd9a0a0 38%,#fff0)}.lx.m>b::after{background:radial-gradient(60% 90% at 100% 50%,#fff,#a8f0ffa0 38%,#fff0)}
-.lx>i,.xq>i{background:linear-gradient(105deg,#fff0 42%,#ffffff85 50%,#fff0 58%);transform:translateX(-100%);animation:lxS 4.6s 1s infinite}.lx.m>i{animation-delay:1.35s}@keyframes lxS{0%,62%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-#bars .bar em{line-height:25px;font-size:13.5px;letter-spacing:.01em;text-shadow:0 1px 1px #000,0 0 4px #000,0 0 2px #000}#bars .bar+.bar em{line-height:21px;font-size:12.5px}
-#bars .bar.lo::after{animation:lxL .55s infinite alternate}@keyframes lxL{to{background-color:#ff2a18;filter:brightness(1.7)}}#bars .bar.lo .lx>b{animation:lxP .55s infinite alternate}@keyframes lxP{to{filter:brightness(1.6)}}
-/* ── 경험치: 금빛 강줄기 ── */
-#exp{height:19px!important;background:linear-gradient(#fff0b0,#a8742a 1.5px,#3a2408 2px,#07090f 3px,#141b2a)!important;border:0!important;box-shadow:0 -3px 9px #000a}#exp u{display:none!important}#exp::after{inset:3px 0 0!important;z-index:2;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1.5px),#ffe6a8 calc(10% - 1.5px) calc(10% - .5px),#0009 calc(10% - .5px) 10%)!important;opacity:.55}
-#exp::before{z-index:4!important;font:800 12px/19px var(--go)!important;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 6px #000!important}
-.xq{position:absolute;inset:3px 0 0;overflow:hidden;z-index:1}.xq>*{position:absolute;inset:0;will-change:transform}.xq>b{transition:transform .35s cubic-bezier(.2,.8,.3,1);background:linear-gradient(#fffbe0c0 0,#fff2 34%,#0000 55%,#5a2a0088),linear-gradient(90deg,#8a3c06,#e08a18 40%,#ffd24a 78%,#fff2a8)}.xq>b::after{width:54px;background:radial-gradient(55% 130% at 100% 50%,#fff,#ffe98cc0 36%,#fff0)}.xq>i{animation-duration:3.4s}
+/* ── 체력·기력: 입체로 빚어 구운 금룡 틀(hd_me) 안에 액체가 흐름. 움직임은 자리 옮기기뿐이라 화면에 부담이 없음 ── */
+#me::after{content:'';position:absolute;left:-10px;top:-12px;width:264px;height:104px;z-index:2;pointer-events:none;background:url(hd_me.webp) 0 0/100% 100% no-repeat}
+#face{background-image:none!important;border:0!important;box-shadow:none!important;filter:none!important}#face::before,#face::after{display:none!important}
+#lv{z-index:3!important;top:64px!important;background:none!important;clip-path:none!important;color:#fff3c8!important;text-shadow:0 0 5px #3f7dff,0 1px 2px #000!important}
+#hn{position:relative;z-index:3;margin-top:-5px;padding-left:20px!important}
+#bars{position:static!important}#bars #hn{position:absolute;left:66px;right:0;top:2px}
+#bars .bar{position:absolute!important;margin:0!important;padding:0;filter:none!important;background:none!important;border:0!important;left:71px;width:133px;top:23.5px;height:21px}#bars .bar+.bar{left:69px;width:119px;top:48.5px;height:18px}
+#bars .bar::before,#bars .bar::after,#bars .bar u{display:none!important}
+.lx{position:absolute;inset:0;overflow:hidden;border-radius:11px;background:linear-gradient(#05060a,#1a2030);contain:strict}
+.lx>*{position:absolute;inset:0}.lx>s{background:linear-gradient(#fff3c8,#ffb648);transition:transform .55s .22s cubic-bezier(.4,0,.2,1)}
+.lx>b{overflow:hidden;transition:transform .14s}.lx>b::before{content:'';position:absolute;left:0;top:0;bottom:0;width:336px;background:url(hd_hp.webp) 0 0/168px 100%;animation:lxF 7s linear infinite;will-change:transform}.lx.m>b::before{background-image:url(hd_mp.webp);background-size:144px 100%;animation-name:lxG;animation-duration:9s}
+@keyframes lxF{to{transform:translateX(-168px)}}@keyframes lxG{to{transform:translateX(-144px)}}
+.lx>b::after,.xq>b::after{content:'';position:absolute;right:0;top:0;bottom:0;width:22px;background:linear-gradient(90deg,#fff0,#ffe9b8b0 80%,#fff)}.lx.m>b::after{background:linear-gradient(90deg,#fff0,#b8f4ffb0 80%,#fff)}
+.lx>i{display:none}
+#bars .bar em{position:absolute;inset:0;z-index:3;text-align:center;font:800 13.5px/21px var(--go)!important;letter-spacing:-.01em;text-shadow:0 1px 1px #000,0 0 3px #000,0 0 3px #000!important;white-space:nowrap}#bars .bar+.bar em{line-height:18px!important;font-size:12px!important}#bars .bar em.k1{font-size:11.5px!important}#bars .bar em.k2{font-size:10px!important;letter-spacing:-.03em}
+#bars .bar.lo .lx::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;animation:lxL .5s infinite alternate}@keyframes lxL{to{opacity:.42}}
+/* ── 경험치: 화면 맨 아래에 딱 붙는 금빛 물길과 가운데 현판 ── */
+#exp{bottom:0!important;left:0!important;right:0!important;height:calc(22px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#0a0704,#05070d 9px,#1a1408)!important;border:0!important;box-shadow:0 -4px 10px #000b!important}#exp u,#exp::after{display:none!important}
+.xq{position:absolute;inset:6px 0 0;overflow:hidden;z-index:1;contain:strict}.xq>*{position:absolute;inset:0}.xq>b{overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1)}.xq>b::before{content:'';position:absolute;left:0;top:0;bottom:0;right:-300px;background:url(hd_xp.webp) 0 0/200px 100%;animation:xqF 8s linear infinite;will-change:transform}@keyframes xqF{to{transform:translateX(-200px)}}
+.xq>b::after{width:46px;background:linear-gradient(90deg,#fff0,#ffeaa8c0 82%,#fff)}.xq>i{display:none}
 .xq>em{background:linear-gradient(90deg,#fff0,#fff,#fff0);opacity:0}.xq.up>em{animation:xqU .5s}@keyframes xqU{0%{opacity:.9;transform:translateX(-70%)}100%{opacity:0;transform:translateX(80%)}}
+.xr{position:absolute;left:0;right:0;top:-1px;height:9px;z-index:2;background:url(hd_xr.webp) 50% 0/120px 9px repeat-x}.xk{position:absolute;top:6px;width:10px;margin-left:-5px;height:16px;z-index:2;background:url(hd_xt.webp) 0 0/100% 100%}
+.xc{position:absolute;left:50%;top:-2px;width:232px;height:26px;margin-left:-116px;z-index:3;background:url(hd_xc.webp) 0 0/100% 100%}
+#exp::before{z-index:4!important;inset:0 0 auto 0!important;height:22px;font:800 12px/22px var(--go)!important;color:#ffeec0!important;text-shadow:0 1px 2px #000,0 0 4px #000!important}
 /* ── 탄과 회복약 갯수는 언제나 한 줄 ── */
 #ss span,#pot span{white-space:nowrap;letter-spacing:-.02em}#ss span.w1{font-size:12px}#ss span.w2{font-size:11px;padding:0 4px}#ss span.w3{font-size:9.5px;padding:0 3px}
 /* ── 구천의 탑 현판 ── */
@@ -39,15 +45,16 @@
 #twf .tx{width:100vw;margin:-46px -50vw;text-align:center;animation:fTx 1.9s both}@keyframes fTx{0%{transform:scale(2.6);opacity:0}15%{transform:scale(.94);opacity:1}21%,80%{transform:none;opacity:1}100%{transform:translateY(-22px) scale(1.06);opacity:0}}
 #twf .tx small{display:block;font:900 15px/18px var(--se);letter-spacing:.42em;text-indent:.42em;color:#ffe6b0;text-shadow:0 1px 3px #000}#twf .tx b{display:block;font:900 58px/60px var(--se);background:linear-gradient(#fff 12%,#ffe9a0 40%,#e79a24 62%,#fff0b8 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 9px var(--a)) drop-shadow(0 3px 2px #000)}#twf .tx b i{font-style:normal;font-size:34px;margin-left:3px}#twf .tx span{display:block;margin-top:1px;font:900 15px/19px var(--go);color:#fff;text-shadow:0 0 8px var(--b),0 1px 3px #000}
 #twf.q>*{animation-duration:1.05s}
-@media(max-height:560px) and (min-width:560px){#twi{top:104px!important}#twf{top:8%}}
-@media(prefers-reduced-motion:reduce){.lx>i,.xq>i,#twi .md .rg{animation:none}}`;document.head.append(s);
+@media(max-height:560px) and (min-width:560px){#ss{translate:0 -9px}#twi{top:104px!important}#twf{top:8%}}
+@media(prefers-reduced-motion:reduce){.lx>b::before,.xq>b::before,#twi .md .rg{animation:none}}`;document.head.append(s);
  const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e},pc=(e,v)=>{e.style.transform=`translateX(${(-100*(1-clamp(v,0,1))).toFixed(2)}%)`};
- const mk=(id,c)=>{const u=$(id),b=u.parentNode,x=E('span','lx'+c,'<s></s><b></b><i></i>');u.after(x);return{u,b,s:x.children[0],f:x.children[1],v:-1}},A=[mk('hp',''),mk('mp',' m')],X=E('span','xq','<b></b><i></i><em></em>');$('xp').after(X);let xv=-1,xt=0;
+ const mk=(id,c)=>{const u=$(id),b=u.parentNode,x=E('span','lx'+c,'<s></s><b></b><i></i>');u.after(x);return{u,b,s:x.children[0],f:x.children[1],v:-1}},A=[mk('hp',''),mk('mp',' m')],X=E('span','xq','<b></b><i></i><em></em>');$('xp').after(X);$('exp').append(E('span','xr'),...[1,2,8,9].map(i=>{const k=E('span','xk');k.style.left=i*10+'%';return k}),E('span','xc'));let xv=-1,xt=0;
  const val=u=>{const m=/scaleX\(([-\d.e]+)/.exec(u.style.transform);return m?+m[1]:1};
  // 원래 막대가 바뀔 때만 따라 그림
  const ob=(u,f)=>{new MutationObserver(f).observe(u,{attributes:true,attributeFilter:['style']});f()};
  A.forEach((q,i)=>ob(q.u,()=>{const v=val(q.u);if(v===q.v)return;q.v=v;pc(q.f,v);pc(q.s,v);if(!i)q.b.classList.toggle('lo',v<.3)}));
  ob($('xp'),()=>{const v=val($('xp'));if(v===xv)return;const n=performance.now();if(xv>=0&&v>xv&&n-xt>900){xt=n;X.classList.remove('up');void X.offsetWidth;X.classList.add('up')}xv=v;pc(X.firstChild,v)});
+ for(const q of['hpt','mpt'])new MutationObserver(()=>{const e=$(q),n=e.textContent.length,c=n>20?'k2':n>15?'k1':'';if(e.className!==c)e.className=c}).observe($(q),{childList:true,characterData:true,subtree:true});
  // 탄 갯수: 줄여 쓰지 않고 한 줄에 맞춤
  setInterval(()=>{const e=$('ss');if(!started||!S||!e||!e.lastChild)return;const t=fmt(S.shot),q=e.lastChild,c=t.length>9?'w3':t.length>8?'w2':t.length>6?'w1':'';if(q.textContent!==t)q.textContent=t;if(q.className!==c)q.className=c},250);
  /* 탑 */

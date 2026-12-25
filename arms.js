@@ -64,7 +64,7 @@ function weapon(cls,n,r,en=0){const g=new T.Group(),U=g.userData,A=(ge,m,x=0,y=0
 /* 매 프레임: 떠다니는 조각, 기운 띠, 아지랑이, 불꽃 */
 const wA_=V(),wB_=V();const onPath=(W,u)=>{const f=clamp(u,0,1)*(W.length-1),i=Math.min(W.length-2,f|0);return V().lerpVectors(W[i],W[i+1],f-i)};
 function auraTick(dt,t){for(const o of AUR){if(!o.g.parent){continue}if(!o.g.visible)continue;const d=Math.hypot(o.g.position.x-cam.position.x,o.g.position.z-cam.position.z);if(d>34)continue;const w=o.wp;if(w){const U=w.userData;for(const f of U.fl){f.o.position.y=f.y+Math.sin(t*2.2+f.p)*f.bob;f.spin?f.o.rotation.y+=dt*f.sp*f.spin:f.o.rotation.y+=dt*f.sp}if(U.tas)U.tas.rotation.x=Math.sin(t*2.6)*.16;
-   if(U.rar>=3&&!U.tier&&Math.random()<dt*9*Q){w.updateWorldMatrix(true,false);wA_.copy(onPath(U.path,rnd())).applyMatrix4(w.matrixWorld);part(wA_.x,wA_.y,wA_.z,0,.4,0,.7,.05,RARC[U.rar],-.3,1,0)}
+   if(U.rar>=3&&!U.tier&&Math.random()<dt*9*Q){w.updateWorldMatrix(true,false);wA_.copy(onPath(U.path,rnd())).applyMatrix4(w.matrixWorld);part(wA_.x,wA_.y,wA_.z,0,.4,0,.7,.05,U.col||RARC[U.rar],-.3,1,0)}
    const E=U.E;if(E){w.updateWorldMatrix(true,false);const W=U.path.map(p=>p.clone().applyMatrix4(w.matrixWorld)),s=o.g.scale.x,T_=U.tier,sm=n=>Array.from({length:n},(_,i)=>onPath(W,i/(n-1))),cut=o.opt.cls===1?u=>Math.min(1,Math.abs(u-.5)*9+.25):u=>1;
     const br=.8+.2*Math.sin(t*3.1);ribSet(E.sh.g,sm(24),u=>E.sh.w*s*(.75+.25*Math.sin(u*9-t*7)),u=>br*Math.min(1,u*8)*Math.min(1,(1-u)*7+.15)*cut(u));if(E.sh2)ribSet(E.sh2.g,sm(24),u=>E.sh2.w*s*(.7+.3*Math.sin(u*6-t*4+1)),u=>Math.min(1,u*6)*Math.min(1,(1-u)*5+.1)*cut(u));
     // 아지랑이: 무기 곳곳에서 위로 피어오르며 흔들림
