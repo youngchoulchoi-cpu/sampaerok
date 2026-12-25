@@ -19,6 +19,10 @@ function mat(m,n,f,rar,mob){const key=[m,n,f,['skin','eye','brow','lash','hair',
  else if(m==='brow'||m==='lash')r=new T.MeshStandardMaterial({map:tex(m==='lash'?'lash.webp':`brow${f?{k:'001',c:'003',j:'001'}[n]:{k:'006',c:'002',j:'009'}[n]}.webp`,1),transparent:true,alphaTest:.08,depthWrite:false,roughness:1,color:0x1a1210,polygonOffset:true,polygonOffsetFactor:-2});
  else if(m==='hair')r=new T.MeshStandardMaterial({map:tex(`hair_${f?{k:'braid01',c:'long01',j:'ponytail01'}[n]:{k:'short04',c:'long01',j:'short02'}[n]}.webp`,1),alphaTest:.42,side:T.DoubleSide,roughness:.42,metalness:.05,color:mob?0x8a8a80:{k:0x241a16,c:0x17131a,j:0x1c1c26}[n]});
  else if(m==='knot')r=new T.MeshStandardMaterial({color:0x0b0908,roughness:.45});
+
+ // 비치는 스타킹: 정면은 살빛이 비치고 옆으로 갈수록 짙어짐
+ else if(m==='stock'){r=new T.MeshStandardMaterial({map:tex('skin_f.jpg',1),roughness:.46,color:0xffffff});r.onBeforeCompile=q=>{q.uniforms.sk={value:HEXC({k:0x0c0a10,c:0xe9e2da,j:0x140a12}[n]||0x0c0a10)};q.uniforms.sd={value:n==='c'?.42:.60};q.fragmentShader='uniform vec3 sk;uniform float sd;\n'+q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vec3(1.03,.975,1.10);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float e=1.-abs(dot(normalize(vViewPosition),normal));diffuseColor.rgb=mix(diffuseColor.rgb,sk,clamp(sd+(1.-sd)*pow(e,1.15),0.,.97));}')};r.customProgramCacheKey=()=>'stock'}
+ else if(m==='boot')r=pbr('leather',{color:HEXC({k:0x3a3634,c:0xb89a78,j:0x2c2a30}[n]||0x3a3634),roughness:.55,metalness:0,envMapIntensity:1.2});
  else if(m==='felt')r=pbr('cloth',{color:0x15151a,metalness:0});
  else if(m==='cloth')r=pbr('cloth',{color:HEXC(f?c.cloth2:c.cloth).multiplyScalar(dark),metalness:0});
  else if(m==='silk'||m==='cape')r=pbr('silk',{color:HEXC(m==='cape'?c.cape:c.silk).multiplyScalar(mob?.6:1.15)});
@@ -44,7 +48,7 @@ const ENC=e=>e>=15?0xff3a28:e>=12?0xff9a2a:e>=9?0xc070ff:e>=6?0x40e0ff:0xbfe0ff;
 const Q0=new T.Quaternion(),X1=V(1,0,0),E0=new T.Euler();
 /* 키와 비율: 뼈대는 그대로 두고 허벅지와 종아리를 길이 방향으로만 늘이고 머리는 살짝 작게. 옷과 갑옷도 함께 늘어남 */
 const TALL=[{leg:1.17,hd:.935},{leg:1.20,hd:.93}],TLK=[0,0],TLI={},tlM=(b,k)=>{const a=b.position.clone().normalize(),m=new T.Matrix4(),e=m.elements,v=[a.x,a.y,a.z];for(let r=0;r<3;r++)for(let c=0;c<3;c++)e[c*4+r]=(r===c?1:0)+(k-1)*v[r]*v[c];return m};
-function tall(o){const C=TALL[o.f?1:0],B=o.bones,k=C.leg;if(!B.thighL||!B.footL)return;if(!TLK[o.f?1:0]){o.m.updateMatrixWorld(true);const y=b=>b.matrixWorld.elements[13];TLK[o.f?1:0]=1+(k-1)*(y(B.thighL)-y(B.footL))/y(B.hips)}
+function tall(o){const C=TALL[o.f?1:0],B=o.bones,k=C.leg;if(!B.thighL||!B.footL)return;if(!TLK[o.f?1:0]){o.m.updateMatrixWorld(true);const y=b=>b.matrixWorld.elements[13];TLK[o.f?1:0]=1+(k-1)*(y(B.thighL)-y(B.footL))/y(B.hips)+(o.f?.058/y(B.hips):0)}
  const L={};for(const s of'LR'){L['thigh'+s]=tlM(B['shin'+s],k);L['shin'+s]=tlM(B['foot'+s],k)}o.tl=L;const nm=b=>b.name.replace('DEF-','');o.m.traverse(q=>{if(!q.isSkinnedMesh)return;const s=q.skeleton;if(s.tl_)return;const key=(s.bones.length+'|'+s.boneInverses.map(i=>i.elements[12].toFixed(5)+i.elements[13].toFixed(5)).join());s.boneInverses=TLI[key]||(TLI[key]=s.boneInverses.map((i,j)=>{const m=L[nm(s.bones[j])];return m?m.clone().multiply(i):i}));s.tl_=1});
  for(const s of'LR'){B['shin'+s].position.multiplyScalar(k);B['foot'+s].position.multiplyScalar(k)}B.hips.position.multiplyScalar(TLK[o.f?1:0]);B.head.scale.setScalar(C.hd)}
 // opt:{n:나라,cls:직업,eq:{w,a,h,c 등급(-1 없음)},low,mob}

@@ -4,7 +4,7 @@
 
 | 대화 | 지금 하는 일 | 만지는 파일 |
 |---|---|---|
-| 파천1 (리니지2 스타일 MMORPG 제작) | 망토·후광(`cloak.js`), 필드 보스·큰 맵(`roam.js`), 공성전 확장(`sgx.js`), 구천탑 음악(`tb.js`) | `hair.js` `look.js` `chars.js` `crest.js` `gearfx.js` `cape.js` `world.js` `biome.js` `adv.js` `siege.js` `crowd.js` `raid*.js` `rdfast.js` `stance.js` `rune.js` |
+| 파천1 (리니지2 스타일 MMORPG 제작) | 실사 얼굴, 실사 무기(`twpn.js` `tw_*`), 이어서 할 것: 망토·보스·공성·탑·렉 | `twpn.js` `grip.js` `stance.js` `look.js` `hair.js` `gearfx.js` `chars.js` `view.js` 얼굴·몸·무기 모델 |
 | 파천2 | 마을 음악 17분씩 올림(23:50). 이어서 하는 일 없음 | `sound.js` `ost.js` `bgm.js` `b_*.mp3` `epic.js` |
 
 파천2가 끝낸 것: 금룡 체력바·얇은 경험치 줄·둥근 용틀 창·메뉴 그림(`epic.js` `lux.js` `hd_*` `ep_w_*` `pp_sym.webp`), 전투 효과음 비율(`feel.js` `sound.js`)
@@ -16,6 +16,8 @@
 클로드 쪽 주소(아티팩트)는 파일이 **512개까지**라 지금 502개로 거의 찼습니다. 그쪽에서는 음악을 5곡씩 묶은 `bp_0~17.mp3`와 `bgmpack.js`를 씁니다(`b_*.mp3`는 올리지 마십시오). 새 그림을 많이 더할 때는 한 장으로 합치거나 안 쓰는 파일을 빼야 합니다.
 
 클로드 쪽 주소에서는 파천1도 작은 그림 18장을 `pack0.js`로 묶었습니다(`index.html`에서 `data.js` 앞에 둠, 지우지 마십시오). 지금 500개입니다.
+
+파천1이 끝낸 것(01:20): 나라 이름을 아스테온(k)·카르디안(c)·세이란(j)으로 바꿈(코드 k·c·j는 그대로), 손가락으로 무기 쥐기(`grip.js`), 전설·천명 검 실사 모델(`twpn.js`), 스타킹·힐·새 상의, 모든 시점에서 하늘 보기(`view.js`), 새 머리 모양(`hair.js`).
 
 파천1이 끝낸 것(00:15): 등 뒤 깃발·부채 장식 없앰(`crest.js`), 여성 새 옷, 회전 창 칼 자세, 탑에서 활동 창 열기.
 

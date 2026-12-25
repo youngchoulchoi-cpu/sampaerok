@@ -1,6 +1,6 @@
 /* 무기 쥐는 자세: 싸우지 않을 때 칼은 옆으로 늘어뜨리고, 겨눌 때는 칼끝을 들며, 지팡이는 세워 짚음. 쌍검은 왼손도 따로 다룸 */
 {const f=V(),l=V(),d=V(),z=V(),M=new T.Matrix4(),Q=new T.Quaternion(),H=new T.Quaternion(),U=V(0,1,0);
- const put=(sl,k,bow)=>{d.normalize();const b=sl.parent;b.updateWorldMatrix(true,false);
+ const put=(sl,k,bow)=>{d.normalize();const b=sl.parent;if(!bow&&typeof GRIP!=='undefined')GRIP.wrist(b,sl,d,k);b.updateWorldMatrix(true,false);
   if(bow){z.copy(f).addScaledVector(d,-f.dot(d)).normalize();l.copy(d).cross(z)}else{l.addScaledVector(d,-l.dot(d)).normalize();z.copy(l).cross(d)}
   M.makeBasis(l,d,z);Q.setFromRotationMatrix(M);b.getWorldQuaternion(H);sl.quaternion.copy(sl.userData.q).slerp(H.invert().multiply(Q),k)};
  const mix=(a,b,k)=>a+(b-a)*k,dir=(x,y,s)=>d.set(0,0,0).addScaledVector(f,x).addScaledVector(U,y).addScaledVector(l,s);

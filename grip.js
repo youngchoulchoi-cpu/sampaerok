@@ -1,0 +1,15 @@
+/* 쥐는 손: 손가락이 손잡이를 감아쥐고, 손목이 무기 방향으로 꺾임 (사람이 꺾을 수 있는 만큼만, 나머지는 손안에서 돌아감) */
+const GRIP=(()=>{const A=V(),B=V(),X=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),MAX=.62;
+ const FN=['f_index0','f_middle0','f_ring0','f_pinky0'];
+ // 손마다 한 번: 굽히는 축을 마디마다 구해 쥔 모양을 미리 계산
+ const pose=(o,sd,r)=>{const h=o.bones['hand'+sd],sl=h&&(o.slot&&o.slot.parent===h?o.slot:o.slot2&&o.slot2.parent===h?o.slot2:null);if(!sl)return null;const Y=V(0,1,0),p=sl.position.clone();p.y=0;const hz=V(0,1,0).applyQuaternion(sl.userData.q||sl.quaternion);p.addScaledVector(hz,-p.dot(hz)).normalize();const ax=Y.clone().cross(p).normalize(),L=[],
+  add=(b,rel,turns)=>{const q0=b.userData.q.clone(),iv=rel.clone().invert();let q=q0.clone();for(const[a,w]of turns)q=new T.Quaternion().setFromAxisAngle(a.clone().applyQuaternion(iv),w).multiply(q);L.push([b,q]);return rel.clone().multiply(q0)};
+  const cu=G.cu;FN.forEach((n,i)=>{let rel=new T.Quaternion();for(let j=1;j<4;j++){const b=o.bones[n+j+sd];if(!b)return;const w=cu[j-1]+(j===1?[-.16,-.04,.04,.10][i]:[-.06,0,0,.02][i])-r*4;rel=add(b,rel,[[ax,w]])}});
+  // 엄지: 손바닥 쪽으로 눕힌 뒤 손가락 위를 가로질러 덮음
+  const t1=o.bones['thumb01'+sd],t2=o.bones['thumb02'+sd];if(t1&&t2){const dr=t2.position.clone().normalize().applyQuaternion(t1.userData.q),a0=dr.clone().cross(p).normalize(),bx=ax.clone().negate(),hx=dr.clone().addScaledVector(Y,-dr.dot(Y)).addScaledVector(p,-dr.dot(p)).normalize();let rel=new T.Quaternion();G.th.forEach((w,j)=>{const b=o.bones['thumb0'+(j+1)+sd];if(b)rel=add(b,rel,[[a0,w[0]],[bx,w[1]],[p.clone().cross(hx),w[2]]])})}return L};
+ const G={cu:[1.02,1.38,.80],th:[[.78,.50,-.16],[0,.55,0],[0,.55,0]],
+  wrist(b,sl,d,k){const u=b.userData;if(u.gw&&b.quaternion.equals(u.gw))b.quaternion.copy(u.gb);else{(u.gb||(u.gb=new T.Quaternion())).copy(b.quaternion)}if(k<=0)return;b.updateWorldMatrix(true,false);b.getWorldQuaternion(q1);A.set(0,1,0).applyQuaternion(sl.userData.q).applyQuaternion(q1).normalize();const a=Math.acos(clamp(A.dot(d),-1,1));if(a<.02)return;X.crossVectors(A,d);if(X.lengthSq()<1e-6)return;X.normalize();q2.setFromAxisAngle(X,Math.min(a*.8,MAX)*k);b.parent.getWorldQuaternion(q3);b.quaternion.copy(q3.invert().multiply(q2).multiply(q1));(u.gw||(u.gw=new T.Quaternion())).copy(b.quaternion)},
+  hand(o,sd,open){const k='gp'+sd,h=o.bones['hand'+sd];if(!h)return;const w=(sd==='R'?o.slot&&o.slot.parent===h&&o.slot:o.slot&&o.slot.parent===h?o.slot:o.slot2&&o.slot2.parent===h&&o.slot2);if(!w||!w.children.length||!w.visible)return;let L=o[k];if(!L||o[k+'s']!==w)L=o[k]=pose(o,sd,0),o[k+'s']=w;if(L)for(const[b,q]of L)b.quaternion.copy(q)},
+  run(o){if(o.opt.cls===1&&o.wp&&o.wp.parent===o.slot)o.wp.position.z=-.042;if(o.opt.mob||o.dead||(o.bk||0)>.5||o.hs)return;G.hand(o,'R');G.hand(o,'L')},reset(o){o.gpR=o.gpL=null}};return G})();
+{const c0=charAt;charAt=(o,x,z,r,sp,dt)=>{const q=c0(o,x,z,r,sp,dt);if(o&&o.slot&&(o===P.m||Math.hypot(x-cam.position.x,z-cam.position.z)<16))GRIP.run(o);return q};
+ const w0=globalThis.wpShow;globalThis.wpShow=(o,r)=>{const u=w0(o,r);GRIP.run(o);return u}}

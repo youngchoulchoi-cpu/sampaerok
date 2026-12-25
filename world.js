@@ -1,5 +1,5 @@
 /* 전장: 세 나라의 성, 국경 사냥터, 중앙 패권 요새 */
-const NAT={k:{n:'해동',sub:'한국풍',c:0x3b6fd0,css:'#6fa0ff',a:Math.PI},c:{n:'중원',sub:'중국풍',c:0xd0352a,css:'#ff7a66',a:Math.PI/3},j:{n:'부상',sub:'일본풍',c:0x8a55d8,css:'#c49bff',a:-Math.PI/3}},NK=['k','c','j'];
+const NAT={k:{n:'아스테온',sub:'한국풍',c:0x3b6fd0,css:'#6fa0ff',a:Math.PI},c:{n:'카르디안',sub:'중국풍',c:0xd0352a,css:'#ff7a66',a:Math.PI/3},j:{n:'세이란',sub:'일본풍',c:0x8a55d8,css:'#c49bff',a:-Math.PI/3}},NK=['k','c','j'];
 const BASER=122,pol=(a,r)=>[Math.sin(a)*r,Math.cos(a)*r];for(const k of NK){const[x,z]=pol(NAT[k].a,BASER);NAT[k].x=x;NAT[k].z=z}
 const ZONES=[];NK.forEach((k,i)=>{const a=NAT[k].a,z=(da,r,kind,lv,n,R=17)=>{const[x,y]=pol(a+da,r);ZONES.push({x,z:y,r:R,kind,lv,n,nat:kind<2?k:null})};z(.34,96,0,1,'갈대 들판');z(-.34,92,1,5,'망자의 고개');z(Math.PI/3,96,2,9,['적귀 협곡','적귀 습지','적귀 벌판'][i],19);z(Math.PI/3,55,3,14,['철혈 언덕','철혈 숲','철혈 폐허'][i],15)});
 const ALTAR={x:0,z:0};{const[x,z]=pol(NAT.k.a+.02,64);ALTAR.x=x;ALTAR.z=z}
