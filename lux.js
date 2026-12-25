@@ -21,8 +21,8 @@
 .xq{position:absolute;inset:6px 0 0;overflow:hidden;z-index:1;contain:strict}.xq>*{position:absolute;inset:0}.xq>b{overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1)}.xq>b::before{content:'';position:absolute;left:0;top:0;bottom:0;right:-300px;background:url(hd_xp.webp) 0 0/200px 100%;animation:xqF 8s linear infinite;will-change:transform}@keyframes xqF{to{transform:translateX(-200px)}}
 .xq>b::after{width:46px;background:linear-gradient(90deg,#fff0,#ffeaa8c0 82%,#fff)}.xq>i{display:none}
 .xq>em{background:linear-gradient(90deg,#fff0,#fff,#fff0);opacity:0}.xq.up>em{animation:xqU .5s}@keyframes xqU{0%{opacity:.9;transform:translateX(-70%)}100%{opacity:0;transform:translateX(80%)}}
-.xr{position:absolute;left:0;right:0;top:-1px;height:9px;z-index:2;background:url(hd_xr.webp) 50% 0/120px 9px repeat-x}.xk{position:absolute;top:6px;width:10px;margin-left:-5px;height:16px;z-index:2;background:url(hd_xt.webp) 0 0/100% 100%}
-.xc{position:absolute;left:50%;top:-2px;width:232px;height:26px;margin-left:-116px;z-index:3;background:url(hd_xc.webp) 0 0/100% 100%}
+.xr{position:absolute;left:0;right:0;top:-1px;height:9px;z-index:2}.xk{position:absolute;top:6px;width:10px;margin-left:-5px;height:16px;z-index:2}
+.xc{position:absolute;left:50%;top:-2px;width:232px;height:26px;margin-left:-116px;z-index:3}
 #exp::before{z-index:4!important;inset:0 0 auto 0!important;height:22px;font:800 12px/22px var(--go)!important;color:#ffeec0!important;text-shadow:0 1px 2px #000,0 0 4px #000!important}
 /* ── 탄과 회복약 갯수는 언제나 한 줄 ── */
 #ss span,#pot span{white-space:nowrap;letter-spacing:-.02em}#ss span.w1{font-size:12px}#ss span.w2{font-size:11px;padding:0 4px}#ss span.w3{font-size:9.5px;padding:0 3px}
