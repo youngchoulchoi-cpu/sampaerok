@@ -14,7 +14,7 @@ function snap(o,w,h,setup,bg){const tw=Math.min(w,W),th=Math.min(h,H);if(!iS.chi
 const RBG=[0x24211f,0x12301a,0x0e2644,0x2c1244,0x44260a];
 const ikey=(i,n,c)=>(GEAR2[i.s]?[i.s,i.r,i.v||0].join():[i.s,i.r,n,c,i.s==='w'?TIER(i.e||0):0].join())+LG.k(i);
 function icon(i,n=S.nat,c=S.cls){const k=ikey(i,n,c);if(icons[k])return icons[k];if(!iconQ.some(q=>q[0]===k))iconQ.push([k,{...i},n,c]);return''}
-let iBusy=false;async function iconTick(){if(iBusy||!iconQ.length)return;iBusy=true;const[k,i,n,c]=iconQ.shift();try{const[o,set]=await iconObj(i,n,c);await Promise.all(LOADS);icons[k]=iconArt(o,set,i.r,i.e||0,LG.t(i)).toDataURL('image/webp',.9);document.querySelectorAll(`img[data-i="${k}"]`).forEach(e=>{e.src=icons[k];e.style.opacity=1})}catch(e){icons[k]=' '}iBusy=false}
+let iBusy=false;async function iconTick(){if(iBusy||!iconQ.length)return;iBusy=true;const[k,i,n,c]=iconQ.shift();try{const[o,set]=await iconObj(i,n,c);await Promise.all(LOADS);if(typeof RF!=='undefined'&&RF.ic)await RF.ic(o);icons[k]=iconArt(o,set,i.r,i.e||0,LG.t(i)).toDataURL('image/webp',.9);document.querySelectorAll(`img[data-i="${k}"]`).forEach(e=>{e.src=icons[k];e.style.opacity=1})}catch(e){icons[k]=' '}iBusy=false}
 async function iconObj(i,n,c){let o,set;
  if(i.s==='w'){o=new T.Group();const w=weapon(c,n,i.r,i.e||0,LG.t(i));if(c===0)w.rotation.set(0,1.45,-.78,'ZYX');else w.rotation.z=-.78;if(c===1)w.rotation.set(0,1.5,-.5,'ZYX');const q=c===0?.36:c===1?0:.35;w.position.set(-Math.sin(.78)*(c===1?0:q),-Math.cos(.78)*(c===1?0:q),0);o.add(w);set=C=>{C.fov=24;C.position.set(c===2?.16:0,c===2?.2:.05,c===0?2.05:c===1?3.4:2.3);C.lookAt(c===2?.16:0,c===2?.2:0,0)}}
  else if(GEAR2[i.s])[o,set]=gear2Obj(i);

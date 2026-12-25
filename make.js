@@ -20,7 +20,7 @@ body.mk :is(#title,#hud,#cht,#sheet,#vig,#ov,#fev){visibility:hidden!important}
  const body=()=>{const t=MK.tab,a=MK.ap,m=!a.s;return t==='b'?`<h4>성별</h4>${chips('s',['남성','여성'])}<h4>몸</h4>${sl('h','키','작게','크게')}${sl('b','덩치','마름','우람')}${sl('w','어깨','좁게','넓게')}<h4>피부색</h4>${cols('sk',LKSK,c=>`rgb(${[214,178,150].map((v,i)=>Math.min(255,v*c[i+1])|0)})`)}<h4>나이</h4>${chips('ag',['젊음','중년'])}`
   :t==='f'?`<h4>얼굴형</h4>${chips('f',LKF)}<h4>다듬기</h4>${sl('jaw','턱 너비','갸름','넓게')}${sl('chin','턱 길이','짧게','길게')}${sl('cheek','볼살','홀쭉','통통')}${sl('bone','광대','낮게','높게')}${sl('age','주름·살','살집','주름')}`
   :t==='e'?`<h4>눈</h4>${sl('esz','눈 크기','작게','크게')}${sl('eop','눈 뜬 정도','가늘게','크게')}${sl('eta','눈꼬리','처짐','올라감')}${sl('egap','눈 사이','좁게','넓게')}<h4>눈동자 색</h4>${cols('ec',LKEC,c=>hx(c[1]))}<h4>코</h4>${sl('nw','코 너비','좁게','넓게')}${sl('nh','콧대','낮게','높게')}${sl('nl','코 길이','짧게','길게')}<h4>입</h4>${sl('mw','입 너비','작게','크게')}${sl('lip','입술','얇게','도톰')}${sl('mc','입꼬리','처짐','올라감')}`
-  :t==='h'?`<h4>머리 모양</h4>${chips('hs',['나라 기본',...LKH,'민머리'],-1)}${m?`<h4>상투</h4>${chips('kn',['없음','있음'])}`:''}<h4>머리색</h4>${cols('hc',LKHC,c=>hx(c[1]))}`
+  :t==='h'?`<h4>머리 모양</h4>${chips('hs',['나라 기본',...LKH2[a.s?1:0],'민머리'],-1)}${m?`<h4>상투</h4>${chips('kn',['없음','있음'])}`:''}<h4>머리색</h4>${cols('hc',LKHC,c=>hx(c[1]))}`
   :`<h4>눈썹</h4>${chips('br',['기본','1','2','3','4','5','6','7','8'],-1)}${sl('ba','눈썹 기울기','처짐','올라감')}${m?`<h4>수염</h4>${chips('be',LKB)}`:''}<h4>얼굴 꾸밈</h4>${chips('mk',LKM)}`};
  const draw=()=>{for(const b of p.querySelectorAll('.tt button'))b.setAttribute('aria-pressed',b.dataset.t===MK.tab);$('mkb2').innerHTML=body();for(const b of z.children)if(b.dataset.z)b.setAttribute('aria-pressed',+b.dataset.z===MK.zf)};
  // 꾸미는 동안은 투구와 큰 갑옷을 벗고 편하게 선 자세
