@@ -25,5 +25,5 @@ function sndWake(){const ev=['pointerdown','pointerup','touchend','click','keydo
  ev.forEach(e=>addEventListener(e,go,true));
  sndCan(k=>{if(k)return go();if(AC||mute)return;tip=document.createElement('div');tip.id='sndt';tip.setAttribute('role','status');tip.textContent='화면을 한 번 누르면 소리가 켜집니다';tip.style.cssText='position:fixed;z-index:70;left:50%;top:30%;transform:translateX(-50%);padding:11px 18px;font:800 15px/1.4 var(--go);color:#ffe9b0;background:#0d1424f2;border:1px solid #ffd878;border-radius:22px;pointer-events:none;white-space:nowrap';document.body.append(tip)})}
 // 설정 창: 지금 버전과 업데이트 확인 단추
-if(UPD.v){const o=open,a0=advAct,v=UPD.v,t=/^\d{12}$/.test(v)?`${+v.slice(2,4)}월 ${+v.slice(4,6)}일 ${v.slice(6,8)}:${v.slice(8,10)}`:v;open=w=>{const r=o(w);if(w==='set')$('bd').append(el('div',`<div class="sec">버전</div><div class="row"><button data-a="upchk" class="p">업데이트 확인</button></div><p class="nt">지금 버전: ${t}에 만든 것</p>`));return r};
+if(UPD.v){const a0=advAct,v=UPD.v,t=/^\d{12}$/.test(v)?`${+v.slice(2,4)}월 ${+v.slice(4,6)}일 ${v.slice(6,8)}:${v.slice(8,10)}`:v;
  advAct=(a,k,b)=>{if(a!=='upchk')return a0(a,k,b);fetch('ver.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v===UPD.v)toast('가장 새로운 버전입니다');else{UPD.nx=0;shut();toast('새 버전을 받습니다')}}).catch(()=>toast('연결을 확인해 주십시오'));return true}}

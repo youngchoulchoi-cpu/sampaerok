@@ -6,7 +6,7 @@
 @media(max-width:699px) and (min-height:861px){#more.fz{width:min(300px,calc(100vw - 76px))!important}}
 @media(max-height:560px) and (min-width:560px){#menu{right:114px!important;gap:4px!important}#more.fz{right:218px!important;top:6px!important}#war{top:7px!important;left:50%!important;right:auto!important;transform:translateX(-62%);white-space:nowrap}#war br{display:none}}
 /* 정탄 단추: 낮고 넓은 화면에서는 메뉴 밑이 좁아 무차별 단추 왼쪽으로 옮김. 요새 주인은 한 줄로 */
-@media(min-width:700px) and (min-height:561px) and (max-height:720px){#hud #ss{right:194px!important;bottom:280px!important;top:auto!important;left:auto!important}}
+@media(min-width:700px) and (min-height:561px) and (max-height:720px){#hud #ss{right:160px!important;bottom:173px!important;top:auto!important;left:auto!important}}
 @media(min-height:561px),(max-width:559px){#war{white-space:nowrap;width:auto!important;font-size:12px!important;letter-spacing:-.4px}}
 /* ── 경험치: 맨 아래에 붙는 두툼한 금빛 물길 ── */
 #exp{height:calc(17px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#0b0d16,#04050a)!important;box-shadow:0 -1px 0 #ffe2a0,0 -3px 0 #a87428,0 -4px 0 #3a2208,0 -5px 0 #d9a84e,0 -8px 12px #000b!important}
@@ -38,3 +38,13 @@ var OPTV={vb:1,sk:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc
  const o=open,a0=advAct,row=()=>`<div class="sec">전투 진동</div><div class="row"><button data-a="opt" data-k="vb">휴대폰 진동 ${OPTV.vb?'끄기':'켜기'}</button><button data-a="opt" data-k="sk">화면 흔들림 ${OPTV.sk?'끄기':'켜기'}</button></div>`;
  open=w=>{const r=o(w);if(w==='set'){const d=document.createElement('div');d.innerHTML=row();d.id='optv';$('bd').prepend(d)}return r};
  advAct=(a,k,b)=>{if(a!=='opt')return a0(a,k,b);OPTV[k]=OPTV[k]?0:1;if(!OPTV.vb&&navigator.vibrate)try{navigator.vibrate(0)}catch{}try{localStorage.setItem('pc_opt',JSON.stringify(OPTV))}catch{}toast((k==='vb'?'휴대폰 진동':'화면 흔들림')+(OPTV[k]?'을 켰습니다':'을 껐습니다'));const e=$('optv');if(e)e.innerHTML=row();return true}}
+
+/* 레벨 상승과 보상 고르기: 화면 크기에 맞춰 작게, 함께 뜨면 레벨 상승은 위쪽 작은 표시로 */
+{const s=document.createElement('style');s.textContent=`#lvu{--w:min(216px,42vw,33vh)!important}#lvu.g-big{--w:min(250px,48vw,38vh)!important}#lvu.g-cp{--w:min(126px,27vw,19vh)!important}
+#lvu .g-bx{top:clamp(8px,9.5vh,96px)!important}#lvu.g-cp .g-bx{top:clamp(2px,5.5vh,48px)!important}#lvu .g-sb{font-size:12.5px!important;gap:0 10px!important}#lvu .g-sb b{font-size:14px!important}
+#qcd{width:min(330px,86vw)!important;top:clamp(84px,25vh,230px)!important}
+#qcd>div.cs{gap:10px!important;margin:6px 4px 0!important}#qcd button.rw{max-height:none!important;aspect-ratio:.78!important}#qcd .hd b{font-size:17px!important;padding:3px 30px 4px!important}#qcd .hd p{font-size:12.5px!important;margin-top:2px!important}
+#qcd .rw .t b{font-size:13.5px!important}#qcd .rw .t span{font-size:12.5px!important;margin-top:1px!important}#qcd .rw .t i{font-size:11.5px!important;margin-top:1px!important}#qcd button.rw .bs{font-size:11px!important;padding:2px 7px!important;top:4px!important}#qcd>i{margin:34px 22% 0!important;height:4px!important}
+@media(max-height:560px){#qcd{top:8vh!important;width:min(300px,44vw)!important}}
+@media(min-width:1100px) and (min-height:760px){#lvu{--w:300px!important}#lvu.g-big{--w:340px!important}#lvu.g-cp{--w:180px!important}#qcd{width:420px!important}#qcd .rw .t b{font-size:15.5px!important}#qcd .rw .t span{font-size:14px!important}}`;document.head.append(s);
+ const q0=qcShow;qcShow=(...a)=>{const e=$('lvu');if(e&&!e.hidden)e.classList.add('g-cp');return q0(...a)}}
