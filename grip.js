@@ -27,7 +27,7 @@ const POSE=(()=>{const a=V(),b=V(),d=V(),X=V(),U=V(0,1,0),q1=new T.Quaternion(),
   const off=o.dead||o.rl>0||o.hs||o.mt,hit=o.hit||o.lock>0||o.bow>0,w=off?0:hit?.3:1;o.psw=(o.psw===undefined?w:o.psw)+(w-(o.psw===undefined?w:o.psw))*Math.min(1,(dt||.016)*9);const k=o.psw;if(k<.02)return;
   const r=o.g.rotation.y,s=Math.sin(r),c=Math.cos(r),run=clamp(((sp||0)-2)/4,0,1),f=o.f;X.set(c,0,-s);
   let t=(-2+9*run)*R_,e=clamp(t-lean(B.hips,B.spine003,s,c),-.75,.5)*k;turn(B.spine001,X,e*.5);turn(B.spine002,X,e*.5);
-  t=((f?-9:-6)+11*run)*R_;e=clamp(t-lean(B.spine003,B.neck,s,c),-.6,.5)*k;turn(B.spine003,X,e);
+  t=((f?-12:-6)+11*run)*R_;e=clamp(t-lean(B.spine003,B.neck,s,c),-.6,.5)*k;turn(B.spine003,X,e);
   t=(13+4*run)*R_;e=clamp(t-lean(B.neck,B.head,s,c),-.6,.6)*k;turn(B.neck,X,e*.9);look(o,B.head,r,k,run,hit,dt);
   if(!hit&&run<.5){turn(B.shoulderL,U,(f?.10:.08)*k);turn(B.shoulderR,U,-(f?.10:.08)*k)}
   for(const x of L)x&&mark(x)}})();
@@ -43,17 +43,20 @@ const STAND=(()=>{const H=V(),A=V(),K=V(),D=V(),Q=V(),F=V(),L=V(),W=V(),U=V(0,1,
   T2.subVectors(K,H).addScaledVector(D,-T2.subVectors(K,H).dot(D));if(T2.lengthSq()>1e-5&&k<1){T2.normalize();Q.lerp(T2,1-k).normalize()}
   T2.copy(H).addScaledVector(D,x).addScaledVector(Q,h);K.sub(H).normalize();T2.sub(H).normalize();wq(a,q2.setFromUnitVectors(K,T2));if(tw)turn(a,T2,tw*k);pos(b,K);pos(c,A);A.sub(K).normalize();T2.copy(H).addScaledVector(D,d).sub(K).normalize();wq(b,q2.setFromUnitVectors(A,T2))};
  const S={ // 옆, 앞, 뒤꿈치 들기, 발끝 방향(+바깥)
-  f:{L:[.045,.115,.030,.10],R:[-.035,-.030,0,.34],sh:-.040,ro:-.085,st:1,kn:-.35},
+  // 화보 자세 셋: 골반을 한쪽으로 빼고 무릎은 안으로 모음. 살짝 교차 / 발끝 세우기 / 모델 워킹 멈춤
+  f:{L:[.004,.135,.020,.16],R:[-.012,-.035,0,.26],sh:-.046,ro:-.125,st:1,kn:-.62,tw:.16},
+  f1:{L:[.040,.060,.052,.02],R:[-.008,-.020,0,.30],sh:-.050,ro:-.135,st:1,kn:-.80,tw:.10},
+  f2:{L:[-.022,.165,.006,.22],R:[-.006,-.055,0,.16],sh:-.036,ro:-.105,st:1,kn:-.42,tw:.24},
   m:{L:[.120,.050,0,.30],R:[-.125,-.040,0,.38],sh:-.014,ro:-.022,st:.985,kn:.10},
-  g:{L:[.085,.215,0,.05],R:[-.105,-.190,.018,.62],sh:0,ro:0,st:.950,kn:.05},
+  g:{L:[.040,.170,0,.06],R:[-.052,-.135,.016,.46],sh:-.012,ro:-.045,st:.968,kn:-.22,tw:.20},
   G:{L:[.125,.240,0,.10],R:[-.150,-.200,.010,.65],sh:0,ro:0,st:.925,kn:.12}};
  const yawOf=(o,s)=>{const f=o.bones['foot'+s],t=o.bones['toe'+s];pos(f,A);pos(t,K);K.sub(A);return Math.atan2(K.dot(L),K.dot(F))};
  return(o,sp,dt)=>{const B=o.bones;if(!B||!B.toeL||o.opt.mob||o.opt.low&&!o.f)return;const Bs=o.sdL||(o.sdL=NB.map(n=>B[n]));for(const b of Bs)base(b);const hp=B.hips,u=hp.userData;if(u.pwo&&hp.position.equals(u.pwp))hp.position.copy(u.pbp);else(u.pbp||(u.pbp=V())).copy(hp.position);
   const ok=!(o.dead||o.rl>0||o.hs||o.mt||o.hit||o.lock>0||o.bow>0||o.mv||(sp||0)>.25)&&!(o===P.m&&P.mt),w0=o.sdw===undefined?+ok:o.sdw,w=o.sdw=clamp(w0+(ok?1:-1)*(dt||.016)*(ok?3.2:9),0,1);if(w<=0){u.pwo=0;return}
-  const g=o.sdg=(o.sdg||0)+((o.war?1:0)-(o.sdg||0))*Math.min(1,(dt||.016)*7),k=w*w*(3-2*w),r=o.g.rotation.y,sc=o.g.scale.x*(o.m&&o.m.scale?o.m.scale.x:1),a=S[o.f?'f':'m'],b=S[o.f?'g':'G'],mix=(x,y)=>x+(y-x)*g;F.set(Math.sin(r),0,Math.cos(r));L.set(Math.cos(r),0,-Math.sin(r));o.g.updateWorldMatrix(true,true);const O=o.g.position,br=Math.sin(performance.now()*.0013+(o.sdp||(o.sdp=Math.random()*6)));
+  const g=o.sdg=(o.sdg||0)+((o.war?1:0)-(o.sdg||0))*Math.min(1,(dt||.016)*7),k=w*w*(3-2*w),r=o.g.rotation.y,sc=o.g.scale.x*(o.m&&o.m.scale?o.m.scale.x:1),a=S[o.f?['f','f1','f2'][(o.opt.cls||0)%3]:'m'],b=S[o.f?'g':'G'],mix=(x,y)=>x+(y-x)*g;F.set(Math.sin(r),0,Math.cos(r));L.set(Math.cos(r),0,-Math.sin(r));o.g.updateWorldMatrix(true,true);const O=o.g.position,br=Math.sin(performance.now()*.0013+(o.sdp||(o.sdp=Math.random()*6)));
   const yl=pos(B.footL,A).y,yr=pos(B.footR,A).y,tl=yawOf(o,'L'),tr=yawOf(o,'R'),ya=Math.min(yl,yr);
   // 골반: 디딘 다리 위로 옮기고 살짝 기울임
-  turn(hp,F,(mix(a.ro,b.ro)+(o.f?.010*br:.004*br)*(1-g))*k);pos(hp,H);W.copy(O).addScaledVector(L,(mix(a.sh,b.sh)+(o.f?.006:.003)*br)*sc).addScaledVector(F,.0);W.y=H.y;
+  {const tw_=mix(a.tw||0,b.tw||0)*k;turn(hp,U,tw_);turn(B.spine001,U,-tw_*.45);turn(B.spine003,U,-tw_*.55)}turn(hp,F,(mix(a.ro,b.ro)+(o.f?.010*br:.004*br)*(1-g))*k);pos(hp,H);W.copy(O).addScaledVector(L,(mix(a.sh,b.sh)+(o.f?.006:.003)*br)*sc).addScaledVector(F,.0);W.y=H.y;
   pos(B.thighR,A);const l=(B.shinR.position.length()+B.footR.position.length()),ls=pos(B.thighR,A).distanceTo(pos(B.shinR,K))+K.distanceTo(pos(B.footR,D));T1.copy(O).addScaledVector(L,mix(a.R[0],b.R[0])*sc).addScaledVector(F,mix(a.R[1],b.R[1])*sc);T1.y=ya;const len=ls*mix(a.st,b.st)*.997;
   pos(B.thighR,A);A.x+=W.x-H.x;A.z+=W.z-H.z;const hz=Math.hypot(A.x-T1.x,A.z-T1.z),ty=T1.y+Math.sqrt(Math.max(.01,len*len-hz*hz));W.y+=clamp(ty-A.y,-.2,.45)+(o.f?.002:.0015)*br;
   H.lerp(W,k);hp.parent.worldToLocal(H);hp.position.copy(H);hp.updateWorldMatrix(false,true);
@@ -62,7 +65,7 @@ const STAND=(()=>{const H=V(),A=V(),K=V(),D=V(),Q=V(),F=V(),L=V(),W=V(),U=V(0,1,
    // 발바닥은 땅과 나란히, 발끝만 원하는 쪽으로. 뒤꿈치를 들면 발끝으로 섬
    QF.setFromAxisAngle(U,want-cur).multiply(q0);const lift=x(2);if(lift>0){RX.copy(L).multiplyScalar(Math.cos(want)).addScaledVector(F,-Math.sin(want));QF.premultiply(q2.setFromAxisAngle(RX,lift*7.5))}ft.parent.getWorldQuaternion(q3);q0.copy(q3).invert().multiply(QF);ft.quaternion.slerp(q0,k)}
   // 몸통은 반대로 휘어 S 모양, 어깨는 디딘 쪽이 내려감
-  const ro=mix(a.ro,b.ro)*k;turn(B.spine001,F,-ro*1.25);turn(B.spine003,F,-ro*.55);
+  const ro=mix(a.ro,b.ro)*k;turn(B.spine001,F,-ro*1.25);turn(B.spine003,F,-ro*(o.f?.85:.55));
   // 빈손은 허리에
   if(o.f&&g<.98){const c=o.opt.cls,s=c===1?'R':'L',e=s==='L'?1:-1;if(!(o.opt.job===3)&&!o.sdh0){const q=k*(1-g);pos(B.spine001,A);T_L.copy(A).addScaledVector(L,e*.150*sc).addScaledVector(F,.030*sc);T_L.y+=.012*sc;PL.copy(L).multiplyScalar(e).addScaledVector(F,-.55);ik(B['upper_arm'+s],B['forearm'+s],B['hand'+s],T_L,PL,0,q);
     const h=B['hand'+s];h.getWorldQuaternion(q1);T1.set(0,1,0).applyQuaternion(q1);T2.copy(L).multiplyScalar(-e*.28).addScaledVector(F,.62);T2.y=-.72;T2.normalize();q2.setFromUnitVectors(T1,T2);QF.identity().slerp(q2,q*.85);wq(h,QF)}}
