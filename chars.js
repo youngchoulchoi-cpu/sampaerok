@@ -70,7 +70,7 @@ function dress(o,e){if(!o.rest&&!o.opt.raw)o.rest=restOf(o);const {n,mob}=o.opt,
  if(P.cape&&!o.opt.raw)capeOn(o,cp_,n,Math.max(0,e.k>=0?e.k:a),mob);
  if(!o.opt.raw)merge(o,[n,f,o.opt.low?1:0,a,h,e.ta===e.th?'':'x','|'+(o.lk||'')+'|'].join());gearOn(o,e,o.src);if(o.opt.low&&!o.blob){o.blob=new T.Mesh(blobG,blobM);o.blob.position.y=.05;o.g.add(o.blob)}
  const w=e.w;while(o.slot.children.length)o.slot.remove(o.slot.children[0]);if(w>=0||w===undefined){o.wp=weapon(o.opt.cls,n,Math.max(0,w||0),e.e||0);o.bk=0;o.slot.add(o.wp)}if(o.opt.job)jobGear(o,e);if(!o.opt.raw){armAura(o,e.f);const U=o.wp&&o.wp.userData;(U&&(U.fl.length||U.tier||U.tas)||o.arm)?AUR.add(o):AUR.delete(o)}
- if(o.aura){o.g.remove(o.aura);o.aura=null}if(Math.min(a,h)>=3){o.aura=new T.Group();glow(o.aura,RARC[Math.min(a,h)],2.6,0,.9,-.2,.16);o.g.add(o.aura)}}
+ if(o.aura){o.g.remove(o.aura);o.aura=null}if(Math.min(a,h)>=3&&(typeof CKL==='undefined'||o.opt.low)){o.aura=new T.Group();glow(o.aura,RARC[Math.min(a,h)],2.6,0,.9,-.2,.16);o.g.add(o.aura)}}
 // 동작 섞기: 가중치 합이 항상 1이 되게 직접 관리 (합이 1보다 작으면 양팔을 벌린 초기 자세가 섞여 나옴)
 function resetAnim(o){o.mix.stopAllAction();o.cur=o.hit=null;o.lock=0;o.wt={};o.wl={}}
 function play(o,k,fade=.16,sp=1){const a=o.act[k];if(!a)return;o.wt=o.wt||{};o.wl=o.wl||{};if(o.cur!==k){for(const[q,w]of[[a,o.wt],[a.lo,o.wl]])if(!w[k]){q.reset();q.play();w[k]=o.cur?.0001:1}o.cur=k;o.fd=Math.max(.05,fade)}a.setEffectiveTimeScale(sp);a.lo.setEffectiveTimeScale(sp)}

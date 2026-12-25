@@ -5,8 +5,8 @@ const restOf=o=>{const l=[];o.g.traverse(q=>l.push([q,q.position.clone(),q.quate
 function mkCape(o){const cur=restOf(o);if(o.rest)setPose(o.rest);o.g.position.set(0,0,0);o.g.quaternion.set(0,0,0,1);o.g.scale.set(1,1,1);o.g.updateMatrixWorld(true);const c=mkCape0(o);setPose(cur);o.g.updateMatrixWorld(true);return c}
 function mkCape0(o){const src=o.parts.cape;let top=-9,mx=0;const pts=[];src.traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt!=='gold'){const n=q.geometry.attributes.position.count;for(let i=0;i<n;i+=1){cA.fromBufferAttribute(q.geometry.attributes.position,i);q.boneTransform(i,cA);cA.applyMatrix4(q.matrixWorld);pts.push([cA.x,cA.y,cA.z]);top=Math.max(top,cA.y)}}});
  let zc=-9;for(const p of pts)mx=Math.max(mx,Math.abs(p[0]));for(const p of pts)if(p[1]>top-.03&&Math.abs(p[0])<.03)zc=Math.max(zc,p[2]);if(zc<-5)zc=-.16;
- const k=mx/.506,NX=o.opt.low?7:11,NY=o.opt.low?9:15,N=NX*NY,H=top-.13,R=[];
- for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const v=j/(NY-1),x=(i/(NX-1)-.5)*2,w=.205*k+.3*k*Math.pow(v,.8);R.push(x*w*(1-.12*x*x*(1-v)),top-v*H*(1-.035*x*x)-.03*x*x*(1-v),zc-.015-.1*v+.075*x*x*(1-v)+.052*Math.cos(x*11)*Math.pow(v,.7))}
+ const k=mx/.506,NX=o.opt.low?7:11,NY=o.opt.low?9:15,N=NX*NY,H=top-.10,R=[];
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const v=j/(NY-1),x=(i/(NX-1)-.5)*2,w=.43*k*(.385+.6*Math.pow(v,.78));R.push(x*w*(1-.12*x*x*(1-v)),top-v*H*(1-.035*x*x)-.03*x*x*(1-v),zc-.015-.1*v+.075*x*x*(1-v)+.052*Math.cos(x*11)*Math.pow(v,.7))}
  const c={o,NX,NY,N,R,k,H,top,p:new Float32Array(N*3),q:new Float32Array(N*3),n:new Float32Array(N*3),ac:0,ok:0,cs:[]};
  const L=(a,b,s)=>c.cs.push([a,b,Math.hypot(R[a*3]-R[b*3],R[a*3+1]-R[b*3+1],R[a*3+2]-R[b*3+2]),s]);
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*NX+i;if(i<NX-1)L(a,a+1,.9);if(j<NY-1)L(a,a+NX,1);if(i<NX-1&&j<NY-1){L(a,a+NX+1,.35);L(a+1,a+NX,.35)}if(i<NX-2)L(a,a+2,.22);if(j<NY-2)L(a,a+NX*2,.5);if(j<NY-4)L(a,a+NX*4,.22);if(i<NX-3)L(a,a+3,.1)}
@@ -18,7 +18,7 @@ function mkCape0(o){const src=o.parts.cape;let top=-9,mx=0;const pts=[];src.trav
  const X=(NX-1)*2+1,Y=(NY-1)*2+1,g=new T.BufferGeometry(),uv=[],a=[],b=[];c.X=X;c.Y=Y;for(let j=0;j<Y;j++)for(let i=0;i<X;i++)uv.push(i/(X-1)*1.4,j/(Y-1)*2);
  const tj=Math.max(1,Math.round((Y-1)/26)),ti=1;for(let j=0;j<Y-1;j++)for(let i=0;i<X-1;i++){const e=j*X+i;(i<ti||i>=X-1-ti||j>=Y-1-tj?b:a).push(e,e+X,e+1,e+1,e+X,e+X+1)}
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(X*Y*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(X*Y*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(X*Y*3).fill(1),3));g.setIndex([...a,...b]);g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);
- c.g=g;const m=c.m=new T.Mesh(g);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=!o.opt.low;m.updateMatrixWorld=function(){this.matrixWorld.identity()};o.g.add(m);return c}
+ c.g=g;typeof ckGeo==='function'&&ckGeo(c,g);const m=c.m=new T.Mesh(g);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=!o.opt.low;m.updateMatrixWorld=function(){this.matrixWorld.identity()};o.g.add(m);return c}
 function capeOn(o,on,n,rar,mob){if(on&&!o.cloth)o.cloth=mkCape(o);const c=o.cloth;if(!c)return;c.m.visible=!!on;if(on){c.m.material=[mat('cape',n,o.f,rar,mob),mat('gold',n,o.f,rar,mob)];CAPES.add(c)}else CAPES.delete(c)}
 function capeStep(c,h,s,g0,wx,wz,t){const{p,q,n,N,NX,NY,cs,cap}=c,G=17*Math.max(1,s*.75)*h*h,S=s*c.S0;
  // 바람을 면의 방향대로 받아 부풀고, 뒤로 끌림
@@ -31,7 +31,7 @@ function capeStep(c,h,s,g0,wx,wz,t){const{p,q,n,N,NX,NY,cs,cap}=c,G=17*Math.max(
    if(!c.dead){const top=p[r0+1]-v*c.H*S*(.50-.10*Math.min(1,c.sw||0)),o=p[e+1]-top;if(o>0)p[e+1]-=o*.35}
    // 앞으로 감기지 않게 등 뒤 평면에서 막음
    const lim=(v<.55?-.55*c.rT:-.55*c.rT+(v-.55)*.35)*S,fd=(p[e]-cA.x)*F.x+(p[e+2]-cA.z)*F.z;if(!c.dead&&fd>lim){p[e]-=F.x*(fd-lim);p[e+2]-=F.z*(fd-lim)}
-   for(let u=0;u<cap.length;u++){const K=cap[u],a=K.A,bx=K.B.x-a.x,by=K.B.y-a.y,bz=K.B.z-a.z,X=p[e]-a.x,Y=p[e+1]-a.y,Z=p[e+2]-a.z,tt=clamp((X*bx+Y*by+Z*bz)/(bx*bx+by*by+bz*bz+1e-9),0,1),ox=X-bx*tt,oy=Y-by*tt,oz=Z-bz*tt,dd=ox*ox+oy*oy+oz*oz,r=K.r*S;if(dd<r*r){const D=Math.sqrt(dd)+1e-6,f=(r-D)/D;p[e]+=ox*f;p[e+1]+=oy*f;p[e+2]+=oz*f;q[e]+=(p[e]-q[e])*.25;q[e+2]+=(p[e+2]-q[e+2])*.25}}
+   for(let u=0;u<cap.length;u++){const K=cap[u],a=K.A,bx=K.B.x-a.x,by=K.B.y-a.y,bz=K.B.z-a.z,X=p[e]-a.x,Y=p[e+1]-a.y,Z=p[e+2]-a.z,tt=clamp((X*bx+Y*by+Z*bz)/(bx*bx+by*by+bz*bz+1e-9),0,1),ox=X-bx*tt,oy=Y-by*tt,oz=Z-bz*tt,dd=ox*ox+oy*oy+oz*oz,r=K.r*S;if(K.bk&&!c.dead){const oF=ox*F.x+oz*F.z,p2=dd-oF*oF;if(p2<r*r){const s=oF+Math.sqrt(r*r-p2);if(s>0&&oF<.42*S){p[e]-=F.x*s;p[e+2]-=F.z*s;q[e]-=F.x*s*.8;q[e+2]-=F.z*s*.8}}}else if(dd<r*r){const D=Math.sqrt(dd)+1e-6,f=(r-D)/D;p[e]+=ox*f;p[e+1]+=oy*f;p[e+2]+=oz*f;q[e]+=(p[e]-q[e])*.25;q[e+2]+=(p[e+2]-q[e+2])*.25}}
    if(p[e+1]<g0){p[e+1]=g0;q[e]+=(p[e]-q[e])*.5;q[e+2]+=(p[e+2]-q[e+2])*.5}}}}
 function capeNorm(p,n,X,Y){for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const e=(j*X+i)*3,l=(j*X+Math.max(0,i-1))*3,r=(j*X+Math.min(X-1,i+1))*3,u=(Math.max(0,j-1)*X+i)*3,d=(Math.min(Y-1,j+1)*X+i)*3,ax=p[r]-p[l],ay=p[r+1]-p[l+1],az=p[r+2]-p[l+2],bx=p[d]-p[u],by=p[d+1]-p[u+1],bz=p[d+2]-p[u+2],x=by*az-bz*ay,y=bz*ax-bx*az,z=bx*ay-by*ax,m=Math.hypot(x,y,z)+1e-9;n[e]=x/m;n[e+1]=y/m;n[e+2]=z/m}}
 function capeRun(c,dt,t){const o=c.o;if(!o.g.visible||!o.g.parent)return;const s=o.g.scale.x,{p,q,NX,N,R}=c;c.S0=1;c.dead=o.dead;c.it=o.opt.low?5:9;o.g.updateMatrixWorld(true);cM.multiplyMatrices(c.sp.matrixWorld,c.inv);
@@ -48,5 +48,5 @@ function capeRun(c,dt,t){const o=c.o;if(!o.g.visible||!o.g.parent)return;const s
  // 부드러운 보간
  const A=c.g.attributes.position.array,X=c.X,Y=c.Y,NY=c.NY,at=(i,j)=>(clamp(j,0,NY-1)*NX+clamp(i,0,NX-1))*3;for(let j=0;j<Y;j+=2)for(let i=0;i<X;i++){const e=(j*X+i)*3,J=j/2,I=i>>1;for(let d=0;d<3;d++)A[e+d]=i&1?(9*(p[at(I,J)+d]+p[at(I+1,J)+d])-(I?p[at(I-1,J)+d]:2*p[at(0,J)+d]-p[at(1,J)+d])-(I<NX-2?p[at(I+2,J)+d]:2*p[at(NX-1,J)+d]-p[at(NX-2,J)+d]))/16:p[at(I,J)+d]}
  for(let j=1;j<Y;j+=2)for(let i=0;i<X;i++){const e=(j*X+i)*3,u=X*3,a=e-u,b=e+u,z=j>1?a-2*u:-1,w=j<Y-2?b+2*u:-1;for(let d=0;d<3;d++)A[e+d]=(9*(A[a+d]+A[b+d])-(z<0?2*A[a+d]-A[b+d]:A[z+d])-(w<0?2*A[b+d]-A[a+d]:A[w+d]))/16}
- capeNorm(A,c.g.attributes.normal.array,X,Y);c.g.attributes.position.needsUpdate=c.g.attributes.normal.needsUpdate=true}
+ capeNorm(A,c.g.attributes.normal.array,X,Y);c.xt&&ckRun(c);c.g.attributes.position.needsUpdate=c.g.attributes.normal.needsUpdate=true}
 function capesTick(dt,t){for(const c of CAPES){if(!c.o.g.parent){if(c.ok&&(c.off=(c.off||0)+dt)>20){CAPES.delete(c);c.g.dispose()}continue}c.off=0;capeRun(c,dt,t)}}
