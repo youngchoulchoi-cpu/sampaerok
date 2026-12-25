@@ -97,8 +97,7 @@ const SP_='spine003',SHW=[['shoulderL',.5],['upper_armL',.5]];
  if(q.gr>1){ // 천명: 금빛 날개깃
 }})}}
 {const h0=gHelm;gHelm=(B,n,r,f,S_)=>{const c0=r===4&&ctx&&ctx.th||0;if(!c0){CR_.th=0;return h0(B,n,r,f,S_)}return inCol(n,c0,()=>{const q=tcOf(c0),c=GCOL[n][4];sheen(B,q);CR_.th=q.th;h0(B,n,r,f,S_);const H='head',ty=S_.top;
- if(q.gr)B.sym(()=>{for(let i=0;i<2;i++)B.add(2,OCT,c.g,H,gMx(V(.135+.05*i,ty+.17-.09*i,-.03),0,.3,-.35-.2*i,[.009,.034,.008]))});
- if(q.gr>1)for(let i=0;i<5;i++){const u=i-2;B.add(i%2?2:0,OCT,i%2?c.g:c.t,H,gMx(V(u*.062,ty+.30-.022*u*u,-.05),0,0,-u*.28,[.010,.042-.005*M.abs(u),.008]));}})}}
+})}}
 {const t0=gTalis;gTalis=(B,n,r,f,S_)=>inCol(n,r===4&&ctx&&ctx.ta||0,()=>t0(B,n,r,f,S_))}
 /* ── 무기 ── */
 const ROLE={m:'steel',t:'gold',d:'dark',s:'silk',g:'core'};

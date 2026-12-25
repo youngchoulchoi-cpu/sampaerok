@@ -79,35 +79,24 @@ function bowCap(o){const c=o.cloth;if(!c||c.o.opt.low)return;const i=c.cap.findI
 function trim(){if(TXC.size<14)return;const use=new Set();for(const c of CAPES)if(c.L)use.add(c.L.id);for(const[k,t]of[...TXC].sort((a,b)=>a[1].used-b[1].used)){if(TXC.size<10)break;if(use.has(k)||performance.now()-t.used<8000)continue;t.dispose();TXC.delete(k);for(const[q,m]of MTC)if(m.userData.ck.id===k){m.dispose();MTC.delete(q)}}}
 /* ═════ 후광: 늘 몸 너머(카메라 반대쪽)에 서는 한 장짜리 빛. 얼굴을 가리지 않음 ═════ */
 const HG=new T.PlaneGeometry(2,2),HM=new Map(),VS=`varying vec2 u;uniform float sz;void main(){u=position.xy;vec3 c=modelMatrix[3].xyz,r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),w=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]),d=c-cameraPosition;d.y=0.;float s=length(modelMatrix[1].xyz);d=normalize(d+1e-4);vec3 p=c+(r*u.x+w*u.y)*sz*s+d*.34*s;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-FS=`varying vec2 u;uniform sampler2D m,nz;uniform vec3 a,b,w;uniform float t,g,op,q,rb,sp;uniform vec3 rc;
-vec2 R(vec2 p,float n){float c=cos(n),s=sin(n);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
-vec3 S(vec2 p){return texture2D(m,vec2(.5+p.x*.5,.5-p.y*.5)).rgb*step(max(abs(p.x),abs(p.y)),1.);}
-vec3 I_(float h){return .6+.4*cos(6.2832*(h+vec3(0.,.33,.67)));}
-void main(){float d=length(u);if(d>1.)discard;float n=atan(u.y,u.x);vec2 p=u*q;float D=d*q;
- vec4 z=texture2D(nz,vec2(n*.4775,D*.55-t*.16));vec4 y=texture2D(nz,vec2(n*.9549+.3,D*.8-t*.27));float f=z.r*.6+y.g*.4;
- vec2 e=p*(1.+(f-.5)*.07);
- float A=S(R(e,t*.10*sp)).r,B=S(R(p,-t*.17*sp)).g,C=S(R(e*(1.-(f-.5)*.18),t*.04)).b*(.35+1.3*f);
- float br=.88+.12*sin(t*1.5);
- vec3 c=mix(b*.9,a,smoothstep(.08,.62,A))*A;c=mix(c,mix(a,w,.62)*A,smoothstep(.62,1.,A)*.75);c*=1.12-.30*smoothstep(.45,.95,D)+.25*z.g;c+=mix(a,w,.45)*B*.72+mix(b,a,.35+.5*f)*C*.80;float k=A+B*.6+C*.6;
- c+=w*pow(A,6.)*.30;
- // 뒤에서 번지는 부드러운 빛
- float o=exp(-pow((D-.56)*4.2,2.))*.34+exp(-D*D*3.4)*.30;c+=mix(b,a,.5)*o*(.75+.5*f);k+=o;
- // 신화: 바깥에 거꾸로 도는 큰 겹과 무지갯빛, 천명: 금빛 햇살과 셋째 겹
- if(g>.5){vec2 r2=R(p*.735,-t*.06);vec3 s=S(r2);float x=s.r*.55+s.g*.35;c+=mix(a,I_(n*.159+t*.08),g>1.5?.15:.6)*x*.75;k+=x*.6;c=mix(c,c*(.55+.9*I_(n*.318-D*.6+t*.10)),g>1.5?.12:.42);}
- if(g>1.5){float r3=pow(abs(cos(n*9.+t*.10)),14.)*smoothstep(.55,.75,D)*smoothstep(1.62,.9,D)*(.5+f);r3+=pow(abs(cos(n*18.-t*.16)),30.)*smoothstep(.6,.8,D)*smoothstep(1.35,.9,D)*.7;c+=vec3(1.,.80,.42)*r3*.75;k+=r3*.6;float x=S(R(p*.60,t*.05)).r*smoothstep(1.7,1.2,D);c+=vec3(1.,.86,.55)*x*.42;k+=x*.4;}
- // 환생·강화: 얇은 바깥 고리와 도는 구슬
- if(rb>0.){float r0=q-.07,v=exp(-pow((D-r0)*42.,2.))*.75+exp(-pow((D-r0)*11.,2.))*.20,j=fract((n+t*.22)*rb*.15915)-.5;v+=exp(-(j*j*620./rb/rb*39.+pow((D-r0)*26.,2.)))*1.2;c+=rc*v;k+=v*.7;}
- float F=op*br*smoothstep(1.,.93,d)*(.72+.28*smoothstep(-.75,.05,u.y));c=c/(1.+.30*max(c.r,max(c.g,c.b)));
- gl_FragColor=vec4(c*F*1.12,clamp(k*.62,0.,.80)*F);}`;
+FS=`varying vec2 u;uniform sampler2D nz;uniform vec3 a,b,w;uniform float t,g,op;
+// 무늬·선·둥근 테 없이, 몸 뒤에서 머리부터 허벅지까지 길게 번지는 옅은 빛. 등급은 세기가 아니라 빛깔로 드러냄
+void main(){float n1=texture2D(nz,u*.17+vec2(t*.006,-t*.017)).r,n2=texture2D(nz,u*.39+vec2(-t*.011,-t*.029)).g,f=n1*.62+n2*.38-.5;
+ float x=abs(u.x)*(1.+.22*f),y=u.y+.10*f;
+ float s=mix(.30,.46,smoothstep(.62,.30,y))*mix(1.,.80,smoothstep(-.1,-.8,y)); // 머리는 좁고 어깨부터 넓게
+ float q=max(0.,x-s*.55)/.34,l=exp(-q*q*2.1)*smoothstep(1.,.38,y)*smoothstep(-1.,-.15,y);
+ l*=.70+1.1*f;l*=smoothstep(1.,.5,abs(u.x));
+ vec3 c=mix(a,b,smoothstep(.0,1.1,q));if(g>.5){vec3 h=.62+.38*cos(6.2832*(u.y*.30+f*.5+t*.015+vec3(0.,.33,.67)));c=mix(c,g>1.5?vec3(1.,.88,.62):h,g>1.5?.30:.20);}
+ float F=op*max(l,0.)*(.95+.05*sin(t*.8));gl_FragColor=vec4(c*F,F*.18);}`;
 const up=new T.Vector3();
 function halo(o,e){const old=o.halo;if(old){old.parent&&old.parent.remove(old);o.halo=null;HAL.delete(o)}if(o.opt.low||o.opt.mob||NI[o.opt.n]===undefined||!CKL.on)return;const hr=o.hrb||0;let r=-1,c=0;if(e.k>=0){r=e.k;c=e.tk}else if(e.a>=3){r=e.a;c=e.ta}if(o.cloth&&o.cloth.m&&!o.cloth.m.visible&&r<4)r=M.min(r,3);if(r<2&&!hr)return;
  const tr=typeof TIER==='function'?TIER(e.f||0):0,L=r>1?look_(o.opt.n,r,r===4?c||0:0):null,H=HLC[M.min(3,M.floor((M.max(1,hr)-1)/3))],hc=hr?HEXC(H[0]):tr>2?HEXC(ENC(e.f)):null,ex=L&&(hr||tr>2),gr=L?L.gr:0,q=[1,1.36,1.62][gr]+(ex?.10:0),key=[L?L.key:'R',ex?hr+'_'+(hr?0:tr):L?0:hr].join('|');
  let m=HM.get(key);if(!m){const a=L?L.g:HEXC(H[0]),b=L?L.s.clone().lerp(L.g,.18):HEXC(H[0]).multiplyScalar(.55),w=L?L.t.clone().lerp(new T.Color(1,1,1),.35):HEXC(H[2]);
   // 어두운 세트 색은 빛에 맞게 끌어올림
-  const hs={};b.getHSL(hs);if(hs.l<.38)b.setHSL(hs.h,hs.s,.38);const op=!L?.42+.045*hr:r===4?.60:r===3?.48:.30;
-  m=new T.ShaderMaterial({...PREM,side:T.FrontSide,toneMapped:false,fog:false,vertexShader:VS,fragmentShader:FS,uniforms:{m:{value:haloTex(L?L.h:18)},nz:{value:noiseT},t:FT,a:{value:a},b:{value:b},w:{value:w},g:{value:gr},op:{value:op},q:{value:q},sz:{value:(r===4?.66:r===3?.56:r===2?.50:.52+.014*hr)*(1+(q-1)*.62)},rb:{value:ex?M.max(6,hr*2||tr*2):0},rc:{value:hc||new T.Color()},sp:{value:L&&L.h===8?2.2:1}}});HM.set(key,m)}
+  const hs={};b.getHSL(hs);if(hs.l<.38)b.setHSL(hs.h,hs.s,.38);const op=!L?.10+.007*hr:r===4?.20:r===3?.17:.12;
+  m=new T.ShaderMaterial({...PREM,side:T.FrontSide,toneMapped:false,fog:false,vertexShader:VS,fragmentShader:FS,uniforms:{nz:{value:noiseT},t:FT,a:{value:a},b:{value:b},w:{value:w},g:{value:gr},op:{value:op},sz:{value:(r===4?.98:r===3?.94:.90)+.03*gr}}});HM.set(key,m)}
  const h=new T.Mesh(HG,m);h.frustumCulled=false;h.renderOrder=2;h.userData.ck=1;
- h.onBeforeRender=()=>{const b=o.bones.head.matrixWorld.elements,s=o.g.scale.x*(o.g.parent&&o.g.parent!==sc?1:1);h.matrixWorld.makeScale(s,s,s).setPosition(b[12],b[13]+.03*s,b[14])};o.g.add(h);o.halo=h;HAL.add(o)}
+ h.onBeforeRender=()=>{const b=o.bones.head.matrixWorld.elements,s=o.g.scale.x*(o.g.parent&&o.g.parent!==sc?1:1);h.matrixWorld.makeScale(s,s,s).setPosition(b[12],b[13]-.50*s,b[14])};o.g.add(h);o.halo=h;HAL.add(o)}
 rbHalo=(o,r)=>{o.hrb=r;halo(o,o.opt.eq||{})};
 {const a0=auraTick;auraTick=(dt,t)=>{a0(dt,t);for(const o of HAL){const h=o.halo;if(!h||!h.userData.ck)continue;const p=o.g.position;if(h.visible&&M.hypot(p.x-cam.position.x,p.z-cam.position.z)>42)h.visible=false}}}
 Object.assign(CKL,{look:look_,halo,tex:capeTex,TXC,TXH,MTC,HM})}
