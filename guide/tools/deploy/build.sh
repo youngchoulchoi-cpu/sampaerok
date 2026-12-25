@@ -22,6 +22,11 @@ import json
 json.dump({"name":"파천: 세 개의 왕좌","short_name":"파천","start_url":".","display":"fullscreen","orientation":"any","background_color":"#070a10","theme_color":"#070a10","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]},open(O+'app.webmanifest','w'),ensure_ascii=False)
 import hashlib
 M={f:hashlib.md5(open(O+f,'rb').read()).hexdigest()[:10] for f in sorted(os.listdir(O)) if re.search(r'\.(js|css|mp3|jpg|webp|png|json)$',f) and f not in('ver.json','sw.js','net.js')}
+# 그림·모델·소리 주소 뒤에 내용 표시를 붙여, 옛 저장본이 새 판에 섞이지 않게 함
+AM={f:h for f,h in M.items() if not re.search(r'\.(js|css)$',f)}
+open(O+'man.js','w').write('/* 파일마다 내용 표시: 내용이 바뀌면 주소도 바뀌어 옛 저장본을 쓰지 않음 */\n{const AM='+json.dumps(AM,separators=(',',':'))+';window.PC_AV=u=>{if(typeof u!=="string")return u;const m=/^(?:\\.\\/)?([\\w.-]+)(\\?.*)?$/.exec(u);if(!m||!AM[m[1]])return u;return m[1]+"?v="+AM[m[1]]+(m[2]?"&"+m[2].slice(1):"")};const f0=window.fetch.bind(window);window.fetch=(u,o)=>f0(PC_AV(u),o)}\n')
+s=open(O+'index.html').read();k=re.search(r'<script src="three\.min\.js\?v=[^"]+"></script>',s);assert k
+s=s.replace(k[0],f'<script src="man.js?v={V}"></script>'+k[0]+'<script>THREE.DefaultLoadingManager.setURLModifier(PC_AV)</script>',1);open(O+'index.html','w').write(s)
 open(O+'sw.js','w').write(open('/home/claude/p2p/sw.src.js').read().replace('__V__',V).replace('__M__',json.dumps(M,separators=(',',':'))))
 open(O+'.nojekyll','w').write('')
 P
