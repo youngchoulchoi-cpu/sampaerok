@@ -118,3 +118,4 @@ canvas{display:block}#gl,#ov{position:fixed;inset:0;width:100%;height:100%}#ov{p
 
 /* title-wide: 넓은 화면은 왼쪽에 인물, 오른쪽에 선택판 */
 @media(min-width:700px) and (min-height:561px){#title{flex-direction:row;align-items:center;gap:20px;padding:20px 32px;background:linear-gradient(90deg,#070a1030,#070a1000 40%,#070a10b0 66%,#070a10e8)}#title>div:first-child{align-self:flex-start;flex:1;min-width:0}#title h1{font-size:96px;text-align:left}#title .crest{justify-content:flex-start}#make{width:430px;flex:none;margin:0}}#hud.rd :is(#quest,#qre,#war,#evt){display:none!important}#rinfo{z-index:5}#hud.rd #bfs{top:206px}
+#title h1 small{display:block;font:inherit;font-size:.235em;line-height:1.5;letter-spacing:.3em;margin:.1em -.3em 0 0}#title #ltop h1 small{font-size:.31em;letter-spacing:.12em;margin:.1em 0 0}
