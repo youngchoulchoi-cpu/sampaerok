@@ -13,7 +13,7 @@ const SWG={on:1,lim:.30,bend:.80,tw:1.25,
   const rv=k&&u.rv||0,sg=rv>.5?-1:1,LM=SWG.lim+Math.PI*(1-Math.abs(2*rv-1));
   const l=o.swg||(o.swg=[{},{}]),e=l[k];f.updateWorldMatrix(true,false);h.updateWorldMatrix(false,false);const sv=[[f,f.quaternion.clone()],[h,h.quaternion.clone()],[sl,sl.quaternion.clone()]];let low_=0;
   if(rn>.02){ // 달리는 팔: 팔을 뒤로 뻗어 무기를 등 뒤로 끌고 감. 원래 팔의 앞뒤 흔들림은 조금만 남겨 걸음과 맞춤
-   const ua=R?B.upper_armR:B.upper_armL,ry=o.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),sd=R?-1:1,ox=fz*sd,oz=-fx*sd,c=o.opt.cls;sv.unshift([ua,ua.quaternion.clone()]);
+   const ua=R?B.upper_armR:B.upper_armL,ry=o.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),sd=R?-1:1,ox=fz*sd,oz=-fx*sd,c=WPK(o);sv.unshift([ua,ua.quaternion.clone()]);
    sl.getWorldQuaternion(q2);const w0_=q2.clone();S0.setFromMatrixPosition(ua.matrixWorld);E0_.setFromMatrixPosition(f.matrixWorld);H0.setFromMatrixPosition(h.matrixWorld);const l1=S0.distanceTo(E0_),l2=E0_.distanceTo(H0),L=l1+l2,h0=cl(((H0.x-S0.x)*fx+(H0.z-S0.z)*fz)/L,-.6,.7),A_=SWG.arm[c===0?0:c];
    const fw=A_[0]+A_[3]*h0;T0.set(fx*fw+ox*A_[1],A_[2],fz*fw+oz*A_[1]).normalize().multiplyScalar(L*A_[4]).add(S0);T0.lerpVectors(H0,T0,rn);
    // 두 마디 관절: 팔꿈치는 뒤쪽 바깥으로
@@ -36,7 +36,7 @@ const SWG={on:1,lim:.30,bend:.80,tw:1.25,
   e.n=sv.map(([b,s])=>[b,b.quaternion.clone(),s])};
  /* 달릴 때 상체: 허리부터 앞으로 숙이고 고개는 들어 앞을 봄 */
  const LN=['spine001','spine002','neck'],lean=(o,z)=>{const B=o.bones,ry=o.g.rotation.y,X_=X.set(Math.cos(ry),0,-Math.sin(ry)),l=o.swg||(o.swg=[{},{}]),e=l[2]||(l[2]={}),sv=[];o.g.updateMatrixWorld(true);LN.forEach((n,i)=>{const b=B[n];if(!b)return;const s=b.quaternion.clone();b.updateWorldMatrix(true,false);add(b,q2.setFromAxisAngle(X_,[.17,.10,-.20][i]*z));sv.push([b,s])});o.g.updateMatrixWorld(true);e.n=sv.map(([b,s])=>[b,b.quaternion.clone(),s])};
- SWG.back=back;SWG.run=(o,dt,sp=0)=>{if(!SWG.on||!o||!o.bones||o.opt.low||o.opt.mob||o.opt.raw||o.hs||o.dead||!o.slot)return;const c=o.opt.cls,du=o.opt.job===3&&o.slot2;const rn=clamp((sp-2.2)/1.6,0,1)*(o.hit||o.lock>0||o.bow>0||(o.bk||0)>.05||o.rl>0||o.mv||o===P.m&&(P.mt||P.rl>0)?0:1),z=o.swr=(o.swr||0)+(rn-(o.swr||0))*Math.min(1,(dt||.016)*(rn?9:14));
+ SWG.back=back;SWG.run=(o,dt,sp=0)=>{if(!SWG.on||!o||!o.bones||o.opt.low||o.opt.mob||o.opt.raw||o.hs||o.dead||!o.slot)return;const c=WPK(o),du=o.opt.job===3&&o.slot2;const rn=clamp((sp-2.2)/1.6,0,1)*(o.hit||o.lock>0||o.bow>0||(o.bk||0)>.05||o.rl>0||o.mv||o===P.m&&(P.mt||P.rl>0)?0:1),z=o.swr=(o.swr||0)+(rn-(o.swr||0))*Math.min(1,(dt||.016)*(rn?9:14));
   // 땅을 박차고 나가는 순간: 뒤로 튀는 흙먼지
   if(o===P.m){if(rn>.9&&!o.swd&&dt>0){o.swd=1;const ry=o.g.rotation.y,s=Math.sin(ry),k=Math.cos(ry),y=hgt(P.x,P.z);for(let i=0;i<7*Q;i++)puff(P.x-s*.3+rnd(-.25,.25),y+.08,P.z-k*.3+rnd(-.25,.25),-s*rnd(1,2.6)+rnd(-.5,.5),rnd(.3,1),-k*rnd(1,2.6)+rnd(-.5,.5),rnd(.35,.7),rnd(.45,.8),0x9a8a70)}else if(rn<.05)o.swd=0}
   if(c&&z<.02)return;if(z>.02)lean(o,z);one(o,o.slot,0,dt,z);if(du)one(o,o.slot2,1,dt,z)};

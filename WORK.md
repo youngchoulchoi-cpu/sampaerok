@@ -63,3 +63,4 @@
 - #78 환생 99차(`rebirth.js` rbMul·rbTier), 환생 단추(#rbb)와 연출(`rbfx.js`), 자연 화장·쌍꺼풀·혼혈 골격(`look.js` `sculpt.js` U.B, `fo_k/l.webp` = hw/makeup.py), 승급 필터(`legend.js` AF), 봉화 버그(`twx.js` ocPick), 맞으면 반격(`respond.js`), 비행 정리(`fly.js`: 날개 있는 비호·주작만, 스스로 뜨지 않음, 산에 안 걸림).
 - #79 그래픽 메모리 관리(`mem.js`): 기기 등급 lv(아이패드 1, 아이폰·저사양 2), 한도 넘으면 오래 안 쓴 그림부터 내림, 화면이 꺼지면 한 단계 가볍게 다시 엶(gl_lv, 7일). 재는 도구 /tmp/gmem.py. 환생 자세 3단계(`rbfx.js` aim).
 - #80 보스 레이드 자동 반복(`raid2.js` LP=RLOOP): 끄기·5·10·30·다 쓸 때까지(S.rar). 이기면 6초 뒤 초기화권 1장으로 재입장, 지면 4초 뒤 권 없이 재도전(두 번 이어 지면 멈춤). 가방 6칸 이하·권 소진·멈추기·나가기에서 멈춤.
+- #81 술사 마법검(`msword.js`, 모형 hvm*.json ← tools/heaven/magic.py): 모양·쥐는 자세는 칼(WPK(o)=0), 동작 m1~m4, 빛 글자 흐름. 의선·적 술사는 지팡이 그대로. 구천탑 단추 #m-twq(메뉴 줄)·#m-tower(펼침판).

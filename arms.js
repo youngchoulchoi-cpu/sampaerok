@@ -61,6 +61,7 @@ function weapon(cls,n,r,en=0){const g=new T.Group(),U=g.userData,A=(ge,m,x=0,y=0
   if(t>=3){E.ru=[];for(let i=0;i<(t>3?3:2);i++){const m=new T.Mesh(flat,fxS('circ',i%2?c2:c,{map:circT,op:.9}));m.material.uniforms.k.value=.45;m.scale.setScalar(cls===1?.16:.13+.02*t);m.layers.enable(1);m.renderOrder=6;g.add(m);E.ru.push(m)}}
   const e=U.path;glow(g,c,.3+.16*t,e[4].x,e[4].y,e[4].z,.08+.06*t).layers.enable(1)}
  return g}
+const WPN0=weapon;
 /* 매 프레임: 떠다니는 조각, 기운 띠, 아지랑이, 불꽃 */
 const wA_=V(),wB_=V();const onPath=(W,u)=>{const f=clamp(u,0,1)*(W.length-1),i=Math.min(W.length-2,f|0);return V().lerpVectors(W[i],W[i+1],f-i)};
 function auraTick(dt,t){for(const o of AUR){if(!o.g.parent){continue}if(!o.g.visible)continue;const d=Math.hypot(o.g.position.x-cam.position.x,o.g.position.z-cam.position.z);if(d>34)continue;const w=o.wp;if(w){const U=w.userData;for(const f of U.fl){f.o.position.y=f.y+Math.sin(t*2.2+f.p)*f.bob;f.spin?f.o.rotation.y+=dt*f.sp*f.spin:f.o.rotation.y+=dt*f.sp}if(U.tas)U.tas.rotation.x=Math.sin(t*2.6)*.16;

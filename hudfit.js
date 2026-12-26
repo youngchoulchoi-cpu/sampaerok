@@ -4,6 +4,10 @@
 @media(max-height:760px),(max-height:860px) and (max-width:699px){#menu{grid-template-columns:46px 46px}#more.fz{right:8px!important;top:334px!important}}
 @media(max-height:720px) and (max-width:699px){#menu{grid-template-columns:repeat(6,44px);gap:4px!important}#menu>button{width:44px!important;height:44px!important}#more.fz{top:230px!important}}
 @media(max-width:699px) and (min-height:861px){#more.fz{width:min(300px,calc(100vw - 76px))!important}}
+/* 단추가 일곱(구천탑 포함)이라 한 줄이 탈것 단추까지 내려감: 낮은 화면은 두 줄·세 줄로 */
+@media(min-height:761px) and (max-height:960px){#menu{grid-template-columns:46px 46px}}
+@media(min-width:700px) and (min-height:561px) and (max-height:760px){#menu{grid-template-columns:repeat(3,46px)}}
+@media(max-height:560px) and (min-width:560px){#menu{grid-template-columns:repeat(4,46px)!important}}
 @media(max-height:560px) and (min-width:560px){#menu{right:114px!important;gap:4px!important}#more.fz{right:218px!important;top:6px!important}#war{top:7px!important;left:50%!important;right:auto!important;transform:translateX(-62%);white-space:nowrap}#war br{display:none}}
 /* 정탄 단추: 낮고 넓은 화면에서는 메뉴 밑이 좁아 무차별 단추 왼쪽으로 옮김. 요새 주인은 한 줄로 */
 @media(min-width:700px) and (min-height:561px) and (max-height:720px){#hud #ss{right:160px!important;bottom:173px!important;top:auto!important;left:auto!important}}

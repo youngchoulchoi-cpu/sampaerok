@@ -218,7 +218,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K){const qmc_=MOVE.K.qmc,{F6,qm,qcm,qv,qr,q2v
  /* ── 언제 어떤 동작을 ── */
  const cyc=(M,n)=>M.fc=(M.fc||0)%n+1,go=(M,n,k=1)=>{if(!A[n])return;M.fn=n;M.ft=0;M.fk=k};FIGHT.go=(o,n)=>o&&o.mvm&&go(o.mvm,n);
  const pick=(o,k)=>{const c=o.opt.cls,j=o.opt.job||0,M=o.mvm,me=o===P.m,w=me&&P.cbT===now,n=()=>w?P.cb:me&&P.ak===3?3:cyc(M,3);
-  if(k==='sword')return c===0?(j===3?'d':'s')+n():c===2?'c4':null;if(k==='shoot'||k==='spell')return c===2?'c'+(k==='spell'?3:n()):c===1?'b'+n():null;if(k==='punch')return c===1?'k1':c===2?'c4':'s1';
+  if(c===2&&!WPK(o)&&k!=='hit')return k==='sword'||k==='punch'?'m4':k==='spell'?'m3':k==='shoot'?'m'+n():null;if(k==='sword')return c===0?(j===3?'d':'s')+n():c===2?'c4':null;if(k==='shoot'||k==='spell')return c===2?'c'+(k==='spell'?3:n()):c===1?'b'+n():null;if(k==='punch')return c===1?'k1':c===2?'c4':'s1';
   if(k==='hit'){if(j===4)return'g1';const b=me?wr(P.ra-P.r):0;return me&&abs(b)<2.35&&abs(b)>.5?(b>0?'h2':'h3'):M.fh=M.fh==='h1'?(random_()<.5?'h2':'h3'):'h1'}return null},random_=Math.random;
  {const s0=strike;strike=(o,k,...a)=>{const r=s0(o,k,...a);if(FIGHT.on&&o&&o.mvm&&o.mvm.go){const M=o.mvm,n=pick(o,k);if(n){const D=o===P.m&&P.acd>.1&&k!=='hit'?P.acd:.72;// 빨리 휘두를수록 여운을 짧게
      go(M,n,cl((n[1]==='3'?.90:.72)/D,.9,2.2))}else M.fn=null}return r};

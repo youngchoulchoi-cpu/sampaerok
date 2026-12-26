@@ -14,11 +14,11 @@ const RIDEF=(()=>{const M_=Math,PI=M_.PI,U=V(0,1,0),sst=(a,b,x)=>{x=clamp((x-a)/
 
  /* ── 공격 시작: 나도 남도 motion 을 거치므로 여기 한 곳에서 받음 ── */
  {const m0=motion;motion=(o,c,k)=>{if(ridden(o)&&o.rfK){o.rfK=0;const h=o.rhs;if(h)act(h,o.rf?o.rf.A:h.ry||0);return}const r=m0(o,c,k);if(ridden(o))go(o,k);return r}}
- const go=(o,k,cast)=>{const s=st_(o),me=mineO(o),was=o.rfw>now;s.cb=me&&!cast&&k<3?P.cb||1:k>=3?3:s.cb%3+1;s.k=k;s.cs=cast?1:0;if(me)s.A=P.aimA===undefined?P.r:P.aimA;const ry=o.g.rotation.y,a=wrap(s.A-ry);if(s.w<.02||!was)s.a=a;s.sd=a>.22&&a<2.9?1:-1;s.t=0;s.d=cast?.95:k>=3?.72:me?clamp(P.acd*1.05,.36,.62):.5;s.fr=was?0:1;o.rfw=now+HOLD;if(o.trail&&o.opt.cls===0&&!me)o.trail.on=.5};
+ const go=(o,k,cast)=>{const s=st_(o),me=mineO(o),was=o.rfw>now;s.cb=me&&!cast&&k<3?P.cb||1:k>=3?3:s.cb%3+1;s.k=k;s.cs=cast?1:0;if(me)s.A=P.aimA===undefined?P.r:P.aimA;const ry=o.g.rotation.y,a=wrap(s.A-ry);if(s.w<.02||!was)s.a=a;s.sd=a>.22&&a<2.9?1:-1;s.t=0;s.d=cast?.95:k>=3?.72:me?clamp(P.acd*1.05,.36,.62):.5;s.fr=was?0:1;o.rfw=now+HOLD;if(o.trail&&WPK(o)===0&&!me)o.trail.on=.5};
  G.go=go;
 
  /* ── 상체 자세 ── */
- const layer=(o,h,dt)=>{const s=st_(o),B=o.bones,me=mineO(o),c=o.opt.cls,ow=h.ow;o.rhs=h;o.rht=now;const armed=o.wp&&o.wp.parent===o.slot&&o.rfw>now;s.t+=dt;if(o.dead||!B.spine003||!B.upper_armR)return;
+ const layer=(o,h,dt)=>{const s=st_(o),B=o.bones,me=mineO(o),c=WPK(o),ow=h.ow;o.rhs=h;o.rht=now;const armed=o.wp&&o.wp.parent===o.slot&&o.rfw>now;s.t+=dt;if(o.dead||!B.spine003||!B.upper_armR)return;
   const ry=o.g.rotation.y,sc_=o.g.scale.x;dirA(fw,ry);leftA(lf,ry);if(me&&P.aimT>0&&P.aimA!==undefined&&s.t<1.4)s.A=P.aimA;
   const act_=armed&&s.t<M_.max(s.d+.25,me&&P.aimT>0?1.2:.95);s.w=clamp(s.w+(act_?dt*11:-dt*3.2),0,1);const w=s.w*s.w*(3-2*s.w),raw=wrap(s.A-ry);let da=wrap(raw-s.a);s.a=wrap(s.a+da*M_.min(1,dt*16));const a=s.a;
   const y0=pos(B.upper_armR,A_).y;if(ow)ow.rfy=clamp(y0-hgt(o.g.position.x,o.g.position.z)-1.40,0,60);
@@ -41,7 +41,7 @@ const RIDEF=(()=>{const M_=Math,PI=M_.PI,U=V(0,1,0),sst=(a,b,x)=>{x=clamp((x-a)/
   const hands=dual?(s.cs||s.cb===3?'RL':s.cb===2?'L':'R'):'R';
   for(const H of dual?'RL':'R')hand(o,s,H,hands.includes(H)?1:0,a,w,ry,cut,sc_,h,act_)};
  const REST={R:[-.24,-.40,.20],L:[.26,-.38,.18]};
- const hand=(o,s,H,on,a,w,ry,cut,sc_,h,act_)=>{const B=o.bones,e=H==='R'?-1:1,sl=H==='R'?o.slot:o.slot2,c=o.opt.cls,sh=pos(B['upper_arm'+H],A_),la=pos(B['forearm'+H],B_).distanceTo(sh)+pos(B['hand'+H],C_).distanceTo(B_),t=s.t;
+ const hand=(o,s,H,on,a,w,ry,cut,sc_,h,act_)=>{const B=o.bones,e=H==='R'?-1:1,sl=H==='R'?o.slot:o.slot2,c=WPK(o),sh=pos(B['upper_arm'+H],A_),la=pos(B['forearm'+H],B_).distanceTo(sh)+pos(B['hand'+H],C_).distanceTo(B_),t=s.t;
   // 쉬는 손: 다리 바깥에서 칼끝을 뒤로 늘어뜨림 / 지팡이는 비스듬히 세움
   const r=REST[H];H0_.copy(sh).addScaledVector(lf,-e*0+r[0]*sc_*.0+e*.20).addScaledVector(U,-.40*sc_).addScaledVector(fw,.20);
   if(c===0)D0_.copy(fw).multiplyScalar(-.55).addScaledVector(U,-.38).addScaledVector(lf,e*.66).normalize();else D0_.copy(fw).multiplyScalar(.30).addScaledVector(U,.95).addScaledVector(lf,e*.18).normalize();

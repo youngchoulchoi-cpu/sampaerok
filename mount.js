@@ -62,7 +62,7 @@ function ride(o,h,dt){const B=o.bones,g=o.g,s=g.scale.x,ry=g.rotation.y,fw=V(Mat
  const bow=o.opt.cls===1,R=bow?'R':'L',W_=bow?'L':'R',er=bow?-1:1,rn=V().setFromMatrixPosition(h.rein[bow?1:0].matrixWorld);ikB(B['upper_arm'+R],B['forearm'+R],B['hand'+R],rn.addScaledVector(up,.03+.02*bob).addScaledVector(fw,-.03),fw.clone().multiplyScalar(-.5).addScaledVector(rt,er*.55).addScaledVector(up,-.8));
  const sh=V().setFromMatrixPosition(B['upper_arm'+W_].matrixWorld);ikB(B['upper_arm'+W_],B['forearm'+W_],B['hand'+W_],sh.addScaledVector(rt,-er*.20).addScaledVector(up,-.40+.03*bob).addScaledVector(fw,.20),fw.clone().multiplyScalar(-.8).addScaledVector(rt,-er*.7).addScaledVector(up,-.3));
  // 무기는 다리 바깥에서 뒤로 비스듬히
- if(o.wp&&!bow){const sl=o.slot;sl.userData.mq=sl.userData.mq||sl.quaternion.clone();const y=V(0,1,0),d=o.opt.cls===0?fw.clone().multiplyScalar(-.55).addScaledVector(up,-.42).addScaledVector(rt,-.62):fw.clone().multiplyScalar(.30).addScaledVector(up,.95).addScaledVector(rt,-.18);sl.parent.updateWorldMatrix(true,false);sl.parent.getWorldQuaternion(_mp).invert();_mq.setFromUnitVectors(y,d.normalize());sl.quaternion.copy(_mp.multiply(_mq));h.slot=sl}
+ if(o.wp&&!bow){const sl=o.slot;sl.userData.mq=sl.userData.mq||sl.quaternion.clone();const y=V(0,1,0),d=WPK(o)===0?fw.clone().multiplyScalar(-.55).addScaledVector(up,-.42).addScaledVector(rt,-.62):fw.clone().multiplyScalar(.30).addScaledVector(up,.95).addScaledVector(rt,-.18);sl.parent.updateWorldMatrix(true,false);sl.parent.getWorldQuaternion(_mp).invert();_mq.setFromUnitVectors(y,d.normalize());sl.quaternion.copy(_mp.multiply(_mq));h.slot=sl}
  g.updateMatrixWorld(true)}
 function mFx(h,dt,near_){const d=MT[h.id],mv=h.sp>2;if(!near_)return;
  // 발굽: 땅을 찰 때 먼지와 소리

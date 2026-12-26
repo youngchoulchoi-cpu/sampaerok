@@ -79,7 +79,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
    iv[j]=jp||ev?0:ax;iv[j+1]=jp||ev?0:ay;iv[j+2]=jp||ev?0:az;for(let c=0;c<4;c++){in1[k+c]=q2[c];a2[k+c]=a1[k+c]}
    if(oa[i]){if(!(ev||jp)){const W_=om[i],x=exp(-W_*dt);let m=0;for(let c=0;c<3;c++){const p=ox[j+c],q=ov[j+c]+p*W_;ox[j+c]=(p+q*dt)*x;ov[j+c]=(ov[j+c]-q*W_*dt)*x;m+=abs(ox[j+c])}M.ty[e]*=exp(-W_*.62*dt);if(m+abs(M.ty[e])<.002)oa[i]=0}qr(q0,ox[j],ox[j+1],ox[j+2]);qm(q1,0,q0,0,q2,0);const t=M.ty[e]/2;ty_[0]=ty_[2]=0;ty_[1]=sin(t);ty_[3]=cos(t);qm(q2,0,q1,0,ty_,0)}
    // 칼끝이 땅을 뚫지 않게 눕힘
-   if(M.o.opt.cls===0&&!M.o.hs&&!M.hit&&b!==FA[0]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),Ln=t?t.y+.05:1.1;qv(v1,0,q2,0,0,1,0);const lo=-max(0,M.X[b*3+1]-.02)/Ln;if(v1[1]<lo){let h=hypot(v1[0],v1[2]);v2[0]=v1[0];v2[2]=v1[2];if(h<1e-3){v2[2]=1;h=1}const c=sqrt(max(0,1-lo*lo))/h;q2v(q0,v1[0],v1[1],v1[2],v2[0]*c,lo,v2[2]*c);qm(q1,0,q0,0,q2,0);for(let c=0;c<4;c++)q2[c]=q1[c]}}
+   if(WPK(M.o)===0&&!M.o.hs&&!M.hit&&b!==FA[0]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),Ln=t?t.y+.05:1.1;qv(v1,0,q2,0,0,1,0);const lo=-max(0,M.X[b*3+1]-.02)/Ln;if(v1[1]<lo){let h=hypot(v1[0],v1[2]);v2[0]=v1[0];v2[2]=v1[2];if(h<1e-3){v2[2]=1;h=1}const c=sqrt(max(0,1-lo*lo))/h;q2v(q0,v1[0],v1[1],v1[2],v2[0]*c,lo,v2[2]*c);qm(q1,0,q0,0,q2,0);for(let c=0;c<4;c++)q2[c]=q1[c]}}
    if(M.cn>1){qmc(q0,0,q2,0,a2,k);const a=2*acos(min(1,abs(q0[3]))),lm=.95*r;if(a>lm){for(let c=0;c<4;c++)q1[c]=a2[k+c];nlerp(q1,0,q2,0,lm/a);for(let c=0;c<4;c++)q2[c]=q1[c]}}
    for(let c=0;c<4;c++)a1[k+c]=q2[c];qcm(L,k,W,b*4,q2,0)}};
 
@@ -197,7 +197,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
   if(g.k===2){// 어깨 풀기: 두 어깨가 차례로 올라갔다 뒤로 돌아 내려오고 고개를 기울임
    const a=u*TAU_;for(let e=0;e<2;e++){const q=e?-1:1,p=a*1.15-e*.8,up=max(0,sin(p))*.16*w,bk=(1-cos(p))*.10*w;re(M,CLA[e],0,q*bk*(1),q*up);re(M,UA[e],0,0,-q*up*.7);re(M,FA[e],0,0,0);re(M,HA[e],0,0,0)}re(M,NK_,.03*w,0,sin(a)*.12*w);re(M,HD,.02*w,0,sin(a)*.12*w);return}
   if(g.k===3){// 무기 고쳐 쥐기: 손목을 굴리며 무기를 흘끗 봄
-   const e=wp,q=e?-1:1,r=sin(u*PI*4)*sm((1-u)*2.2);re(M,UA[e],-.16*w,0,q*.05*w);re(M,FA[e],-.30*w,0,0);re(M,HA[e],(o.opt.cls===0?.22:.06)*r*w,0,(o.opt.cls===0?.16:.05)*r*w);re(M,NK_,.10*w,q*.12*w,0);re(M,HD,.14*w,q*.18*w,0);M.eye[1]=mix(M.eye[1],-.22,w);return}
+   const e=wp,q=e?-1:1,r=sin(u*PI*4)*sm((1-u)*2.2);re(M,UA[e],-.16*w,0,q*.05*w);re(M,FA[e],-.30*w,0,0);re(M,HA[e],(WPK(o)===0?.22:.06)*r*w,0,(WPK(o)===0?.16:.05)*r*w);re(M,NK_,.10*w,q*.12*w,0);re(M,HD,.14*w,q*.18*w,0);M.eye[1]=mix(M.eye[1],-.22,w);return}
   // 머리 넘기기: 관자놀이에서 귀 뒤로 쓸어 넘기며 고개를 그쪽으로 살짝 기울임
   const e=fr,q=e?-1:1,H=HD*3,h=HA[e]*3,k=sm((u-.26)/.36);re(M,NK_,.02*w,-q*.05*w,-q*.05*w);re(M,HD,.03*w,-q*.08*w,-q*.07*w);
   const bx=X[h],by=X[h+1],bz=X[h+2],ho=HD*4,px=q*(.115+.030*sin(k*PI)+.02*k),py=mix(.085,-.045,k),pz=mix(.075,-.085,k);qv(v1,0,W,ho,0,0,0);// 머리 자리에서 몸 기준으로
