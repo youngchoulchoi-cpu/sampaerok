@@ -65,3 +65,4 @@
 - #80 보스 레이드 자동 반복(`raid2.js` LP=RLOOP): 끄기·5·10·30·다 쓸 때까지(S.rar). 이기면 6초 뒤 초기화권 1장으로 재입장, 지면 4초 뒤 권 없이 재도전(두 번 이어 지면 멈춤). 가방 6칸 이하·권 소진·멈추기·나가기에서 멈춤.
 - #81 술사 마법검(`msword.js`, 모형 hvm*.json ← tools/heaven/magic.py): 모양·쥐는 자세는 칼(WPK(o)=0), 동작 m1~m4, 빛 글자 흐름. 의선·적 술사는 지팡이 그대로. 구천탑 단추 #m-twq(메뉴 줄)·#m-tower(펼침판).
 - #82 런지 하체(`lunge.js`), 양손 대검(`gsword.js`, S.gs, 차림 값 gs, 모형 hvg*·hvs* ← tools/heaven/great.py), 휜 칼 코등이 새로, 전투 뒤 자세 calm(`pose.js`), 자리 배치기(`dock.js` DOCK.F에 이름만 더하면 됨), 들판 피해 상한(`fair.js`), 탈것 옷 뼈 물려받기(`mountfit.js`), 쌍검 왼손 효과(`twin.js`).
+- #83 룬 완성품 승급(`legend.js` nd·upOf·lowR: 영웅→전설→신화→천명, 재료는 같은 부위, 완성품 옵션에도 GO 배수, 룬을 빼면 신옥 반환 `rune.js` skClear). 유저 피해에 방어력 반영(`main.js` defCut = d²/(d+6×방어), `field.js` pkHurt, `pvp.js` pvTake). 이전에는 방어력이 상쇄되어 무시됐음.
