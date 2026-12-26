@@ -55,11 +55,11 @@ function weapon(cls,n,r,en=0){const g=new T.Group(),U=g.userData,A=(ge,m,x=0,y=0
   U.tip=V(0,1.05,0);U.base=V(0,.4,0);U.path=[.1,.35,.6,.8,cy-R*.6,cy,cy+R*.7,cy+R*1.3].map(v=>V(0,v,0));U.w=.05}
  g.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
  /* 강화: 3 희미한 테두리 → 6 흐르는 기운과 아지랑이 → 9 불꽃과 문양 고리 → 12 번개와 떠도는 조각 → 15 용의 소용돌이 */
- const t=TIER(en);U.en=en;U.tier=t;U.rar=r;if(t){const c=ENC(en),c2=TC2[t],E=U.E={c,c2,rib:[],bolt:[]},mk=(N,col,w,op,al,kd='rib')=>{const q=ribG(N),m=new T.Mesh(q,fxS(kd,col,{op}));m.frustumCulled=false;m.renderOrder=6;m.layers.enable(1);m.updateMatrixWorld=function(){this.matrixWorld.identity()};g.add(m);const e={g:q,m,w,al,N};E.rib.push(e);return e};
+ const t=TIER(en);U.en=en;U.tier=t;U.rar=r;if(t){const c=ENC(en),c2=TC2[t],E=U.E={c,c2,rib:[],bolt:[]},mk=(N,col,w,op,al,kd='rib')=>{const q=ribG(N),m=new T.Mesh(q,fxS(kd,col,{op}));m.frustumCulled=false;m.renderOrder=6;m.layers.enable(1);m.updateMatrixWorld=function(){this.matrixWorld.identity()};m.userData.keep=1;g.add(m);const e={g:q,m,w,al,N};E.rib.push(e);return e};
   E.sh=mk(24,c,[0,2,2.8,3.4,4.2,5][t]*(cls===0?U.w*1.15:U.w),[0,.32,.5,.62,.72,.85][t]);if(t>=2)E.sh2=mk(24,c2,[0,0,4.2,5.5,6.6,8][t]*(cls===0?U.w:U.w),.3+.06*t);
   E.hz=[];for(let i=0;i<[0,0,2,3,4,6][t];i++)E.hz.push(mk(14,i%2?c2:c,.05+.012*t,.42+.07*t));if(t===5)E.dr=[0,1].map(i=>mk(40,i?c2:c,.05,.95));if(t>=4)E.bo=[0,1,2].slice(0,t-2).map(()=>mk(17,t===5?0xffd070:0xbfd8ff,.02,1,0,'bolt'));
-  if(t>=3){E.ru=[];for(let i=0;i<(t>3?3:2);i++){const m=new T.Mesh(flat,fxS('circ',i%2?c2:c,{map:circT,op:.9}));m.material.uniforms.k.value=.45;m.scale.setScalar(cls===1?.16:.13+.02*t);m.layers.enable(1);m.renderOrder=6;g.add(m);E.ru.push(m)}}
-  const e=U.path;glow(g,c,.3+.16*t,e[4].x,e[4].y,e[4].z,.08+.06*t).layers.enable(1)}
+  if(t>=3){E.ru=[];for(let i=0;i<(t>3?3:2);i++){const m=new T.Mesh(flat,fxS('circ',i%2?c2:c,{map:circT,op:.9}));m.material.uniforms.k.value=.45;m.scale.setScalar(cls===1?.16:.13+.02*t);m.layers.enable(1);m.renderOrder=6;m.userData.keep=1;g.add(m);E.ru.push(m)}}
+  const e=U.path;const gl=glow(g,c,.3+.16*t,e[4].x,e[4].y,e[4].z,.08+.06*t);gl.layers.enable(1);gl.userData.keep=1}
  return g}
 const WPN0=weapon;
 /* 매 프레임: 떠다니는 조각, 기운 띠, 아지랑이, 불꽃 */
@@ -79,6 +79,7 @@ function auraTick(dt,t){for(const o of AUR){if(!o.g.parent){continue}if(!o.g.vis
   const B=o.arm;if(B){const T_=B.t,x=o.g.position.x,y=o.g.position.y,z=o.g.position.z,s=o.g.scale.x;if(d<22&&!o.dead){let n=dt*[0,0,7,14,20,30][T_]*Q;while(n>0&&(n>=1||Math.random()<n)){n--;const a=rnd(TAU),r=rnd(.3,.55)*s;part(x+Math.cos(a)*r,y+rnd(.05,1.1)*s,z+Math.sin(a)*r,-Math.sin(a)*.5,rnd(.7,1.6),Math.cos(a)*.5,rnd(.5,.9),(T_>2?.24:.13)*rnd(.6,1.2)*s,Math.random()<.65?B.c:B.c2,-.2,.4,T_>2&&Math.random()<.6?2:0)}}
    B.rib.forEach((h,i)=>{const P=[],n=B.rib.length;for(let k=0;k<22;k++){const u=k/21,a=t*(1.7+.2*i)+i/n*TAU+u*4.2,r=(.52+.16*Math.sin(u*3.1+t))*s;P.push(V(x+Math.cos(a)*r,y+(.05+u*1.95)*s,z+Math.sin(a)*r))}h.m.visible=!o.dead;ribSet(h.g,P,u=>.075*s*Math.sin(u*3.14),u=>Math.sin(u*3.14)*(.7+.3*Math.sin(t*2+i)))});
    if(B.ci){B.ci.visible=!o.dead;B.ci.position.y=.07/s}if(B.wing){B.wing.visible=!o.dead;const b=o.bones.spine003;b.getWorldPosition(wA_);o.g.worldToLocal(wA_);B.wing.position.set(wA_.x,wA_.y+.08,wA_.z-.16);const run=clamp((o.run||0)/7,0,1),f=Math.sin(t*(2+run*5))*(.14+.1*run);B.wing.children.forEach(q=>{const e=q.userData.e;q.rotation.y=e*(.42+f+run*.35);q.rotation.z=e*(.05+f*.5)})}}}}
+const auraOne=auraTick; // 한 사람만 셀 때 (캐릭터 창)
 function armAura(o,a){if(o.arm){for(const m of o.arm.all)o.g.remove(m);o.arm=null}const t=TIER(a||0);if(t<2)return;const c=ENC(a),c2=TC2[t],B=o.arm={t,c,c2,rib:[],all:[]},add=m=>{lay(m);o.g.add(m);B.all.push(m);return m};for(let i=0;i<t-1;i++){const g=ribG(22),m=new T.Mesh(g,fxS('rib',i%2?c2:c,{op:.3+.09*t}));m.frustumCulled=false;m.renderOrder=6;m.updateMatrixWorld=function(){this.matrixWorld.identity()};add(m);B.rib.push({g,m})}
  if(t>=3){const m=B.ci=new T.Mesh(flat,fxS('circ',c,{map:circT,op:.5+.1*t,off:1}));m.material.uniforms.k.value=.45;m.scale.setScalar(.85+.14*t);m.renderOrder=3;add(m)}
  if(t>9){const h=new T.Mesh(new T.PlaneGeometry(2,2),fxS('circ',c2,{map:circT,op:.75}));h.material.uniforms.k.value=.45;h.scale.setScalar(.36+.06*(t-4));h.position.set(0,1.72,-.24);add(h)}

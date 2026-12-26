@@ -52,7 +52,7 @@ const ENC=e=>e>=15?0xff3a28:e>=12?0xff9a2a:e>=9?0xc070ff:e>=6?0x40e0ff:0xbfe0ff;
 // 보간용 임시값
 const Q0=new T.Quaternion(),X1=V(1,0,0),E0=new T.Euler();
 /* 키와 비율: 뼈대는 그대로 두고 허벅지와 종아리를 길이 방향으로만 늘이고 머리는 살짝 작게. 옷과 갑옷도 함께 늘어남 */
-const TALL=[{leg:1.17,hd:.935},{leg:1.20,hd:.93}],TLK=[0,0],TLI={},tlM=(b,k)=>{const a=b.position.clone().normalize(),m=new T.Matrix4(),e=m.elements,v=[a.x,a.y,a.z];for(let r=0;r<3;r++)for(let c=0;c<3;c++)e[c*4+r]=(r===c?1:0)+(k-1)*v[r]*v[c];return m};
+const TALL=[{leg:1.30,hd:.935},{leg:1.20,hd:.93}],TLK=[0,0],TLI={},tlM=(b,k)=>{const a=b.position.clone().normalize(),m=new T.Matrix4(),e=m.elements,v=[a.x,a.y,a.z];for(let r=0;r<3;r++)for(let c=0;c<3;c++)e[c*4+r]=(r===c?1:0)+(k-1)*v[r]*v[c];return m};
 function tall(o){const C=TALL[o.f?1:0],B=o.bones,k=C.leg;if(!B.thighL||!B.footL)return;if(!TLK[o.f?1:0]){o.m.updateMatrixWorld(true);const y=b=>b.matrixWorld.elements[13];TLK[o.f?1:0]=1+(k-1)*(y(B.thighL)-y(B.footL))/y(B.hips)+(o.f?.058/y(B.hips):0)}
  const L={};for(const s of'LR'){L['thigh'+s]=tlM(B['shin'+s],k);L['shin'+s]=tlM(B['foot'+s],k)}o.tl=L;const nm=b=>b.name.replace('DEF-','');o.m.traverse(q=>{if(!q.isSkinnedMesh)return;const s=q.skeleton;if(s.tl_)return;const key=(s.bones.length+'|'+s.boneInverses.map(i=>i.elements[12].toFixed(5)+i.elements[13].toFixed(5)).join());s.boneInverses=TLI[key]||(TLI[key]=s.boneInverses.map((i,j)=>{const m=L[nm(s.bones[j])];return m?m.clone().multiply(i):i}));s.tl_=1});
  for(const s of'LR'){B['shin'+s].position.multiplyScalar(k);B['foot'+s].position.multiplyScalar(k)}B.hips.position.multiplyScalar(TLK[o.f?1:0]);B.head.scale.setScalar(C.hd)}

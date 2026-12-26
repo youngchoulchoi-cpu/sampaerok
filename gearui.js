@@ -15,7 +15,7 @@
 .gxb::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #c9a35a44,inset 0 0 46px #05080faa;border-radius:6px}
 #doll.gx #body{position:absolute;inset:0;width:100%;height:100%!important;touch-action:none;cursor:grab;transform:none;aspect-ratio:auto}
 #doll.gx #body.dr{cursor:grabbing}
-#doll.gx #body canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%!important;width:auto!important;max-width:none;-webkit-mask:none;mask:none}
+#doll.gx #body canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%!important;width:auto!important;max-width:none;-webkit-mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000)}
 .gxb p{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font:500 12px var(--go);color:#cfd8ea;opacity:.75;text-shadow:0 1px 3px #000;pointer-events:none}
 .gxs{display:flex;flex-direction:column;min-width:0}
 .gxs h4{margin:0 0 7px;line-height:1.2;padding:0 0 4px;font:900 14px var(--se);color:#e9cf96;border-bottom:1px solid #c9a35a44}.gg+h4{margin-top:10px}
