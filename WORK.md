@@ -28,3 +28,9 @@
 파천1이 끝낸 것(23:25): 혼혈형 미인·미남 얼굴(`face_*.json` `look.js`의 나라별 기본형 `bk` `bc` `bj`), 남녀 새 몸과 옷(`m*.glb` `f*.glb`), 투구 대신 가는 관(`crest.js`의 `HM` `BM`), 새 아이템 그림(`itm.js` `it_*.webp`), 구천탑 새 경기장과 관중(`aud.js` `tw_*`).
 
 파천2가 끝낸 것(23:50): 본성 음악은 `ost.js`의 `TWN`·`TQ`가 나라 노래와 `tw_나라.mp3`(여섯 곡, 17분)를 번갈아 틉니다. `h_` `hx_` `hy_` `s_` 곡은 이제 예비용입니다.
+
+## 2026-12-26 08:20 #65 (bb462eb) 올림
+- 목/승모근/어깨/쇄골(gearf.py neckline·softarm·subfine·clavi, packf.mjs neck), 좁은 옆트임+옆끈, 장비 창 새 배치(gearui.js), 쌍검(sheath.js SHEATH), 장비 창 망토(dollCape), 후광 옅게(cloak.js), move.js+fight.js, 우두머리+큰 맵
+- 사용자 확정: 어깨 높이, 목 굵기 원래에 가깝게. 티팬티·엉덩이 노출은 안 만듦
+- 재부팅 뒤 서버: bash /tmp/srv.sh. 몸만 빨리 보기: /tmp/bv/run.sh → /tmp/lgw/bv3.jpg
+- 다음: 미인형 얼굴(먼저 보여주기), 탈것 모습·마을(멈춤 → 앞 일 끝나면 재개), 344/360 폭 stick 겹침

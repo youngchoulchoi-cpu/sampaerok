@@ -89,6 +89,22 @@ for sx in which:
         h+=-.0034*G(x_-(.045+.16*(y_-hip-.18)/.2),.011)*ss(hip+.16,hip+.22,y_)*(1-ss(sh-.12,sh-.08,y_))
         for e in(1,-1):h+=-.0040*np.exp(-((P[:,0]-e*.038)/.009)**2-((y_-hip-.085)/.010)**2) # 허리 보조개
         return h*m
+    # 쇄골: 목 아래 패인 곳에서 어깨 끝까지 가는 뼈 선, 그 위의 움푹한 그늘, 목빗근 두 줄
+    jx,jy=abs(J['DEF-upper_arm.L'][0]),J['DEF-upper_arm.L'][1];kx=jx/.157
+    cx_=np.array([0,.014,.04,.07,.10,.13,.155])*kx;cy_=jy+np.array([.016,.020,.026,.029,.033,.038,.037]);bi=np.array(sorted({i for q in qs for i,_ in q}));bp=v[bi]
+    def fz_(x_,y_):
+        d=np.hypot(np.abs(bp[:,0])-x_,bp[:,1]-y_)+(bp[:,2]<0.0)*9;o_=np.argsort(d)[:6];w_=1/(d[o_]+.002)**2;return (bp[o_,2]*w_).sum()/w_.sum()
+    cz_=np.array([fz_(a,b) for a,b in zip(cx_,cy_)]);cs_=np.array([(fz_(a,b+.014)-fz_(a,b-.014))/.028 for a,b in zip(cx_,cy_)]).clip(-3,0);print('쇄골 z',cz_.round(3),cs_.round(2))
+    def Hclav(P):
+        x_=np.abs(P[:,0]);yc=np.interp(x_,cx_,cy_);zc=np.interp(x_,cx_,cz_);sl=np.interp(x_,cx_,cs_);n_=np.sqrt(1+sl*sl);d=((P[:,1]-yc)+(P[:,2]-zc)*sl)/n_
+        env=ss(.008,.024,x_/kx)*(1-(ss(.078,.118,x_/kx) if F else ss(.128,.158,x_/kx)));wd=.0062-.0012*np.sin(np.clip(x_/kx/.15,0,1)*np.pi)
+        h=.0046*np.exp(-(d/wd)**2)*env
+        h+=-.0058*np.exp(-((d-.0165)/.0105)**2)*env*(.45+.55*np.exp(-((x_/kx-.072)/.040)**2))
+        h+=-.0022*np.exp(-((d+.0165)/.0095)**2)*env*(.4+.6*ss(.06,.11,x_/kx))
+        h+=.0022*np.exp(-((x_/kx-.020)/.0080)**2-(d/.0080)**2) # 안쪽 끝 마디
+        h+=-.0050*np.exp(-(x_/(.0100*kx))**2-((P[:,1]-jy-.030)/.0105)**2) # 목 아래 패인 곳
+        u_=P[:,1]-(jy+.030);h+=.0030*np.exp(-((x_/kx-(.016+.42*u_))/.0068)**2)*ss(.0,.014,u_)*(1-ss(.060,.095,u_))
+        return h*(.30 if F else 1.1) # 여자는 굴곡 대부분을 실제 살 모양(gearf.clavi)으로 만듦
     R0=lambda P,f,N,e=.004:0
     Hbel=lambda P:cv2.remap(HB,((P[:,0]+.2)/.001).astype(np.float32)[:,None],((P[:,1]-y0)/.001).astype(np.float32)[:,None],cv2.INTER_LINEAR,borderValue=0.)[:,0].astype(float)
     SL=np.zeros((H,Wd,2),np.float32)
@@ -120,6 +136,7 @@ for sx in which:
             if wl[S][i0].min()>.35:jobs.append((lambda P,S=S:Hleg(P,S),0))
             if wa[S][i0].min()>.5:jobs.append((lambda P,S=S:Harm(P,S),0))
         if not jobs and nm[i0,2].mean()<-.05 and arm[i0].max()<.4 and p[:,1].min()>hip+.02 and p[:,1].max()<sh+.05:jobs.append((Hback,1))
+        if not jobs and p[:,1].min()>jy-.035 and p[:,1].max()<jy+.135 and np.abs(p[:,0]).max()<.185*kx and p[:,2].max()>-.02 and nm[i0,2].mean()>-.35:jobs.append((Hclav,2))
         if not jobs:continue
         U=vt[[t for _,t in q]]*[1,-1]+[0,1]
         for tri in((0,1,2),(0,2,3))if len(q)>3 else((0,1,2),):

@@ -4,6 +4,25 @@ B=pickle.load(open('body.pkl','rb'));B['f']=pickle.load(open('body_f2.pkl','rb')
 PI=np.pi;V=lambda *a:np.array(a,float)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(x,float)-a)/(b-a),0,1))
 TILE=dict(skin=1,hair=1,eye=1,brow=1,cloth=.5,silk=.5,leather=.5,fur=.3,lam=.2,scale=.2,brig=.24,lace=.2,steel=.5,gold=.4,mask=.5)
+def neckline(o):
+    # 목은 가늘고 길게, 승모근은 낮춰 어깨까지 한 줄로 흐르게. 얼굴과 뼈대는 그대로
+    v=o['v'];n=list(o['names']);W=o['W'];sh=o['H']['DEF-upper_arm.L'][1];nc=sh+.071;x=np.abs(v[:,0]);y=v[:,1];hw=W[:,n.index('DEF-head')];hd=W[:,[i for i,m in enumerate(n) if 'hand' in m or 'f_' in m or 'thumb' in m or 'forearm' in m]].sum(1)
+    b=ss(nc-.045,nc+.005,y)*(1-ss(nc+.052,nc+.085,y))*(1-ss(.35,.85,hw))*(hd<.1);zc=np.interp(y,[sh,nc,nc+.08],[.010,.020,.040])
+    k=1-.045*b*(1-ss(.055,.10,x));v[:,0]*=k;v[:,2]=zc+(v[:,2]-zc)*(1-.025*b*(1-ss(.055,.10,x)))
+    x_=np.abs(v[:,0]);v[:,1]-=.0065*ss(.036,.066,x_)*(1-ss(.080,.135,x_))*ss(sh+.022,sh+.050,y)*(1-ss(nc+.030,nc+.060,y))*(hd<.1)
+    # 어깨세모근: 어깨 끝을 채워 목에서 내려온 선이 거의 수평으로 이어지게 함
+    v[:,1]+=.0075*np.exp(-((x_-.150)/.034)**2)*np.clip((y-sh-.004)/.034,0,1)*(hd<.5)
+def softarm(o,it=14):
+    v=o['v'];n=list(o['names']);W=o['W'];qs=o['G']['body'];nb={}
+    for q in qs:
+        l=[i for i,_ in q]
+        for k in range(len(l)):a,b=l[k],l[(k+1)%len(l)];nb.setdefault(a,set()).add(b);nb.setdefault(b,set()).add(a)
+    sh=o['H']['DEF-upper_arm.L'][1];x=np.abs(v[:,0]);am=np.exp(-((x-.165)/.050)**2)*ss(sh-.16,sh-.10,v[:,1])*(v[:,1]<sh+.09);ids=[i for i in nb if am[i]>.05]
+    for _ in range(it):
+        N={i:W[list(nb[i])].mean(0) for i in ids}
+        for i in ids:W[i]=W[i]*(1-.6*am[i])+N[i]*.6*am[i]
+    W/=W.sum(1,keepdims=True)
+B['f']['v0']=B['f']['v'].copy();B['f']['W0']=B['f']['W'].copy();neckline(B['f']);softarm(B['f'])
 class Kit:
     def __init__(s,b,sex):
         s.b=b;s.sex=sex;s.v=b['v'];s.W=b['W'];s.n=list(b['names']);s.ix={n:i for i,n in enumerate(s.n)};s.H=b['H'];s.P=[]
@@ -152,6 +171,69 @@ class Kit:
             s.tube(part,trim,g[0],tr,w)
             if a1-a0<6.28:s.tube(part,trim,g[:,0],tr,w);s.tube(part,trim,g[:,-1],tr,w)
         return g
+    def cut(s,part,mat,verts_mask,g,off=0.):
+        # 몸 표면에서 g>0 인 곳만 남기고 경계를 매끈하게 잘라 냄
+        vt=s.b['vt'];nm=np.zeros_like(s.v);qs=s.b['G']['body'];idx={};p=[];uvs=[];w=[];f=[]
+        for q in qs:
+            a=[i for i,_ in q];x=np.cross(s.v[a[2]]-s.v[a[0]],s.v[a[3 if len(a)>3 else 1]]-s.v[a[1]])
+            for i in a:nm[i]+=x
+        nm/=np.linalg.norm(nm,axis=1,keepdims=True)+1e-9
+        def vid(a,b=None):
+            k=a if b is None else (min(a,b),max(a,b))
+            if k not in idx:
+                idx[k]=len(p)
+                if b is None:i,t=a;p.append(s.v[i]+nm[i]*off);uvs.append(vt[t]);w.append(s.W[i])
+                else:
+                    (i,ti),(j,tj)=k;r=g[i]/(g[i]-g[j]);n_=nm[i]*(1-r)+nm[j]*r;p.append(s.v[i]*(1-r)+s.v[j]*r+n_*off);uvs.append(np.array(vt[ti])*(1-r)+np.array(vt[tj])*r);w.append(s.W[i]*(1-r)+s.W[j]*r)
+            return idx[k]
+        for q in qs:
+            if not all(verts_mask[i] for i,_ in q) or not any(g[i]>0 for i,_ in q):continue
+            l=[];q=[tuple(c) for c in q]
+            for k in range(len(q)):
+                a,b=q[k],q[(k+1)%len(q)]
+                if g[a[0]]>0:l.append(vid(a))
+                if (g[a[0]]>0)!=(g[b[0]]>0):l.append(vid(a,b))
+            f+=[(l[0],l[k],l[k+1]) for k in range(1,len(l)-1)]
+        w=np.array(w);w=w/w.sum(1,keepdims=True);s.add(part,mat,p,f,uvs,w);return np.array(p)
+    def subfine(s,part,mat,verts_mask,reg,disp,n=5):
+        # reg 안의 면은 n×n 으로 잘게 나눠 둥글게 펴고(퐁 테셀레이션) disp 만큼 살을 돋우거나 깎음. 바깥은 sub 와 같음
+        vt=s.b['vt'];nm=np.zeros_like(s.v);qs=[q for q in s.b['G']['body']]
+        for q in qs:
+            a=[i for i,_ in q];x=np.cross(s.v[a[2]]-s.v[a[0]],s.v[a[3 if len(a)>3 else 1]]-s.v[a[1]])
+            for i in a:nm[i]+=x
+        nm/=np.linalg.norm(nm,axis=1,keepdims=True)+1e-9
+        inn=[q for q in qs if all(verts_mask[i] for i,_ in q)];R_=[len(q)==4 and all(reg[i] for i,_ in q) for q in inn];ec={}
+        for q,r in zip(inn,R_):
+            for k in range(len(q)):
+                a,b=q[k][0],q[(k+1)%len(q)][0];e=(min(a,b),max(a,b));ec.setdefault(e,[]).append(r)
+        p=[];uvs=[];w=[];f=[];idx={};fx={}
+        for q,r in zip(inn,R_):
+            i0=[i for i,_ in q];t0=[c for _,c in q]
+            if not r:
+                l=[]
+                for i,c in q:
+                    if (i,c) not in idx:idx[(i,c)]=len(p);p.append(s.v[i]);uvs.append(vt[c]);w.append(s.W[i])
+                    l.append(idx[(i,c)])
+                f+=[(l[0],l[1],l[2])]+([(l[0],l[2],l[3])] if len(l)>3 else []);continue
+            fre=[]
+            for k in range(4):
+                a,b=i0[k],i0[(k+1)%4];fre.append(len(ec[(min(a,b),max(a,b))])<2 or not all(ec[(min(a,b),max(a,b))]))
+            c_=nm[i0]@nm[i0].T;al=.65*float(ss(.45,.85,c_.min())) # 접히는 곳(겨드랑이)은 부풀리지 않음
+            o=len(p)
+            for jj in range(n+1):
+                for ii in range(n+1):
+                    a,b=ii/n,jj/n;B=np.array([(1-a)*(1-b),a*(1-b),a*b,(1-a)*b]);q0=B@s.v[i0];N_=B@nm[i0];N_/=np.linalg.norm(N_)
+                    pr=sum(B[k]*(q0-((q0-s.v[i0[k]])@nm[i0[k]])*nm[i0[k]]) for k in range(4))
+                    edge=(jj==0 and fre[0]) or (ii==n and fre[1]) or (jj==n and fre[2]) or (ii==0 and fre[3])
+                    P=q0 if edge else q0*(1-al)+pr*al;fx.update({len(p):N_} if edge else {});p.append(P if edge else P+N_*disp(P));uvs.append(B@np.array([vt[c] for c in t0]));w.append(B@s.W[i0])
+            for jj in range(n):
+                for ii in range(n):
+                    a=o+jj*(n+1)+ii;f+=[(a,a+1,a+n+2),(a,a+n+2,a+n+1)]
+            if any(fre): # 팔을 굽히면 잘게 나눈 면과 큰 면 사이가 실금처럼 벌어지므로 바로 밑에 큰 면을 한 장 받침
+                o=len(p)
+                for i,c in q:fx[len(p)]=nm[i];p.append(s.v[i]-nm[i]*.0016);uvs.append(vt[c]);w.append(s.W[i])
+                f+=[(o,o+1,o+2),(o,o+2,o+3)]
+        w=np.array(w);w=w/w.sum(1,keepdims=True);s.add(part,mat,p,f,uvs,w);s.P[-1]['fx']=fx;return np.array(p)
     def sub(s,part,mat,verts_mask,off=0,uv=True,thick=0):
         idx={};p=[];uvs=[];w=[];f=[];vt=s.b['vt'];nm=np.zeros_like(s.v)
         qs=s.b['G']['body']
@@ -236,7 +318,7 @@ def hugw(s,top,L,amt=.92): # 허리는 살과 똑같이 움직이고 아래로 �
     def w(P):
         d,i=s.tree.query(P,k=14);q=1/(d+.010);q/=q.sum(1,keepdims=True);B=(s.bw[i]*q[:,:,None]).sum(1);B/=B.sum(1,keepdims=True);k=(.30+.70*ss(top-.20,top-.06,P[:,1]))[:,None];return B*k+base(P)*(1-k)
     return w
-def fitk(s,part,mat,top,bot,a0=0.,a1=2*PI,off=(.0045,.0110),fl=.008,rows=18,n=64,trim='gold',tr=.0030,ruch=0.,frill=0.,add=0.):
+def fitk(s,part,mat,top,bot,a0=0.,a1=2*PI,off=(.0045,.0110),fl=.008,rows=18,n=64,trim='gold',tr=.0030,ruch=0.,frill=0.,add=0.,op=0.,ts=.42): # op: 옆선이 ts 아래에서 가늘게 벌어지는 폭(라디안)
     from scipy.ndimage import gaussian_filter as _g2
     zc=s.tor[np.abs(s.tor[:,1]-top)<.05][:,2].mean();full=a1-a0>6.28;N=96;AA=np.linspace(-PI,PI,N+1)[:-1];yy=np.linspace(bot-.01,top+.012,34)
     R=np.array([slice_r(s,y,AA,zc) for y in yy]);
@@ -254,9 +336,9 @@ def fitk(s,part,mat,top,bot,a0=0.,a1=2*PI,off=(.0045,.0110),fl=.008,rows=18,n=64
             o[i]=b
         k=ss(top-.030,top-.095,y);R[j]=R[j]*(1-k)+np.maximum(o,R[j])*k
     lo=np.maximum.accumulate(R[::-1],0)[::-1];k=ss(s.hip-.02,s.hip-.10,yy)[:,None];R=R*(1-k)+np.maximum(R,np.minimum(lo,R+.012))*k # 엉덩이 아래로는 천이 곧게 떨어짐
-    R=_g2(R,(1.0,.8),mode=('nearest','wrap'));A=np.linspace(a0,a1,n+1);wf=hugw(s,top,top-bot);G_=[]
+    R=_g2(R,(1.0,.8),mode=('nearest','wrap'));A0_=np.linspace(a0,a1,n+1);am_=(a0+a1)/2;wf=hugw(s,top,top-bot);G_=[]
     for j in range(rows):
-        t=j/(rows-1);y=top+(bot-top)*t;f=np.array([np.interp(y,yy,R[:,i]) for i in range(N)]);r=np.interp((A+PI)%(2*PI)-PI,AA,f,period=2*PI)+off[0]+(off[1]-off[0])*ss(0,.55,t)+fl*t**2.2+add
+        t=j/(rows-1);y=top+(bot-top)*t;A=am_+(A0_-am_)*(1-op*max(0,(t-ts)/(1-ts))**.75/max((a1-a0)/2,1e-6));f=np.array([np.interp(y,yy,R[:,i]) for i in range(N)]);r=np.interp((A+PI)%(2*PI)-PI,AA,f,period=2*PI)+off[0]+(off[1]-off[0])*ss(0,.55,t)+fl*t**2.2+add
         if ruch:r=r+ruch*np.sin(t*62+1.7*np.sin(A*2.+.6)+.9*np.sin(A*5.))*ss(.02,.12,t)*(1-ss(.90,.99,t))*(.55+.45*np.sin(A*3.+t*9))
         if frill:kf=ss(1-frill,1,t);r=r+kf*(.020+.0085*np.sin(A*34+.5*np.sin(A*5)))
         G_.append(np.stack([r*np.sin(A),np.full(n+1,y),zc+r*np.cos(A)],1))
@@ -272,6 +354,25 @@ def fitk(s,part,mat,top,bot,a0=0.,a1=2*PI,off=(.0045,.0110),fl=.008,rows=18,n=64
     def surf(y,o,a): # 허리띠가 얹힐 자리
         f=np.array([np.interp(y,yy,R[:,i]) for i in range(N)]);r=np.interp((a+PI)%(2*PI)-PI,AA,f,period=2*PI)+off[0]+o;return V(r*np.sin(a),y,zc+r*np.cos(a))
     return surf,wf
+def sidetie(s,sf,wf,ac,y,knot=0,mat='silk'):
+    # 골반 옆 끈: 앞판과 뒤판을 잇는 가는 끈 두 줄과 매듭
+    for d in(.0035,-.0035):s.tube('base',mat,np.array([sf(y+d*(1-abs(u)**3),.0032,ac+u*.62) for u in np.linspace(-1,1,25)]),.0017,wf,n=6)
+    if knot is None:return
+    a=knot or ac;c=sf(y,.0050,a);T=V(np.cos(a),0,-np.sin(a));O=V(np.sin(a),0,np.cos(a));s.lathe('base','gold',[(.0012,.0034),(.0040,.0018),(.0046,0),(.0030,-.0016)],c,O,wf,10)
+    for e in(1,-1):
+        s.tube('base',mat,np.array([c+T*e*.013*np.sin(q)+V(0,-.004+.007*np.sin(2*q)*.8-.006*np.sin(q),0)+O*.002*np.sin(q) for q in np.linspace(0,PI,13)]),.0014,wf,n=5)
+        s.tube('base',mat,np.array([c,c+T*e*.004+V(0,-.018,0)+O*.0015,c+T*e*.006+V(0,-.040-.006*e,0)]),.0014,wf,n=5);s.lathe('base','gold',[(.0008,.007),(.0026,.004),(.0028,0),(.0012,-.004)],c+T*e*.006+V(0,-.044-.006*e,0),V(0,1,0),wf,8)
+def lacing(s,sf,wf,ac,top,bot,op,ts=.46,n=5,mat='gold'):
+    L=top-bot;w=lambda t:op*ss(ts,1,t)+.055;P=lambda t,e:sf(top-L*t,.0075,ac+e*w(t));T=np.linspace(ts-.06,.93,n+1)
+    for i in range(n):
+        for e in(1,-1):
+            a,b=P(T[i],e),P(T[i+1],-e);m=(a+b)/2;o=sf(top-L*(T[i]+T[i+1])/2,.0095,ac);q=[a,(a+m)/2*.5+(a+o)/2*.5,m*.35+o*.65,(b+m)/2*.5+(b+o)/2*.5,b];s.tube('base',mat,np.array(q),.0017,wf,n=5)
+    for t in T:
+        for e in(1,-1):
+            p=P(t,e);s.lathe('base','gold',[(.0014,.0022),(.0042,.0016),(.0050,0)],p,V(np.sin(ac),0,np.cos(ac)),wf,8)
+    # 아래에서 묶어 늘어뜨린 끈 두 가닥
+    for e in(1,-1):
+        a=P(T[-1],e);b=sf(top-L*.99,.010,ac+e*.02);s.tube('base',mat,np.array([a,(a+b)/2+V(0,.003,0),b,b+V(np.sin(ac)*.004,-.030,np.cos(ac)*.004),b+V(np.sin(ac)*.002+e*.004,-.062-.008*e,np.cos(ac)*.002)]),.0017,wf,n=5);s.lathe('base','gold',[(.0012,.012),(.0034,.008),(.0040,0),(.0020,-.006)],b+V(np.sin(ac)*.002+e*.004,-.068-.008*e,np.cos(ac)*.002),V(0,1,0),wf,8)
 def topf(s,part,mat,bot,yt,off,wf,trim=None,n=56,m=16,tr=.005):
     A=np.linspace(0,2*PI,n+1);yy=np.linspace(bot-.02,s.shY+.09,46);tab=[]
     for y in yy:
@@ -320,45 +421,58 @@ def yoke(s,nation,sh,k,ncol,yt,rig):
     def P(u,v,o):
         i=np.clip((u+1)/2*NU,0,NU-1e-6);j=np.clip(v*NV,0,NV-1e-6);a,b=int(i),int(j);f,g=i-a,j-b;L=lambda M:(M[b,a]*(1-f)+M[b,a+1]*f)*(1-g)+(M[b+1,a]*(1-f)+M[b+1,a+1]*f)*g;aa,y,r=L(A),L(Y),L(R)+o;return V(r*np.sin(aa),y,zc(y)+r*np.cos(aa))
     edge=lambda u,o,v0=0,v1=1,n=22:np.array([P(u,t,o) for t in np.linspace(v0,v1,n)])
+    # 쇄골과 어깨선이 드러나게 목 가리개를 걷고 가는 끈만 남김. pk: 가슴 봉우리 쪽 각도
+    def strap(u0,v0,u1,v1,o,r,mat='gold',bow=0.):return s.tube('base',mat,np.array([P(u0+(u1-u0)*t+bow*np.sin(np.pi*t),v0+(v1-v0)*t,o) for t in np.linspace(0,1,30)]),r,rig,n=6,flat=.6)
     if nation=='c':
-        # 물방울 트임: 목 아래에서 만나고 가운데가 벌어짐
-        dr=lambda v:.0 if v<.18 or v>.74 else .22*np.sin(np.pi*((v-.18)/.56)**1.4)**.9
-        for e in(1,-1):s.panel('base','silk',lambda u,v,e=e:P(e*(dr(v)+(1-dr(v))*u),v,.0085),22,26,rig,th=.003,flip=e<0)
-        for e in(1,-1):s.tube('base','gold',np.array([P(e*(dr(v)+.004),v,.011) for v in np.linspace(.17,.75,30)]),.0022,rig,n=5);s.tube('base','gold',edge(e*.995,.0095),.0026,rig,n=5)
-        s.lathe('base','gold',[(.001,.007),(.006,.005),(.009,0)],P(0,.155,.013),V(0,.25,1),rig,12)
-        for y_ in(.055,.105):
-            for e in(1,-1):s.tube('base','gold',np.array([P(e*(.02+.16*t),y_-.02*np.sin(t*np.pi),.0125) for t in np.linspace(0,1,9)]),.0022,rig,n=5)
+        # 홀터: 목에서 가슴 봉우리로 갈수록 넓어지는 비단 두 폭. 가운데와 어깨는 비움
+        for e in(1,-1):
+            cn=lambda v:.30+.12*v-.08*np.sin(np.pi*v);wd=lambda v:.075+.115*v**1.5
+            s.panel('base','silk',lambda u,v,e=e:P(e*(cn(v)+wd(v)*(2*u-1)),v*.86,(.0050+.0012*np.sin(np.pi*u))*(1-.7*ss(.86,1,v))),12,26,rig,th=.0026,flip=e<0)
+            for d in(1,-1):s.tube('base','gold',np.array([P(e*(cn(v)+wd(v)*d),v*.86,.0062*(1-.6*ss(.86,1,v))) for v in np.linspace(0,1,28)]),.0018,rig,n=5)
+    elif nation=='k':pass # 어깨와 쇄골을 다 드러낸 일자 넥라인: 목과 어깨에 아무것도 두지 않음
     else:
-        s.panel('base','stock',lambda u,v:P(2*u-1,v,.0038),40,26,rig,th=.0012)
-        for e in(1,-1):s.tube('base','gold',edge(e*.995,.0052),.0022,rig,n=5)
-        if nation=='k':
-            # 레이스 무늬: 덩굴과 잎이 가운데에서 어깨 쪽으로 퍼짐
-            for e in(1,-1):
-                for q,(v0,u1) in enumerate(((.95,.86),(.80,.80),(.62,.72),(.44,.66),(.27,.60))):
-                    c=np.array([P(e*(.03+u1*t),v0-.17*np.sin(t*np.pi*.9)+.03*t,.0052) for t in np.linspace(0,1,18)]);s.tube('base','silk',c,.0019*np.linspace(1.3,.5,18),rig,n=4)
-                    for t in(.22,.42,.62,.82):
-                        b=P(e*(.03+u1*t),v0-.17*np.sin(t*np.pi*.9)+.03*t,.0052);
-                        for w in(1,-1):
-                            g=P(e*(.03+u1*t+.07),np.clip(v0-.17*np.sin(t*np.pi*.9)+.03*t-.055*w,0,1),.0056);m_=(b+g)/2+V(0,.003*w,.001);s.tube('base','silk',np.array([b,m_,g]),np.array([.0008,.0034,.0005]),rig,n=5,flat=.45)
-            for v in(.13,.34,.55,.76):s.lathe('base','gold',[(.001,.005),(.0035,.003),(.0045,0)],P(0,v,.0055),V(0,.2,1),rig,8)
-        else:
-            # 엇갈린 깃: 목 옆에서 반대쪽 가슴 아래로
-            for e,o in((-1,.0085),(1,.0125)):
-                cen=lambda v,e=e:e*(.80-1.12*v**.92)
-                s.panel('base','silk',lambda u,v,e=e,o=o,cen=cen:P(np.clip(cen(v)+e*(u-.12)*.62*(1-.15*v),-1,1),v,o+.0015*np.sin(u*np.pi)),12,26,rig,th=.003,flip=e<0)
-                s.tube('base','gold',np.array([P(np.clip(cen(v)-e*.074,-1,1),v,o+.0018) for v in np.linspace(0,1,26)]),.0024,rig,n=5)
+        # 목 옆에서 반대쪽 가슴으로 엇갈리는 끈
+        for e,o in((-1,.0040),(1,.0072)):
+            strap(e*.62,.0,-e*.40,1.0,o,.0028,'silk');strap(e*.70,.0,-e*.48,1.0,o,.0014,'gold')
+        s.lathe('base','gold',[(.001,.0060),(.0062,.0036),(.0074,0)],P(0,.60,.0098),V(0,.25,1),rig,12)
+def clavi(s):
+    # 쇄골: 안쪽 끝 마디 → 앞으로 볼록 → 뒤로 오목한 S자 뼈, 위쪽 깊은 웅덩이, 목 아래 패인 곳, 목빗근 두 줄 (미터)
+    v=s.v;H=s.H;jx,jy=abs(H['DEF-upper_arm.L'][0]),H['DEF-upper_arm.L'][1];kx=jx/.157;bi=np.array(sorted({i for q in s.b['G']['body'] for i,_ in q}));bp=v[bi]
+    cx=np.array([0,.014,.040,.070,.100,.130,.158])*kx;cy=jy+np.array([.014,.017,.020,.023,.029,.036,.040])
+    def fz(a,b):
+        d=np.hypot(np.abs(bp[:,0])-a,bp[:,1]-b)+(bp[:,2]<0)*9;o=np.argsort(d)[:6];w=1/(d[o]+.002)**2;return (bp[o,2]*w).sum()/w.sum()
+    cz=np.array([fz(a,b) for a,b in zip(cx,cy)]);sl=np.clip([(fz(a,b+.014)-fz(a,b-.014))/.028 for a,b in zip(cx,cy)],-3,0);g=lambda d,w:np.exp(-(d/w)**2)
+    def h(P):
+        x=abs(P[0]);u=x/kx;yc,zc,m=(np.interp(x,cx,q) for q in(cy,cz,sl));d=((P[1]-yc)+(P[2]-zc)*m)/np.sqrt(1+m*m);bk=ss(-.04,-.01,P[2])
+        env=ss(.006,.022,u)*(1-ss(.078,.118,u));wd=.0078-.0014*np.sin(np.clip(u/.15,0,1)*np.pi)
+        r=.0052*g(d,wd*1.18)*env*(1-.45*ss(.05,.11,u))
+        r-=.0088*g(d-.0215,.0150)*env*(.40+.60*g(u-.058,.030))
+        r-=.0030*g(d+.0200,.0120)*env*(.35+.65*ss(.04,.08,u))
+        r+=.0026*g(u-.021,.0100)*g(d,.0100)
+        r-=.0075*g(x,.0115*kx)*g(P[1]-jy-.031,.0125)
+        q=P[1]-(jy+.030);r+=.0038*g(u-(.0165+.42*q),.0080)*ss(.0,.014,q)*(1-ss(.060,.095,q))
+        return r*bk
+    return h
 def fbase(s,nation,W,hip,sh,kn,ncol,k,chin):
     v=s.v;y=v[:,1];x=np.abs(v[:,0]);n=s.n;arm=s.W[:,[i for i,m in enumerate(n) if 'upper_arm' in m or 'forearm' in m or 'DEF-shoulder' in m]].sum(1);hand=s.W[:,[i for i,m in enumerate(n) if 'hand' in m or 'f_' in m or 'thumb' in m]].sum(1);hw=s.W[:,s.ix['DEF-head']]+s.W[:,s.ix['DEF-neck']];leg=s.W[:,[s.ix[f'DEF-{p}.{S}'] for p in('thigh','shin') for S in'LR']].sum(1)
     rig=lambda P:s.wn(P,k=10,noarm=True)
     # 살갗: 어깨·쇄골·팔과 허벅지. 옷에 덮이는 가슴과 배, 골반은 만들지 않음
-    m=((y>sh-.150)&(hw<.6))|((arm>.4)&(y>sh-.28))|((arm>.3)&(x>.2));m&=~(hand>.62);s.sub('base','skin',m)
-    ys=hip-.212;HE=.058;yl=ys;s.sub('base','skin',(y<hip-.02)&(y>yl-.03)&(leg>.3)&(hand<.1))
+    hd1=s.W[:,s.ix['DEF-head']];m=((y>sh-.150)&(hd1<.62)&(y<ncol+.115))|((arm>.4)&(y>sh-.28))|((arm>.3)&(x>.2));m&=~(hand>.62);az=np.arctan2(v[:,0],v[:,2]-.01);_y=heart(sh,k);m&=(arm>.4)|(y>np.array([_y(a_)-.050 for a_ in az]));s.subfine('base','skin',m,(x<.285)&(hd1<.62),clavi(s),4)
+    # 윗옷 속에 들어가는 살은 살짝 안으로 넣어 옷 위로 비어져 나오지 않게 함
+    q=s.P[-1];p_=q['p'];a_=np.arctan2(p_[:,0],p_[:,2]-.01);yl_=np.array([_y(c) for c in a_])-.004;ar_=q['w'][:,[i for i,m_ in enumerate(n) if 'upper_arm' in m_ or 'forearm' in m_]].sum(1);d_=np.c_[p_[:,0],p_[:,1]*0,p_[:,2]-.01];d_/=np.linalg.norm(d_,axis=1,keepdims=True)+1e-9;f_=q['f'];_,iv_=np.unique(np.round(p_,5),axis=0,return_inverse=True);iv_=iv_.reshape(-1);ac_=np.zeros((iv_.max()+1,3));fn_=np.cross(p_[f_[:,1]]-p_[f_[:,0]],p_[f_[:,2]]-p_[f_[:,0]])
+    for c in range(3):np.add.at(ac_,iv_[f_[:,c]],fn_)
+    nr_=ac_[iv_];nr_/=np.linalg.norm(nr_,axis=1,keepdims=True)+1e-12;nr_*=np.sign((nr_*d_).sum(1).mean()) # 가슴 윗면은 거의 위를 보므로 살 표면의 수직 방향으로 넣어야 옷 밑으로 들어감
+    p_-=nr_*(.0120*ss(-.007,.004,yl_-p_[:,1])*(1-ss(.150,.178,np.abs(p_[:,0]))))[:,None]
+    hid=(p_[:,1]<yl_-.007)&((np.abs(p_[:,0])<.158)&(ar_<.8)|(np.abs(p_[:,0])<.215)&(p_[:,1]<sh-.060));q['f']=q['f'][~hid[q['f']].all(1)]
+    ys=hip-.212;HE=.058;yl=ys;s.sub('base','skin',(y<hip+.080)&(y>yl-.03)&(arm<.1)&(hand<.1))
     tt=lambda S,yy:(s.H[f'DEF-thigh.{S}'][1]-yy)/(s.H[f'DEF-thigh.{S}'][1]-s.H[f'DEF-shin.{S}'][1])
     ts=lambda S,yy:(s.H[f'DEF-shin.{S}'][1]-yy)/(s.H[f'DEF-shin.{S}'][1]-s.H[f'DEF-foot.{S}'][1])
     # 드러난 허리와 배
     s.sub('base','skin',(y>hip-.012)&(y<W+.205)&(arm<.1)&(hand<.1)&(leg<.5))
     # 몸에 붙는 짧은 바지
-    k0=len(s.P);s.sub('base','cloth' if nation!='j' else 'leather',(y<hip+.070)&(y>hip-.118)&(arm<.1)&(hand<.1),off=.0008);skinuv(s,k0,1.8)
+    k0=len(s.P);z=v[:,2];zc=float(np.median(z[(np.abs(y-hip)<.03)&(arm<.1)&(hand<.1)]));bk=ss(-.015,.015,zc-z)
+    # 속옷: 다리선은 앞과 옆에서 위로, 뒤는 엉덩이를 다 덮음
+    lf=hip-.096+.109*ss(.028,.122,x);lb=hip-.112+.125*ss(.100,.150,x);tp=hip+.014+(.020+.012*bk)*(1-ss(.03,.130+.018*bk,x));s.cut('base','cloth' if nation!='j' else 'leather',(y<hip+.075)&(y>hip-.16)&(arm<.1)&(hand<.1),np.minimum(y-(lf*(1-bk)+lb*bk),tp-y),off=.0014);skinuv(s,k0,1.8)
     front=lambda y_,o=.03,a=0.:(lambda r,z:V(r*np.sin(a),y_,z+r*np.cos(a)))(s.rad(s.tor,max(y_,hip-.05),np.array([a]))[0]+o,s.tor[np.abs(s.tor[:,1]-max(y_,hip-.05))<.04][:,2].mean())
     # 윗옷
     yt=heart(sh,k,{'k':.070,'c':.074,'j':.072}[nation],.022)
@@ -374,8 +488,11 @@ def fbase(s,nation,W,hip,sh,kn,ncol,k,chin):
             s.tube('coat','silk',np.array([(1-t)**2*A0+2*t*(1-t)*(2*A1-.5*A0-.5*A2)+t*t*A2 for t in np.linspace(0,1,16)]),.0052,rig,flat=.45)
     if nation!='c':
         nk=lambda P:s.w1(P,neck=.75,sp3=.25);np_=s.bv[(s.bw[:,s.ix['DEF-neck']]>.25)|(s.bw[:,s.ix['DEF-head']]>.8)*(s.bv[:,1]<chin+.02)]
-        s.wrap('base','silk',[(ncol+.004,.003),(ncol+.008,.0055),(ncol+.024,.0055),(ncol+.028,.003)],wf=nk,pts=np_,n=30)
-        zc=np_[(np.abs(np_[:,1]-ncol-.016)<.02)&(np.abs(np_[:,0])<.03)][:,2].max();s.lathe('base','gold',[(.001,.010),(.006,.008),(.010,.003),(.011,-.002)],V(0,ncol+.014,zc+.004),V(0,.1,1),nk,14)
+        if nation=='j': # 가는 초커: 목 살 표면을 그대로 따라 두름
+            A_=np.linspace(0,2*PI,73);ys_=np.linspace(ncol+.012,ncol+.062,11);zz=np.array([s.bv[(np.abs(s.bv[:,1]-y_)<.008)&(np.abs(s.bv[:,0])<.075)&(s.bw[:,s.ix['DEF-head']]<.62)][:,2].mean() for y_ in ys_]);RR=np.array([slice_r(s,y_,A_,z_) for y_,z_ in zip(ys_,zz)]);RR=np.where(np.isnan(RR),np.nanmedian(RR),RR);RR=np.minimum(RR,.072)
+            from scipy.ndimage import gaussian_filter as _g3;RR=_g3(RR,(1.0,1.4),mode=('nearest','wrap'));cy_=lambda a:ncol+.036-.008*np.cos(a)
+            def ck(u,v,o=0.):a=(u-.5)*2*PI;y_=cy_(a)+(v-.5)*.0085;z_=np.interp(y_,ys_,zz);r_=np.interp(y_,ys_,np.array([np.interp((a)%(2*PI),A_,RR[q_]) for q_ in range(len(ys_))]))+.0046+o;return V(r_*np.sin(a),y_,z_+r_*np.cos(a))
+            s.panel('base','silk',lambda u,v:ck(u,v),72,2,nk,th=.0016);s.lathe('base','gold',[(.001,.0052),(.0042,.0034),(.0052,0)],ck(.5,.5,.001),V(0,.1,1),nk,14)
     # 가슴에서 목까지 이어지는 앞판: 해동 비치는 레이스, 중원 물방울 트임의 비단, 부상 엇갈린 깃
     yoke(s,nation,sh,k,ncol,yt,rig)
     # 옷깃과 매듭: 나라마다 다름
@@ -384,9 +501,6 @@ def fbase(s,nation,W,hip,sh,kn,ncol,k,chin):
     elif nation=='c':
         P=[front(sh-.10*k-.085*t,.014,.05+.62*t**1.4) for t in np.linspace(0,1,12)];s.tube('coat','gold',np.array(P),.0045,rig)
         for t in(.12,.42,.75):s.lathe('coat','gold',[(.001,.010),(.009,.007),(.013,0)],front(sh-.10*k-.085*t,.015,.05+.62*t**1.4),V(.2,0,1),rig,10)
-        nk=lambda P:s.w1(P,neck=.7,sp3=.3);s.wrap('coat','silk',[(ncol-.012,.012),(ncol+.012,.009),(ncol+.030,.010)],wf=nk,pts=s.bv[(s.bw[:,s.ix['DEF-neck']]>.25)|(s.bw[:,s.ix['DEF-head']]>.8)*(s.bv[:,1]<chin+.02)] ,n=30)
-        for e in(1,-1):
-            A0=V(e*.030,ncol-.004,s.bv[(np.abs(s.bv[:,1]-ncol)<.02)&(np.abs(s.bv[:,0])<.04)][:,2].max()+.012);A1=front(yt(.42)-.004,.016,e*.42);s.tube('coat','silk',np.array([A0*(1-t)+A1*t+V(0,0,.016*np.sin(t*PI)) for t in np.linspace(0,1,10)]),.0075,rig,flat=.5)
     # 팔: 위팔은 맨살, 팔꿈치 위부터 손목까지 몸에 붙는 긴 장갑과 가는 금 팔찌
     for S in'LR':
         sg_=1 if S=='L' else -1;xa,xb,xh=[s.H[f'DEF-{q}.{S}'][0]*sg_ for q in('upper_arm','forearm','hand')];tg_={'k':.66,'c':.50,'j':.72}[nation];x0_=xa+(xb-xa)*tg_
@@ -449,9 +563,10 @@ def fbase(s,nation,W,hip,sh,kn,ncol,k,chin):
     if nation=='k': # 왼쪽이 높이 트인 랩 스커트, 앞자락이 한 겹 더 겹침
         sf,wk=fitk(s,'base','silk',HP,hip-.150,-PI*.30,PI*1.62,n=80,ruch=.0016);fitk(s,'base','silk',HP-.001,hip-.166,PI*.92,PI*1.80,n=40,add=.0045,fl=.010)
     elif nation=='c': # 양옆이 골반까지 트인 자락
-        sf,wk=fitk(s,'base','silk',HP,hip-.160,-PI*.41,PI*.41,n=44,ruch=.0013);fitk(s,'base','silk',HP,hip-.154,PI*.59,PI*1.41,n=44,ruch=.0013)
+        sf,wk=fitk(s,'base','silk',HP,hip-.158,-PI*.502,PI*.502,n=52,ruch=.0013,op=.15,ts=.22);fitk(s,'base','silk',HP,hip-.156,PI*.498,PI*1.502,n=52,ruch=.0013,op=.15,ts=.22)
+        for ac in(PI*.5,-PI*.5):sidetie(s,sf,wk,ac,hip+.013)
     else: # 딱 붙는 짧은 가죽 치마, 옆트임, 등 뒤 작은 매듭
-        sf,wk=fitk(s,'base','leather',HP,hip-.150,-PI*.62,PI*1.26,n=80)
+        sf,wk=fitk(s,'base','leather',HP,hip-.152,-PI*.68,PI*1.322,n=90,op=.16,ts=.22);sidetie(s,sf,wk,PI*1.5,hip+.013,PI*1.321);sidetie(s,sf,wk,PI*.5,hip+.013,None)
         zb=sf(HP,.006,PI)[2];bw=wk
         for e in(1,-1):
             s.panel('base','silk',lambda u,w,e=e:V(e*(.010+.075*np.sin(w*PI*.5)*(1-.15*np.abs(u-.5)*2)),HP+.002+(u-.5)*(.025+.06*np.sin(w*PI*.8))+.02*w,zb-.006-.014*np.sin(w*PI)),6,10,bw,th=.005)
@@ -483,7 +598,16 @@ def build(sex,nation):
     W=s.waist;hip=s.hip;sh=s.shY;kn=s.H['DEF-shin.L'][1]
     # ── 피부: 머리·목·손
     y=s.v[:,1];mask=np.zeros(len(s.v),bool);hand=s.W[:,[i for i,n in enumerate(s.n) if 'hand' in n or 'f_' in n or 'thumb' in n]].sum(1)>.35
-    mask[(s.W[:,s.ix['DEF-head']]+s.W[:,s.ix['DEF-neck']]>.25)|((y>sh-.07)&(np.abs(s.v[:,0])<.07))]=1;s.sub('head','skin',mask);s.sub('hands','skin',hand)
+    # 얼굴 꾸미기 자료가 점 번호로 붙으므로 머리는 예전 모양 그대로 뽑고, 목이 바뀐 만큼(dp)은 줄인 뒤에 더함 (packf.mjs)
+    v1_,W1_=s.v,s.W
+    if not M:s.v=s.b['v0'];w0=s.b['W0'];s.W=np.pad(w0,((0,0),(0,W1_.shape[1]-w0.shape[1])))
+    y=s.v[:,1]
+    mask[(s.W[:,s.ix['DEF-head']]+s.W[:,s.ix['DEF-neck']]>.25)|((y>sh-.07)&(np.abs(s.v[:,0])<.07))]=1;s.sub('head','skin',mask);s.v,s.W=v1_,W1_
+    if not M: # 목 아래로 겹치는 머리 쪽 살은 몸 살 밑으로 넣어 두 겹이 비치지 않게 함 (점 개수와 순서는 그대로)
+        q=s.P[-1];p0_=q['p'];t0_=cKDTree(s.b['v0'][s.body]);p_=p0_+(s.v-s.b['v0'])[np.array(s.body)[t0_.query(p0_)[1]]];f_=q['f'];nr=np.zeros_like(p_);_,iv=np.unique(np.round(p_,5),axis=0,return_inverse=True);iv=iv.reshape(-1);ac_=np.zeros((iv.max()+1,3));fn=np.cross(p_[f_[:,1]]-p_[f_[:,0]],p_[f_[:,2]]-p_[f_[:,0]])
+        for c in range(3):np.add.at(ac_,iv[f_[:,c]],fn)
+        nr=ac_[iv];nr/=np.linalg.norm(nr,axis=1,keepdims=True)+1e-12;hh=s.bw[:,s.ix['DEF-head']][t0_.query(p0_)[1]];q['dp']=p_-nr*(.012*(1-ss(.20,.38,hh)))[:,None]-p0_
+    s.sub('hands','skin',hand)
     s.clo('head','eye',MHD+'eyes/low-poly/low-poly.mhclo')
     E=HX+'eyebrows/';import glob
     n={'k':'006','c':'002','j':'009'}[nation] if M else {'k':'001','c':'003','j':'001'}[nation]
@@ -706,33 +830,40 @@ def write(kits,out):
         # 부품 묶음별 그림자(AO)
         parts={}
         for q in s.P:parts.setdefault(q['part'],{}).setdefault(q['mat'],[]).append(q)
-        def ao(p,nr,occ):
+        def ao(p,nr,occ,soft=0):
             vs=[];fs=[]
             for q in s.P:
                 if q['part'] in occ and q['mat'] not in('hair','brow','lash'):fs+=[[int(a)+len(vs) for a in t] for t in q['f']];vs+=[tuple(x) for x in q['p']]
+            
+            if soft: # 여자 살은 겹친 층이나 옷이 아니라 몸 하나만으로 그늘을 계산해 목 이음새의 명암을 맞춤
+                gq=s.b['G']['body'];us=sorted({i for q in gq for i,_ in q});rm={i:j for j,i in enumerate(us)};vs=[tuple(s.v[i]) for i in us];fs=[[rm[i] for i,_ in q] for q in gq]
             T=BVHTree.FromPolygons(vs,fs);d=rng.normal(size=(18,3));d/=np.linalg.norm(d,axis=1,keepdims=True);r=np.ones(len(p))
             for i in range(len(p)):
                 h=0;
                 for e in d:
                     c=e@nr[i];e2=e if c>0 else -e
-                    if T.ray_cast(Vector(p[i]+nr[i]*.004+e2*.002),Vector(e2),.16)[0] is not None:h+=1
-                r[i]=1-.85*h/len(d)
+                    if T.ray_cast(Vector(p[i]+nr[i]*(.013 if soft else .004)+e2*.002),Vector(e2),.16)[0] is not None:h+=1
+                r[i]=1-(.40 if soft else .85)*h/len(d)
             return r
         for part,mm in parts.items():
             pr=[]
             for mat,l in mm.items():
-                P=[];F=[];Uv=[];Wt=[];Nr=[];o=0
+                P=[];PQ=[];F=[];Uv=[];Wt=[];Nr=[];o=0
                 for q in l:
-                    p,f=q['p'],q['f'];nr=np.zeros_like(p);key=np.round(p,5);_,inv=np.unique(key,axis=0,return_inverse=True);inv=inv.reshape(-1);fn=np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]]);acu=np.zeros((inv.max()+1,3))
+                    p,f=q['p'],q['f'];pq=p;p=p+q['dp'] if 'dp' in q else p;nr=np.zeros_like(p);key=np.round(p,5);_,inv=np.unique(key,axis=0,return_inverse=True);inv=inv.reshape(-1);fn=np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]]);acu=np.zeros((inv.max()+1,3))
                     for c in range(3):np.add.at(acu,inv[f[:,c]],fn)
-                    nr=acu[inv];nr/=np.linalg.norm(nr,axis=1,keepdims=True)+1e-12;P.append(p);F.append(f+o);Uv.append(q['uv']);Wt.append(q['w']);Nr.append(nr);o+=len(p)
+                    nr=acu[inv];nr/=np.linalg.norm(nr,axis=1,keepdims=True)+1e-12
+                    for i_,n_ in q.get('fx',{}).items():nr[i_]=n_
+                    P.append(p);PQ.append(pq);F.append(f+o);Uv.append(q['uv']);Wt.append(q['w']);Nr.append(nr);o+=len(p)
                 P=np.concatenate(P);F=np.concatenate(F);Uv=np.concatenate(Uv);Wt=np.concatenate(Wt)[:,perm];Nr=np.concatenate(Nr);Uv[:,1]=1-Uv[:,1]
                 j=np.argsort(-Wt,1)[:,:4];w=np.take_along_axis(Wt,j,1);w/=np.maximum(w.sum(1,keepdims=True),1e-9)
-                occ={'head','hands','base','coat'}|{part};c=ao(P,Nr,occ) if mat not in('eye','brow','lash') and part!='cape' else np.ones(len(P))
+                occ={'head','hands','base','coat'}|{part};c=ao(P,Nr,occ,mat=='skin' and s.sex=='f') if mat not in('eye','brow','lash') and part!='cape' else np.ones(len(P))
                 if mat not in mats:mats.append(mat)
                 col=np.c_[np.stack([c]*3,1)*255,np.full(len(P),255)].astype(np.uint8)
-                pr.append(dict(attributes=dict(POSITION=ac(P.astype(np.float32),5126,'VEC3',34962,True),NORMAL=ac(Nr.astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=ac(Uv.astype(np.float32),5126,'VEC2',34962),COLOR_0=ac(col,5121,'VEC4',34962,norm=True),JOINTS_0=ac(j.astype(np.uint8),5121,'VEC4',34962),WEIGHTS_0=ac(w.astype(np.float32),5126,'VEC4',34962)),indices=ac(F.reshape(-1).astype(np.uint32),5125,'SCALAR',34963),material=mats.index(mat)))
+                pr.append(dict(attributes=dict(POSITION=ac(np.concatenate(PQ).astype(np.float32),5126,'VEC3',34962,True),NORMAL=ac(Nr.astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=ac(Uv.astype(np.float32),5126,'VEC2',34962),COLOR_0=ac(col,5121,'VEC4',34962,norm=True),JOINTS_0=ac(j.astype(np.uint8),5121,'VEC4',34962),WEIGHTS_0=ac(w.astype(np.float32),5126,'VEC4',34962)),indices=ac(F.reshape(-1).astype(np.uint32),5125,'SCALAR',34963),material=mats.index(mat)))
             meshes.append(dict(name=part,primitives=pr));nodes.append(dict(name='P_'+part,mesh=len(meshes)-1,skin=0))
+        hq=[q for q in s.P if 'dp' in q]
+        if hq:open(f'{out}/{name}_hd.json','w').write(json.dumps([[round(float(x),6) for x in np.r_[a,b]] for a,b in zip(hq[0]['p'].astype(np.float32),hq[0]['dp'])]))
         nn=len(U);tris=sum(acc[p['indices']]['count']//3 for m in meshes for p in m['primitives'])
         g=dict(asset=dict(version='2.0',generator='unhae'),scene=0,scenes=[dict(nodes=[0]+list(range(nn,len(nodes))))],nodes=nodes,meshes=meshes,skins=[dict(joints=list(range(nn)),inverseBindMatrices=ib,skeleton=0)],materials=[dict(name=m,doubleSided=True) for m in mats],accessors=acc,bufferViews=bv,buffers=[dict(byteLength=len(bin_))])
         js=json.dumps(g,separators=(',',':')).encode();js+=b' '*(-len(js)%4);bin_+=b'\0'*(-len(bin_)%4)

@@ -29,7 +29,7 @@ const MOVE={on:1,n:0,far:22};
    a1:F6(NQ*4),a2:F6(NQ*4),in1:F6(NQ*4),iv:F6(NQ*3),ox:F6(NQ*3),ov:F6(NQ*3),oa:new Uint8Array(NQ),om:F6(NQ),hx:F6(3),hv:F6(3),h1:F6(3),
    x:0,z:0,vx:0,vz:0,fx:0,fz:0,s:0,sv:F6(2),yaw:0,yv:0,ts:1,k:1,t:-9,cn:0,hit:null,sn:0,cur:null,
    br:random()*6,ex:0,sw:random()*9,wt:0,wg:0,wT:2+random()*4,wv:F6(2),
-   sp:F6(24),ga:F6(8),gT:2,gM:0,gE:0,bk:0,bT:1+random()*3,bN:0,bC:0,eye:F6(4),fi:null,
+   sp:F6(24),ga:F6(8),gT:2,gM:0,gE:0,bk:0,bT:1+random()*3,bN:0,bC:0,sy:0,sq:0,sT:1,gy:0,gp:0,eye:F6(4),fi:null,
    f:[0,1].map(()=>({st:0,lx:0,lz:0,ly:0,dx:0,dz:0,vx:0,vz:0,dy:0,t:0,T:.3,x0:0,z0:0,y0:0,yw:0,dw:0,w0:0,nx:0,nz:0,cw:0,ax:0,az:0,gy:0,ang:0})),dr:0,ms:0,sm:0,wk:0,ty:F6(2),si:F6(8),wh:F6(8)};
   bind(M);return M};
  const bind=M=>{const o=M.o,B=M.b;M.lk=o.lk;const Q=new T.Quaternion(),p=B[0].parent;Q.identity();for(let b=p;b&&b!==o.g;b=b.parent)Q.premultiply(b.quaternion);M.bq.set([Q.x,Q.y,Q.z,Q.w]);for(let i=0;i<N;i++){const b=B[i],a=PA[i];M.P[i*3]=b.position.x;M.P[i*3+1]=b.position.y;M.P[i*3+2]=b.position.z;M.S[i]=(a<0?1:M.S[a])*b.scale.x}
@@ -211,7 +211,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
  /* ── 시선: 대부분은 앞이나 보는 사람을 보고, 가끔 잠깐 옆을 봤다가 돌아옴. 눈이 먼저, 고개가 뒤따름 ── */
  const GZ={hy:0,hp:0,hr:0},gaze=(M,o,dt,s,hit,near)=>{const g=M.ga;if(hit||s>.6){M.gM=0;M.gT=2.5+random()*3}else if((M.gT-=dt)<0){if(M.gM===0){M.gM=1;M.gT=.7+random()*.9;M.gy=(random()<.5?-1:1)*(.22+random()*.30);M.gp=-.03+random()*.08}else{M.gM=0;M.gT=6+random()*7}}
   if((M.sT=(M.sT||1)-dt)<0){M.sT=.5+random()*1.8;M.sy=(random()-.5)*.09;M.sq=(random()-.5)*.05}
-  const y=M.gM?M.gy:0,p=M.gM?M.gp:0;spr(g,0,y*.62,M.gM?6.5:5,dt);spr(g,2,p*.6,6,dt);const e=M.eye;e[2]=y+M.sy-g[0]+cl(M.dy*.5,-.4,.4);e[3]=p+M.sq-g[2];e[0]+=(cl(e[2],-.5,.5)-e[0])*min(1,dt*26);e[1]+=(cl(e[3],-.3,.3)-e[1])*min(1,dt*26);GZ.hy=g[0];GZ.hp=g[2];GZ.hr=g[0]*-.10+sin(M.sw*.43)*.012;
+  if(!isFinite(g[0]+g[1]+g[2]+g[3])||!isFinite(M.eye[0]+M.eye[1])){g.fill(0);M.eye.fill(0)}const y=M.gM?M.gy||0:0,p=M.gM?M.gp||0:0,dy_=isFinite(M.dy)?M.dy:0,sy_=M.sy||0,sq_=M.sq||0;spr(g,0,y*.62,M.gM?6.5:5,dt);spr(g,2,p*.6,6,dt);const e=M.eye;e[2]=y+sy_-g[0]+cl(dy_*.5,-.4,.4);e[3]=p+sq_-g[2];e[0]+=(cl(e[2],-.5,.5)-e[0])*min(1,dt*26);e[1]+=(cl(e[3],-.3,.3)-e[1])*min(1,dt*26);GZ.hy=g[0];GZ.hp=g[2];GZ.hr=g[0]*-.10+sin(M.sw*.43)*.012;
   // 깜빡임
   if(M.bC>0){M.bC-=dt;const t=.17-M.bC;M.bk=t<.055?sm(t/.055):t<.08?1:1-sm((t-.08)/.09);if(M.bC<=0){M.bk=0;if(M.bN>0){M.bN--;M.bT=.09}else M.bT=2+random()*4}}else if((M.bT-=dt)<0||hit==='hit'&&M.at<.03&&M.bT<9){M.bC=.17;if(random()<.16&&!M.bN)M.bN=1}
   return GZ};
@@ -251,7 +251,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
    const f=o.mvf;if(!f||!f.p.skin)return;const K=1/lkS_(hd)[0],add=(k,w,fn)=>{const i=f.k.indexOf(k);if(i<0)return;const[s,d]=f.p.skin[i];if(d.length!==n*3)return;for(let v=0;v<n;v++){const x=d[v*3]*s*K,y=d[v*3+1]*s*K,z=d[v*3+2]*s*K;if(x||y||z)fn(S,(of+v)*3,x*w,y*w,z*w)}};
    add('mc+',.62,(S,j,x,y,z)=>{S[j]+=x;S[j+1]+=y;S[j+2]+=z});add('mw+',.42,(S,j,x,y,z)=>{S[j]+=x;S[j+1]+=y;S[j+2]+=z-abs(x)*.35});add('cheek+',1,(S,j,x,y,z)=>{const m=min(1,hypot(x,y,z)/(.0094*K));S[j+1]+=.0030*K*m;S[j+2]+=.0016*K*m})})};
  // 표정 값을 뼈 그림에 실음
- const faceUp=M=>{const l=M.o.mvsk;if(!l)return;const s=M.sm||0,k=1-.45*s,e=M.eye,q=M.o.f?.10:.05,dn=max(0,-e[1])*.9;for(let i=0;i<l.length;i++){const t=l[i].boneTexture,a=l[i].boneMatrices;if(!t||a.length<l[i].bones.length*16+8)continue;const n=a.length;a[n-4]=min(1,(M.bk+(M.wk>0?M.wk:0))*k+dn*(1-M.bk));a[n-3]=min(1,(M.bk+(M.wk<0?-M.wk:0))*k+dn*(1-M.bk));a[n-2]=s;a[n-1]=1;a[n-8]=e[0];a[n-7]=e[1];a[n-6]=0;a[n-5]=1}};
+ const faceUp=M=>{const l=M.o.mvsk;if(!l)return;const s=M.sm||0,k=1-.45*s,e=M.eye,q=M.o.f?.10:.05,dn=max(0,-e[1])*.9;for(let i=0;i<l.length;i++){const t=l[i].boneTexture,a=l[i].boneMatrices;if(!t||a.length<l[i].bones.length*16+8)continue;const n=a.length;if(!isFinite(M.bk+s+e[0]+e[1])){M.bk=0;M.bC=0;e.fill(0);a[n-4]=a[n-3]=a[n-2]=a[n-8]=a[n-7]=a[n-6]=0;a[n-1]=a[n-5]=1;continue}a[n-4]=min(1,(M.bk+(M.wk>0?M.wk:0))*k+dn*(1-M.bk));a[n-3]=min(1,(M.bk+(M.wk<0?-M.wk:0))*k+dn*(1-M.bk));a[n-2]=s;a[n-1]=1;a[n-8]=e[0];a[n-7]=e[1];a[n-6]=0;a[n-5]=1}};
 
  // 다른 파일이 같은 계산을 쓰도록 내어 놓음
  MOVE.K={F6,qm,qcm,qmc,qv,qr,ql,q2v,mq,nlerp,spr,bob,fk,re,kin,ik,setW,palm,mix,sm,cl,wr,slotOf,PA,N,CLA,UA,FA,HA,TH,SH,FT,TO};
