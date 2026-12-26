@@ -66,3 +66,4 @@
 - #81 술사 마법검(`msword.js`, 모형 hvm*.json ← tools/heaven/magic.py): 모양·쥐는 자세는 칼(WPK(o)=0), 동작 m1~m4, 빛 글자 흐름. 의선·적 술사는 지팡이 그대로. 구천탑 단추 #m-twq(메뉴 줄)·#m-tower(펼침판).
 - #82 런지 하체(`lunge.js`), 양손 대검(`gsword.js`, S.gs, 차림 값 gs, 모형 hvg*·hvs* ← tools/heaven/great.py), 휜 칼 코등이 새로, 전투 뒤 자세 calm(`pose.js`), 자리 배치기(`dock.js` DOCK.F에 이름만 더하면 됨), 들판 피해 상한(`fair.js`), 탈것 옷 뼈 물려받기(`mountfit.js`), 쌍검 왼손 효과(`twin.js`).
 - #83 룬 완성품 승급(`legend.js` nd·upOf·lowR: 영웅→전설→신화→천명, 재료는 같은 부위, 완성품 옵션에도 GO 배수, 룬을 빼면 신옥 반환 `rune.js` skClear). 유저 피해에 방어력 반영(`main.js` defCut = d²/(d+6×방어), `field.js` pkHurt, `pvp.js` pvTake). 이전에는 방어력이 상쇄되어 무시됐음.
+- #84 체력 새는 버그(`fair.js` 끝의 calc 감싸기): 능력치를 다시 셈할 때 환생 단계의 최대 체력에 맞춰 현재 체력을 깎아, 활동·만금전 보너스만큼(38%) 매번 사라졌음. 최대 체력을 곱하는 calc 를 새로 넣을 때는 반드시 fair.js 보다 앞에 둘 것.
