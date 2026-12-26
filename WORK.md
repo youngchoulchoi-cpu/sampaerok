@@ -53,3 +53,4 @@
 - #70(5681d84): 버프 자리(fit.js bufPut), 단계별 레이드 보상(raid2.js RWDT, LG.forge), 등급 차이 GX=[1,1.9,3.6]·GO 옵션 배율, 신발 색(wear.js shoeM), 종아리(wear_b2에서 다시 구움, body pkl은 wear_ready), 경험치 막대(레벨 없음, 두껍게, 보라→금)
 - #71: 정령탄·마정탄 삭제(job.js, S.son=-1이 바꾼 표시, 탄→냥 0.6배, 힘은 항상 적용)
 - #72: 천명 무기 9종(heav.js, hv_*.webp, hv<직업><D용|P봉황|S초승달>.json, 만드는 곳 /home/claude/hw = guide/tools/heaven), 무기 크기 키에 맞춤(WSZ), 망토: turbo.js 빠른 계산에 빠졌던 다리 규칙(bk) 복구 + 골반 뒤 막음(cape.js/turbo.js 둘 다 고쳐야 함), 경험치 막대 금빛 단색
+- #73: swordgrip.js(동작 계산이 다 끝난 뒤 칼을 주먹 방향 17도 안으로, 팔뚝 비틀기+손목+달릴 때 팔 낮춤, 다음 계산 전 되돌림), 칼 길이 키의 0.72배(쌍검 0.66), 달릴 때 칼끝 위·바깥(stance.js), 남자 얼굴 9번 까만 얼굴 고침(look.js)

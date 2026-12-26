@@ -17,8 +17,8 @@ const w0=weapon;weapon=(cls,n,r,en=0,th)=>{const g=w0(cls,n,r,en,th),U=g.userDat
   if(cls===2)glow(g,new T.Color(q.g).getHex(),.62,0,1.084,0,.34).layers.enable(1);else if(!cls)glow(g,new T.Color(q.g).getHex(),.30,0,.42,0,.16).layers.enable(1);
   if(!cls){const L=.985,y=k==='0D'?.105:.075;U.tip=V(0,y+L,k==='0D'?-.04:0);U.path=[0,.12,.25,.4,.55,.7,.85,1].map(t=>V(0,y+t*L,k==='0D'?-.04*t*t:0));U.w=.034}U.hv=1};
  mat();const F=load(k);if(F.d)put(F.d);else LOADS.push(F.then(D=>{put(D)}).catch(()=>{}));return g};
-/* ── 드는 사람 키에 맞춘 크기 ── 머리뼈의 처음 자리로 키를 재고, 칼은 키의 0.58배(날 끝까지), 활은 0.9배, 지팡이는 1.12배를 넘지 않게 */
+/* ── 드는 사람 키에 맞춘 크기 ── 머리뼈의 처음 자리로 키를 재고, 칼은 키의 0.72배(손에서 날 끝까지, 쌍검은 0.66배), 활은 0.9배, 지팡이는 1.12배를 넘지 않게 */
 const tall=o=>{if(o.tall)return o.tall;let h=0;const b=o.bones&&o.bones.head;o.m&&o.m.traverse(q=>{if(!h&&q.isSkinnedMesh&&b){const i=q.skeleton.bones.indexOf(b);if(i>=0)h=new T.Matrix4().copy(q.skeleton.boneInverses[i]).invert().elements[13]*(q.matrixWorld.elements[5]/(o.g.matrixWorld.elements[5]||1)||1)}});h=h>1.2&&h<2?h+.18:o.f?1.66:1.8;return o.tall=h};
-globalThis.WSZ=o=>{const w=o.wp;if(!w||o.opt.raw||!w.userData.path)return 1;const U=w.userData,H=tall(o),c=o.opt.cls,p=U.path;let L=0,m=.58;if(c===0){L=U.tip.y;if(o.opt.job===3)m=.52}else if(c===1){let a=0;for(const q of p)a=Math.max(a,Math.abs(q.y));L=a*2*1.03;m=.9}else{L=.72+p[7].y;m=1.12}return Math.min(H/1.8,m*H/L)};
+globalThis.WSZ=o=>{const w=o.wp;if(!w||o.opt.raw||!w.userData.path)return 1;const U=w.userData,H=tall(o),c=o.opt.cls,p=U.path;let L=0,m=.72,mx=1.22;if(c===0){L=U.tip.y;if(o.opt.job===3)m=.66}else if(c===1){let a=0;for(const q of p)a=Math.max(a,Math.abs(q.y));L=a*2*1.03;m=.9;mx=1}else{L=.72+p[7].y;m=1.12;mx=1}return Math.min(mx*H/1.8,m*H/L)};
 dress=(o,e)=>{const s=low;low=o.opt.low||o.opt.raw||o.opt.mob?1:0;let r;try{r=d0(o,e)}finally{low=s}const w=o.wp;if(w&&w.parent===o.slot&&!o.opt.mob&&!o.opt.raw){const k=WSZ(o);w.scale.setScalar(k);const U=w.userData;U.tk={y:(U.tip?U.tip.y:1)*k,x:0,z:0};if(o.opt.job===3&&o.slot2&&o.slot2.children[0])o.slot2.children[0].scale.setScalar(k*.94)}return r};
 HVN.load=load}
