@@ -8,14 +8,17 @@ const MSWD={on:1,K:['A','A','B','C','C']};
  const pal=r=>[[1,1,1],PL[r],GD[r],EN_[r],[.05,.05,.07],[1,1,1]];
  const d0=dress;dress=(o,e)=>{const s=cur;cur=o.opt;try{return d0(o,e)}finally{cur=s}};
  const sw=()=>cur?MSW(cur):S&&S.cls===2&&JB()!==5;
- const w0=weapon;weapon=(cls,n,r,en=0,th)=>{if(cls!==2||!MSWD.on||!sw())return w0(cls,n,r,en,th);
-  if(cur&&(cur.low||cur.raw)){const g=w0(0,n,Math.min(r,3),en);g.userData.ms=1;return g}
-  const g=WPN0(0,n,r,en),U=g.userData,c=r>3?LG.wcOf([cls,n,r,en,th]):0,q=c?LG.tcOf(c):null,hv=c>63,k='m'+(hv?HVN.K[c&31]||'D':MSWD.K[r]),h=q?new T.Color(q.g).getHex():RARC[r],id=r>3?c:'r'+r;
+ // 천명 무기 그림을 쓰는 모형을 무기 자리에 앉힘: k 모형 이름, tip 칼끝 높이, bend 휨, core_ 빛 글자 흐름
+ const make=(cls,n,r,en,th,k,tip,o={})=>{const g=WPN0(0,n,r,en),U=g.userData,c=r>3?LG.wcOf([cls,n,r,en,th]):0,q=c?LG.tcOf(c):null,hv=c>63,h=q?new T.Color(q.g).getHex():RARC[r],id=r>3?c:'r'+r,cz=o.cu||(()=>0);
   const strip=()=>{for(const o of[...g.children]){const m=o.material;if(m&&m.isShaderMaterial&&o.geometry!==ballG&&U.E)continue;g.remove(o)}U.fl.length=0;U.tas=null};
   const put=D=>{strip();HVN.dye(D,k,id,r>3?null:pal(r)).forEach((b,i)=>{if(!b)return;const m=new T.Mesh(b,i>1?core(id,h):i?r>3?HVN.gem(c):amat('gem',r,n):HVN.mat());m.castShadow=!i;m.frustumCulled=false;if(i>1)m.layers.enable(1);g.add(m)});
-   glow(g,h,.20+.07*r+(hv?.12:0),0,.225,0,.20).layers.enable(1);if(r>1)glow(g,h,.05+.03*r,0,.70,0,.30).layers.enable(1)};
-  U.tip=V(0,TIP,0);U.path=[0,.12,.25,.4,.55,.7,.85,1].map(t=>V(0,Y0+t*(TIP-Y0),0));U.w=.028;U.col=h;U.ms=1;U.hv=hv?1:0;
+   if(o.gl){glow(g,h,.20+.07*r+(hv?.12:0),0,.225,0,.20).layers.enable(1);if(r>1)glow(g,h,.05+.03*r,0,.70,0,.30).layers.enable(1)}else if(hv)glow(g,h,.26,0,.42,0,.18).layers.enable(1)};
+  U.tip=V(0,tip,cz(1));U.path=[0,.12,.25,.4,.55,.7,.85,1].map(t=>V(0,Y0+t*(tip-Y0),cz(t)));U.w=o.w||.028;if(r>3)U.col=h;U.hv=hv?1:0;
   HVN.mat();const F=HVN.load(k);if(F.d)put(F.d);else LOADS.push(F.then(put).catch(()=>{}));return g};
+ const kind=(c,L)=>c>63?HVN.K[c&31]||'D':L;MSWD.make=make;MSWD.cur=()=>cur;MSWD.kind=kind;
+ const w0=weapon;weapon=(cls,n,r,en=0,th)=>{if(cls!==2||!MSWD.on||!sw())return w0(cls,n,r,en,th);
+  if(cur&&(cur.low||cur.raw)){const g=w0(0,n,Math.min(r,3),en);g.userData.ms=1;return g}
+  const c=r>3?LG.wcOf([cls,n,r,en,th]):0,g=make(cls,n,r,en,th,'m'+kind(c,MSWD.K[r]),TIP,{gl:1});g.userData.col=c?new T.Color(LG.tcOf(c).g).getHex():RARC[r];g.userData.ms=1;return g};
  /* 베는 동작에 맞춰 검에서 빛이 뻗음 */
  const m0=motion;motion=(o,c,k)=>{m0(o,c,k);if(c===2&&!WPK(o)&&o.wp&&o.wp.userData.tip)trailFor(o,o.wp.userData.col||RARC[Math.max(0,o.opt.eq.w)]).on=.5};
  const at0=attack;attack=()=>{const r=at0();if(r&&S.cls===2&&P.m&&!WPK(P.m)&&!P.mt){const h3=P.cb===3,s=side,c=P.m.wp&&P.m.wp.userData.col||RC();later(()=>{if(P.dead)return;const y=hgt(P.x,P.z)+(P.fh||0);slash(P.x,y+1.18,P.z,h3?2.5:1.9,fR(),h3?0:.2,c,h3?.28:.2,h3?0:s*.75)},.07)}return r};

@@ -14,6 +14,9 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   down:{a:[.24,-.93,.10],e:[.6,-.2,-1],f:[-.05,-.97,.22],n:[-.96,-.05,-.2],cu:.40},back:{a:[.50,-.78,-.36],e:[.6,.1,-.9],f:[.42,-.62,-.55],n:[-.4,-.7,.5],cu:.15},open:{a:[.78,-.34,.38],e:[.6,-.9,-.5],f:[.78,.05,.58],n:[.05,.92,.35],cu:.18},fistup:{a:[.20,-.30,.62],e:[.8,-.9,.0],f:[-.10,.96,-.10],n:[-.2,-.1,-.95],cu:1},pump:{a:[.34,.86,.20],e:[1,.2,.1],f:[.02,.99,.05],n:[-.3,0,.9],cu:1},chestf:{a:[.0,-.30,.62],e:[.9,-.6,-.2],f:[-.70,.66,.05],n:[-.1,-.1,-.95],cu:1},touch:{a:[.02,-.52,.58],e:[.9,-.8,-.4],f:[-.72,.25,.62],n:[-.35,-.85,-.2],cu:.2},wave:{a:[.40,.30,.42],e:[.8,-.9,-.2],f:[.12,.95,.10],n:[-.1,0,.99],cu:.12}};
  /* ── 포즈 ── h 골반 자리(옆·앞·낮춤) hr 골반 돌림(돌기·기울기·숙임) c 가슴 n 고개, wa 무기 든 법, fh 빈손, sm 눈웃음 */
  const L_={f:{
+   // 전장에 서 있을 때: 몸과 고개가 앞을 향하고 칼은 옆에 내림
+   calm:{h:[-.034,-.01,.012],hr:[.04,-.085,.0],c:[-.03,.055,-.07],n:[.0,-.02,.05],fL:[.012,.120,.012,.12],fR:[.014,-.045,0,.26],k:[-.46,-.12],wa:'rest',fh:'down'},
+   calm2:{h:[.030,-.01,.012],hr:[-.05,.075,.0],c:[.02,-.05,-.07],n:[.0,.02,.05],fL:[.016,-.030,0,.24],fR:[.010,.110,.010,.14],k:[-.12,-.44],wa:'rest',fh:'hip'},
    hip:{h:[-.048,-.02,.010],hr:[.16,-.135,-.02],c:[-.04,.10,-.15],n:[.0,-.06,-.03],fL:[.004,.135,.020,.16],fR:[.012,-.035,0,.26],k:[-.62,-.12],wa:'rest',fh:'hip'},
    hair:{h:[-.050,-.01,.008],hr:[.10,-.14,-.03],c:[.06,.13,-.20],n:[.06,-.13,-.02],fL:[.020,.085,.045,.05],fR:[.010,-.025,0,.30],k:[-.80,-.10],wa:'back',fh:'hair'},
    chin:{h:[.044,-.01,.012],hr:[-.18,.12,-.02],c:[-.08,-.09,-.10],n:[.10,.10,.05],fL:[.010,-.030,0,.26],fR:[-.004,.120,.030,.12],k:[-.12,-.66],wa:'rest',fh:'chin'},
@@ -30,6 +33,8 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
    win2:{h:[.048,.01,.008],hr:[-.16,.135,-.03],c:[-.02,-.11,-.18],n:[.02,.12,-.03],fL:[.008,.010,0,.20],fR:[-.004,-.150,.080,.10],k:[-.10,-.46],wa:'sh',fh:'wave'},
    lv:{h:[0,.0,.0],hr:[.0,-.03,-.05],c:[.0,.02,-.26],n:[.0,.0,-.26],fL:[.012,.040,.055,.08],fR:[.014,-.030,.050,.12],k:[-.40,-.36],wa:'up',fh:'open'}},
   m:{
+   calm:{h:[-.012,-.01,.026],hr:[-.06,-.012,.02],c:[-.04,.010,-.02],n:[.0,0,.04],fL:[.105,.085,0,.26],fR:[.110,-.060,0,.40],k:[.10,.14],wa:'rest',fh:'down'},
+   calm2:{h:[-.030,-.01,.020],hr:[.06,-.035,.0],c:[-.02,.03,-.05],n:[.0,.01,.04],fL:[.095,.090,0,.30],fR:[.090,-.045,0,.34],k:[.14,.10],wa:'sh',fh:'belt'},
    proud:{h:[0,-.01,.018],hr:[-.05,0,.0],c:[-.02,0,-.12],n:[.0,0,-.06],fL:[.100,.055,0,.28],fR:[.105,-.045,0,.34],k:[.12,.14],wa:'rest',fh:'belt'},
    sh:{h:[-.040,-.01,.020],hr:[.12,-.055,.0],c:[-.04,.05,-.10],n:[.03,.05,-.08],fL:[.095,.120,0,.34],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'sh',fh:'fist'},
    plant:{h:[0,-.02,.030],hr:[.0,0,.02],c:[.0,0,-.02],n:[.0,0,.06],fL:[.115,.030,0,.34],fR:[.115,.000,0,.36],k:[.16,.16],wa:'plant',fh:'grip'},
@@ -47,7 +52,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
    lv:{h:[0,.0,.060],hr:[-.06,0,.0],c:[-.04,0,-.20],n:[.0,0,-.20],fL:[.125,.060,0,.30],fR:[.125,-.060,0,.40],k:[.12,.14],wa:'back',fh:'pump'}}};
  for(const k in L_.m){const c=L_.m[k].c;if(c[2]<0)c[2]*=.35} // 남자는 가슴을 내밀지 않고 등을 곧게
  L_.m.soft=L_.m.sh;L_.m.hip=L_.m.proud;
- const CTX={field:{f:['hip','walk','chin','plant','toe','hair','side'],m:['proud','sh','plant','low','chin','chestf','side','neck'],t:[8,7],sm:[.35,.10]},view:{f:['ready','hip','hair','walk','side','toe','plant','chin'],m:['ready','sh','proud','plant','low','side','chestf','neck'],t:[5.5,3],sm:[.75,.22]},soft:{f:['soft','hip','toe','walk'],m:['proud','sh','neck'],t:[8,4],sm:[.7,.2]},mk:{f:['face'],m:['face'],t:[9,1],sm:[0,0]},face:{f:['face','soft','face','toe'],m:['face','proud','chin'],t:[7,5],sm:[1,.5]},shop:{f:['chin','hip','soft'],m:['chin','proud'],t:[6,4],sm:[.7,.2]}},
+ const CTX={field:{f:['calm','calm2','plant'],m:['calm','calm2','plant'],t:[14,10],sm:[.30,.08]},view:{f:['ready','hip','hair','walk','side','toe','plant','chin'],m:['ready','sh','proud','plant','low','side','chestf','neck'],t:[5.5,3],sm:[.75,.22]},soft:{f:['soft','hip','toe','walk'],m:['proud','sh','neck'],t:[8,4],sm:[.7,.2]},mk:{f:['face'],m:['face'],t:[9,1],sm:[0,0]},face:{f:['face','soft','face','toe'],m:['face','proud','chin'],t:[7,5],sm:[1,.5]},shop:{f:['chin','hip','soft'],m:['chin','proud'],t:[6,4],sm:[.7,.2]}},
   EVT={win:{f:['win','win2'],m:['win','win2'],t:1.9,sm:[1,.6]},lv:{f:['lv','show'],m:['lv','sh'],t:1.5,sm:[1,.45]},gear:{f:['look','show'],m:['look','show'],t:1.7,sm:[.8,.3]}};
  const PC=new Map(),typ=o=>{const w=o.wp&&o.wp.parent,b=o.opt,j=b.job||0;return!w?'no':b.cls===1?'bo':b.cls===2&&WPK(o)?'st':j===3?'du':'sw'},build=(o,n)=>{const g=o.f?'f':'m',ty=typ(o),k=g+n+ty;let r=PC.get(k);if(r)return r;const d=L_[g][n]||L_[g].proud||L_[g].hip,W=WA[ty==='du'?'sw':ty],w=W[d.wa]||W.rest,ws=ty==='bo'?0:1,fs=1-ws,S_=['L','R'],h=FH[d.fh],q={h:d.h,hr:d.hr,c:d.c,n:d.n,fL:d.fL,fR:d.fR,k:d.k,cu:[h.cu],sL:[0,0],sR:[0,0]};
    q['a'+S_[ws]]=w.a;q['e'+S_[ws]]=w.e;q['w'+S_[ws]]=w.w;const sp=[null,null],pl=[w.pl?1:0,w.pl?1:0];if(ty==='du'){const l=WL[d.wa]||WL.rest;q.aL=l.a;q.eL=l.e;q.wL=l.w;pl[0]=0}else{const a=h.sp==='grip'&&ty==='bo'?FH.hip:h;q['a'+S_[fs]]=a.a||[.3,-.6,.3];q['e'+S_[fs]]=a.e;if(fs)q.wR=a.f;else q.wL=a.f;q.nL=a.n;sp[fs]=a.sp||null;q.cu=[a.cu]}
@@ -86,9 +91,9 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   const c=where(M,o),C=CTX[c]||CTX.field,g=o.f?'f':'m',L=C[g];
   if(Z.et>0&&(Z.et-=dt)<=0){Z.ei++;const E=EVT[Z.ek],l=E[g];if(Z.ei<l.length){setP(M,o,Z,l[Z.ei],.8);Z.et=E.t+.8}else{Z.et=0;Z.hold=0}}
   if(Z.ev){const E=EVT[Z.ev];Z.ek=Z.ev;Z.ei=Z.ev==='win'?random()*2|0:0;setP(M,o,Z,E[g][Z.ei],Z.on?.65:.6,!Z.on);Z.et=E.t;Z.ev=null;Z.on=1;Z.ctx=c}
-  else if(!Z.on||!Z.B){Z.i=c==='field'?random()*L.length|0:0;setP(M,o,Z,L[Z.i%L.length],1.2,1);Z.on=1;Z.hold=C.t[0]+random()*C.t[1];Z.ctx=c}
+  else if(!Z.on||!Z.B){Z.i=0;setP(M,o,Z,L[Z.i%L.length],1.2,1);Z.on=1;Z.hold=C.t[0]+random()*C.t[1];Z.ctx=c}
   else if(Z.B.ty!==typ(o))setP(M,o,Z,Z.last,.7);
-  else if(!Z.fix&&!(Z.et>0)&&(c!==Z.ctx||(Z.hold-=dt)<0)){if(c!==Z.ctx)Z.i=c==='field'?random()*L.length|0:0;else Z.i++;Z.ctx=c;let n=L[Z.i%L.length];if(n===Z.last)n=L[++Z.i%L.length];setP(M,o,Z,n,1.35);Z.hold=C.t[0]+random()*C.t[1]}
+  else if(!Z.fix&&!(Z.et>0)&&(c!==Z.ctx||(Z.hold-=dt)<0)){if(c!==Z.ctx)Z.i=0;else Z.i++;Z.ctx=c;let n=L[Z.i%L.length];if(n===Z.last)n=L[++Z.i%L.length];setP(M,o,Z,n,1.35);Z.hold=C.t[0]+random()*C.t[1]}
   // 표정
   const sm_=Z.et>0?EVT[Z.ek].sm[f]:C.sm[f]*(v?mix(.35,1,V.k):1)*(abs(V.y)<1.6||M.doll?1:.3);M.smT=Z.et>0&&Z.last==='look'?.15:sm_;M.vw=1;
   if(c==='face'&&(Z.wk-=dt)<0){Z.wk=9+random()*9;Z.wv=.34}if(Z.wv>0){Z.wv-=dt;M.wk=(o.f?1:-1)*sin(PI*cl(Z.wv/.34,0,1))}else M.wk=0;
@@ -99,7 +104,9 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   // 살아 있는 느낌: 아주 느린 무게 흐름
   const w=M.sw,O=Z.out||(Z.out=F6(NP));O.set(p);O[IX.hx]+=.0045*sin(w*.61);O[IX.hz]+=.004*sin(w*.47+1);O[IX.hr]+=.010*sin(w*.61+.4);O[IX.cr]-=.013*sin(w*.61);O[IX.cy]+=.018*sin(w*.37);O[IX.nr]+=.020*sin(w*.43+2);O[IX.np]+=.012*sin(w*.53);
   // 보는 사람 쪽으로: 눈 → 고개 → 어깨
-  let y=V.y,a=abs(y);y=a>2.5?0:cl(y,-1.55,1.55)*(a>2.1?(2.5-a)/.4:1);const lk=Z.last==='look'?.0:1,k=V.k*lk;spr(Z.vy,0,y*k,4.6,dt);spr(Z.vp,0,V.p*k,4.6,dt);const vy=Z.vy[0],cy=cl(vy*.34,-.45,.45),hr0=O[IX.cy];O[IX.cy]+=cy;O[IX.hy]+=cy*.30;O[IX.ny]=cl(O[IX.ny]+vy*.80,O[IX.cy]-1.0,O[IX.cy]+1.0);O[IX.np]=cl(O[IX.np]+Z.vp[0]*.7,-.5,.55);O[IX.nr]+=-vy*.05;M.ey=cl(vy-(O[IX.ny]-p[IX.ny]*(1-k))*1,-.45,.45)*k;M.ep=cl(-V.p*.35,-.2,.2)*k;
+  let y=V.y,a=abs(y);y=a>2.5?0:cl(y,-1.55,1.55)*(a>2.1?(2.5-a)/.4:1);const lk=Z.last==='look'?.0:1,k=V.k*lk;spr(Z.vy,0,y*k,4.6,dt);spr(Z.vp,0,V.p*k,4.6,dt);const vy=Z.vy[0],cy=cl(vy*.34,-.45,.45),hr0=O[IX.cy];O[IX.cy]+=cy;O[IX.hy]+=cy*.30;O[IX.ny]=cl(O[IX.ny]+vy*.80,O[IX.cy]-1.0,O[IX.cy]+1.0);O[IX.np]=cl(O[IX.np]+Z.vp[0]*.7,-.5,.55);O[IX.nr]+=-vy*.05;if(c==='field'&&!(Z.et>0)){// 전장: 고개는 늘 가는 쪽 앞을 봄 (멀리 딴 데를 보지 않게)
+   const q=IX.ny;O[q]=cl(O[q],-.10+vy*.5,.10+vy*.5);O[IX.np]=cl(O[IX.np],.0,.14);O[IX.nr]=cl(O[IX.nr],-.05,.05);M.vw=.1}
+  M.ey=cl(vy-(O[IX.ny]-p[IX.ny]*(1-k))*1,-.45,.45)*k;M.ep=cl(-V.p*.35,-.2,.2)*k;
   FIGHT.pose(M,o,O,1);M.fu=null;const du=Z.B.ty==='du',t=du||Z.B.ty==='no'?0:cl(1-O[IX.cu],0,.94);M.cop=(M.cop||0)+(t-(M.cop||0))*min(1,dt*8);M.coe=Z.B.ty==='bo'?1:0;const fi=du||Z.B.ty==='no'?0:cl((O[IX.cu]-.62)/.36,0,1);M.cf=(M.cf||0)+(fi-(M.cf||0))*min(1,dt*8);return 8};
 
  /* ── 쓰러짐 ── 여자: 젖혀졌다 두 무릎이 꺾이고 옆으로 무너짐. 남자: 한 발 물러나 한 무릎으로 버티다 옆으로 넘어감 */

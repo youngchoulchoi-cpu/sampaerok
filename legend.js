@@ -47,7 +47,7 @@ const setN=e=>{const n={};for(const k in e){const i=e[k];if(i&&i.r===4&&i.t>=G0)
 const auraC=e=>{const n=setN(e);let c=0,b=5;for(const t in n)if(n[t][0]>b){b=n[t][0];c=+t-G0+1+32*(n[t][2]>5?2:n[t][1]>5?1:0)}return c};
 let ctx=null,wc=0,mc=0;
 Object.assign(LG,{TH,LS,NT,m:i=>GX[gOf(i)],u:k=>P.ug&&P.ug[k]||1,pre:i=>gOf(i)?GN[i.g]:RAR[i.r][0],t:codeOf,tc:i=>{const c=codeOf(i);return c?tcOf(c):null},c:i=>i&&gOf(i)?' g'+i.g:'',k:i=>{const c=codeOf(i);return c?',L'+c:''},col:i=>gOf(i)?GC_[i.g]:i.r===4?i.t>=G0?GSET[i.t].c:RAR[4][1]:RAR[i.r][1],nm:i=>gOf(i)?GN[i.g]:RWG[i.r][0],
- look:e=>e?{tw:codeOf(e.w),ta:codeOf(e.a),th:codeOf(e.h),tk:codeOf(e.k),ts:auraC(e)}:{},eq:a=>({tw:chk(a[9]),ta:chk(a[10]),th:chk(a[11]),tk:chk(a[12]),ts:chk(a[13])}),chk,
+ look:e=>e?{tw:codeOf(e.w),ta:codeOf(e.a),th:codeOf(e.h),tk:codeOf(e.k),ts:auraC(e),gs:e.w&&e.w.gs?1:0}:{},eq:a=>({tw:chk(a[9]),ta:chk(a[10]),th:chk(a[11]),tk:chk(a[12]),ts:chk(a[13]),gs:a[14]===1?1:0}),chk,
  gk:(e,s)=>{const a=e.a===4&&e.ta||0,h=e.h===4&&e.th||0,c=e.c===4&&e.ta||0;return s==='a'?a?'|L'+a:'':s==='h'?h?'|L'+h:'':s==='c'?c?'|L'+c:'':a||h||c?'|L'+[a,h,c].join():''},wk:a=>{const c=wcOf(a);return c?'|L'+c:''},keep:i=>gOf(i)>0,tcOf,setN,GX});
 const wcOf=a=>a[2]===4?a[4]!==undefined?a[4]:ctx&&ctx.tw||0:0;
 /* ── 재질: 색 번호마다 한 벌만 만들어 함께 씀. 원래 재질과 종류가 같아 셰이더가 새로 생기지 않음 ── */

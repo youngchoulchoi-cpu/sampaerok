@@ -5,7 +5,7 @@ const pwLv=(l,r)=>(l+8)*rbMul(r),pkLv=q=>(q.lv>=5||q.rb>0)&&(S.lv>=5||S.rb>0),ho
 function pkOk(q){return pkLv(q)&&!ptIn(q)&&(q.nat!==S.nat||!!S.pm||hosOn(q))}
 // 상대가 보낸 피해를 받을지: 적국이거나, 상대나 내가 무차별이거나, 내가 먼저 때린 상대
 function pkTake(o){return pkLv(o)&&!ptIn(o)&&(o.nat!==S.nat||!!(o.pv&&o.pv.pm)||!!S.pm||(P.atkd[o.peer]||0)>now)}
-function pkHurt(o,d,id){if(P.dead)return;const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);const c=R_>1.3?Math.min(d,st.hp*Math.min(1.2,.5*R_)):Math.min(d,P.cap);if(c<1)return;P.cap=Math.max(0,P.cap-c);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;hurt(c+st.def*.5,id)}
+function pkHurt(o,d,id){if(P.dead)return;const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);const c=Math.min(d,P.cap,st.hp*.14);if(c<1)return;P.cap=Math.max(0,P.cap-c);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;hurt(c+st.def*.5,id)}
 function pkGo(o){if(P.dead)return;const f=tgt!==o;tgt=o;P.chase=1;P.hunt=o.peer;path=[];dest=null;if(f)SFX.ui()}
 function pkForce(o){$('pvs').hidden=true;if(!S.pm&&o.nat===S.nat&&!hosOn(o))pkSet(1);pkGo(o)}
 function pkSet(v){S.pm=v?1:0;dirty=1;log(v?'무차별: 파티원을 뺀 모두를 공격합니다. 싸울 뜻이 없는 같은 나라 유저를 쓰러뜨리면 전공을 잃고 이름이 붉어집니다.':'전쟁: 적국만 공격합니다.');pkBtn();save()}

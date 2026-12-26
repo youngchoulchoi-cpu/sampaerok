@@ -30,7 +30,7 @@ const jV=V();function jobSlot(o,W){const j=o.opt.job,b=o.bones[j===4?'forearmL':
  o.slot2=new T.Group();b.matrixWorld.clone().invert().multiply(W).decompose(o.slot2.position,o.slot2.quaternion,o.slot2.scale);b.add(o.slot2)}
 const JG={};function jobMesh(key,fn){if(!JG[key]){const B=new GB();fn(B);JG[key]=B.build()}const g=new T.Group(),M=gmats();JG[key].forEach((q,i)=>{if(!q)return;const m=new T.Mesh(q,M[i]);m.frustumCulled=false;if(i===2)m.layers.enable(1);else m.castShadow=true;g.add(m)});return g}
 function jobGear(o,e){const j=o.opt.job,n=o.opt.n,r=Math.max(0,e.w||0),c=GCOL[n][r],H='head',ax=V(0,0,1);
- if(o.slot2){while(o.slot2.children.length)o.slot2.remove(o.slot2.children[0]);if(j===3)o.slot2.add(weapon(0,n,r,0));else o.slot2.add(jobMesh('sh'+n+r,B=>{ // 북처럼 울리는 둥근 방패: 앞이 +z
+ if(o.slot2){while(o.slot2.children.length)o.slot2.remove(o.slot2.children[0]);if(j===3)o.slot2.add(o.wp2=weapon(0,n,r,o.opt.low?0:e.e||0));else o.slot2.add(jobMesh('sh'+n+r,B=>{ // 북처럼 울리는 둥근 방패: 앞이 +z
    const R=.25+.022*r;B.add(0,lathe([[.001,.07],[R*.3,.066],[R*.62,.046],[R*.9,.012],[R,-.012]],36),c.m,H,gMx(V(),Math.PI/2));B.add(0,lathe([[R*.98,-.02],[.001,.03]],24),c.d,H,gMx(V(),Math.PI/2));for(const[k,w]of[[1,.016],[.66,.008],[.34,.009]])B.add(0,new T.TorusGeometry(R*k,w,7,40),c.t,H,gMx(V(0,0,k===1?-.012:k>.5?.044:.066)));
    const N=8+r*2;for(let i=0;i<N;i++){const a=i/N*TAU;B.add(0,SPS,c.t,H,gMx(V(Math.cos(a)*R*.82,Math.sin(a)*R*.82,.026),0,0,0,.013))}
    if(r>0)for(let i=0;i<3;i++){const a=i*TAU/3,P=[];for(let k=0;k<=8;k++){const t=k/8,q=a+t*1.7,s=R*(.36+.27*t);P.push(V(Math.cos(q)*s,Math.sin(q)*s,.062-.02*t))}B.add(r>1?2:0,gTube(P,.006+.0015*r,4),r>1?c.g:c.t,H)}
