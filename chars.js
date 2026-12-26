@@ -34,7 +34,12 @@ const softT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;c
 const GLB={},gl0=new T.GLTFLoader();let CLIPS={};
 // 공개 링크 방문자에게도 전달되도록 모델을 글자 형식(JSON)으로 담아 읽음
 const glbBuf=async n=>{const b=(await(await FGET(n+'.glb.json')).json()).b;if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b).buffer;const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
-const loadG=n=>GLB[n]||(GLB[n]=glbBuf(n).then(b=>new Promise((ok,no)=>gl0.parse(b,'',g=>{loaded++;ok(g)},no))).catch(e=>{GLB[n]=null;throw e}));
+// 남자 몸 모형에 처음부터 붙어 있던 앞 띠는 다리를 뚫으므로 허리 아래로 늘어진 부분을 덜어 냄 (앞자락은 gearfx.js 의 것 하나만 씀)
+const mTrim=(n,g)=>{if(!/^m[kcj]l?$/.test(n))return g;try{g.scene.updateMatrixWorld(true);const v=V();g.scene.traverse(P=>{if(!/^P_(base|coat)$/.test(P.name))return;P.traverse(q=>{if(!q.isSkinnedMesh||q.material.name!=='silk')return;const G=q.geometry,p=G.attributes.position,x=G.index;if(!x)return;const n=p.count,o=[],R=new Int32Array(n),K=new Map(),B=new Map(),f=i=>{while(R[i]!==i)i=R[i]=R[R[i]];return i};for(let i=0;i<n;i++){const k=p.getX(i)+','+p.getY(i)+','+p.getZ(i);K.has(k)?R[i]=K.get(k):(K.set(k,i),R[i]=i)}for(let i=0;i<x.count;i+=3){const a=f(x.getX(i));for(const b of[1,2])R[f(x.getX(i+b))]=a}
+ // 이어진 조각마다 크기를 재어, 몸 앞에만 좁게 늘어진 조각(띠)을 골라냄
+ for(let i=0;i<n;i++){v.fromBufferAttribute(p,i);q.boneTransform(i,v);v.applyMatrix4(q.matrixWorld);const a=f(i),b=B.get(a)||[0,9,9,-9];b[0]=Math.max(b[0],Math.abs(v.x));b[1]=Math.min(b[1],v.z);b[2]=Math.min(b[2],v.y);b[3]=Math.max(b[3],v.y);B.set(a,b)}
+ for(let i=0;i<x.count;i+=3){const b=B.get(f(x.getX(i)));if(!(b[0]<.17&&b[1]>.03&&b[2]<.95&&b[3]-b[2]>.12))o.push(x.getX(i),x.getX(i+1),x.getX(i+2))}if(o.length<x.count)G.setIndex(o)})})}catch(e){console.warn('앞 띠',e)}return g};
+const loadG=n=>GLB[n]||(GLB[n]=glbBuf(n).then(b=>new Promise((ok,no)=>gl0.parse(b,'',g=>{loaded++;ok(mTrim(n,g))},no))).catch(e=>{GLB[n]=null;throw e}));
 loadG('anim').catch(()=>{});
 async function loadAnim(){const g=await loadG('anim');g.animations.forEach(a=>{a.tracks=a.tracks.filter(t=>!/scale$/.test(t.name)&&!(/position$/.test(t.name)&&!/hips/.test(t.name)));CLIPS[a.name]=a})}
 // SkinnedMesh 복제
