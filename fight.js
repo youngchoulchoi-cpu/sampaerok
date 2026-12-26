@@ -1,7 +1,7 @@
 /* 전투 동작: 무기마다 준비 → 힘 싣기 → 타격 → 여운을 온몸 자세로 그림 (move.js 위에서 돌아감)
    골반이 먼저 돌고 가슴 · 어깨 · 팔 · 손목이 차례로 따라옴. 피해가 들어가는 순간과 공격 속도는 읽기만 하고 바꾸지 않음 */
 const FIGHT={on:1};
-if(typeof MOVE!=='undefined'&&MOVE.K){const{F6,qm,qcm,qv,qr,q2v,mq,nlerp,fk,kin,setW,mix,sm,cl,wr,slotOf,PA,N,CLA,UA,FA,HA,TH,SH,FT,TO}=MOVE.K,{sin,cos,abs,sqrt,atan2,acos,min,max,hypot,PI}=Math;
+if(typeof MOVE!=='undefined'&&MOVE.K){const qmc_=MOVE.K.qmc,{F6,qm,qcm,qv,qr,q2v,mq,nlerp,fk,kin,setW,mix,sm,cl,wr,slotOf,PA,N,CLA,UA,FA,HA,TH,SH,FT,TO}=MOVE.K,{sin,cos,abs,sqrt,atan2,acos,min,max,hypot,PI}=Math;
  const q0=F6(4),q1=F6(4),q2=F6(4),q3=F6(4),qH=F6(4),qC=F6(4),qN=F6(4),v0=F6(3),v1=F6(3),v2=F6(3),v3=F6(3);
  /* ── 자세를 이루는 값들 (이름 → 자리) ── 옆(x)은 그 팔다리의 바깥쪽이 +, 팔 길이는 1 */
  const KEY=['hx','hz','hd','hy','hr','hp','cy','cr','cp','ny','nr','np','sLu','sLf','sRu','sRf','fLx','fLz','fLl','fLo','fRx','fRz','fRl','fRo','aLx','aLy','aLz','eLx','eLy','eLz','aRx','aRy','aRz','eRx','eRy','eRz','wRx','wRy','wRz','wLx','wLy','wLz','nLx','nLy','nLz','cu','kL','kR','uL','uR'],NP=KEY.length,IX={};KEY.forEach((k,i)=>IX[k]=i);
@@ -203,17 +203,17 @@ if(typeof MOVE!=='undefined'&&MOVE.K){const{F6,qm,qcm,qv,qr,q2v,mq,nlerp,fk,kin,
   kin(M,4);for(let j=0;j<4;j++)q2[j]=qC[j];nlerp(q2,0,qN,0,.5);qm(q1,0,q2,0,w,16);setW(M,4,q1);kin(M,5);qm(q1,0,qN,0,w,20);setW(M,5,q1);
   const job=o.opt.job,bow=o.opt.cls===1;for(let e=0;e<2;e++){const s=e?-1:1,c=CLA[e],up=p[e?I.sRu:I.sLu],fw=p[e?I.sRf:I.sLf];kin(M,c);qr(q0,0,-s*fw,s*up);qm(q2,0,qC,0,q0,0);qm(q1,0,q2,0,w,c*4);setW(M,c,q1);kin(M,UA[e]);
    if(RK.on){const k=e*6,A3=UA[e]*3,Y=X[13]-RK.y;limb(M,f,UA[e],FA[e],HA[e],RK.X[k],RK.X[k+1]+Y,RK.X[k+2],RK.X[k+3]-(X[A3]+RK.X[k])/2,RK.X[k+4]+Y-(X[A3+1]+RK.X[k+1]+Y)/2,RK.X[k+5]-(X[A3+2]+RK.X[k+2])/2,f.a1,f.a2);if(!e)bowH(M,o,f,.12*cos(o.tw||0),1,-.12*sin(o.tw||0),sin(o.tw||0),cos(o.tw||0));else{for(let j=0;j<4;j++)q1[j]=RK.W[e*4+j];setW(M,HA[e],q1)}continue}
-   const a=e?I.aRx:I.aLx,b=e?I.eRx:I.eLx;qv(v1,0,qC,0,p[a]*s*f.arm,p[a+1]*f.arm,p[a+2]*f.arm);qv(v2,0,qC,0,p[b]*s,p[b+1],p[b+2]);limb(M,f,UA[e],FA[e],HA[e],X[UA[e]*3]+v1[0],X[UA[e]*3+1]+v1[1],X[UA[e]*3+2]+v1[2],v2[0],v2[1],v2[2],f.a1,f.a2);
-   const d=e?I.wRx:I.wLx;qv(v3,0,qC,0,p[d]*s,p[d+1],p[d+2]);const wp=e?!bow:bow||job===3;if(bow&&!e){const A3=UA[0]*3,H3=HA[0]*3;bowH(M,o,f,v3[0],v3[1],v3[2],X[H3]-X[A3],X[H3+2]-X[A3+2]+.12)}else if(wp&&slotOf(o,job===3&&!e?1:0))hold(M,o,f,e,job===3&&!e?1:0,v3[0],v3[1],v3[2]);else{const n=I.nLx;qv(v1,0,qC,0,p[n]*s,p[n+1],p[n+2]);open_(M,f,e,v3[0],v3[1],v3[2],v1[0],v1[1],v1[2])}}
+   const a=e?I.aRx:I.aLx,b=e?I.eRx:I.eLx;qv(v1,0,qC,0,p[a]*s*f.arm,p[a+1]*f.arm,p[a+2]*f.arm);qv(v2,0,qC,0,p[b]*s,p[b+1],p[b+2]);if(FIGHT.hook)FIGHT.hook(M,f,e,v1,v2,qC,qH,qN);limb(M,f,UA[e],FA[e],HA[e],X[UA[e]*3]+v1[0],X[UA[e]*3+1]+v1[1],X[UA[e]*3+2]+v1[2],v2[0],v2[1],v2[2],f.a1,f.a2);
+   const d=e?I.wRx:I.wLx;qv(v3,0,qC,0,p[d]*s,p[d+1],p[d+2]);if(FIGHT.hookW)FIGHT.hookW(M,o,e,v3);const wp=e?!bow:bow||job===3;if(bow&&!e){const A3=UA[0]*3,H3=HA[0]*3;bowH(M,o,f,v3[0],v3[1],v3[2],X[H3]-X[A3],X[H3+2]-X[A3+2]+.12)}else if(wp&&slotOf(o,job===3&&!e?1:0))hold(M,o,f,e,job===3&&!e?1:0,v3[0],v3[1],v3[2]);else{const n=I.nLx;qv(v1,0,qC,0,p[n]*s,p[n+1],p[n+2]);open_(M,f,e,v3[0],v3[1],v3[2],v1[0],v1[1],v1[2])}}
   if(lb)for(let e=0;e<2;e++){const s=e?-1:1,k=e?I.fRx:I.fLx,out=s*p[k+3],li=p[k+2];kin(M,TH[e]);eul(q2,out,0,li*7);qm(q3,0,q2,0,w,FT[e]*4);const t=f.tb[e];qv(v1,0,q2,0,t[0],t[1],t[2]);const kn=p[e?I.kR:I.kL],bx=s*p[k]*sx,bz=.02+p[k+1]*sx,by=M.gb+p[e?I.uR:I.uL];
-   const co=cos(out),so=sin(out);limb(M,f,TH[e],SH[e],FT[e],bx-v1[0],by-v1[1],bz-v1[2],s*kn*co+so*.6,.05,co*.9,f.l1,f.l2);for(let j=0;j<4;j++)q1[j]=q3[j];setW(M,FT[e],q1);kin(M,TO[e])}
+   const co=cos(out),so=sin(out);const kd=FIGHT.kd||0;limb(M,f,TH[e],SH[e],FT[e],bx-v1[0],by-v1[1],bz-v1[2],s*kn*co+so*.6,.05-kd,co*(.9-kd*.75),f.l1,f.l2);for(let j=0;j<4;j++)q1[j]=q3[j];if(FIGHT.fr>0){qmc_(q2,0,W,SH[e]*4,w,SH[e]*4);qm(q0,0,q2,0,w,FT[e]*4);nlerp(q1,0,q0,0,FIGHT.fr)}setW(M,FT[e],q1);kin(M,TO[e])}
   return p};
 
  /* ── 시간에 따른 값: 부분마다 다른 시각을 읽어 채찍처럼 이어짐 ── */
  const out=F6(NP),at=(K,t,o)=>{const n=K.length;for(let i=0;i<NP;i++){const x=t-LAG[i];let k=0;while(k<n-2&&K[k+1].t<=x)k++;const a=K[k],b=K[k+1],h=b.t-a.t,u=cl((x-a.t)/h,0,1),p0=K[k?k-1:0],p1=K[k+2<n?k+2:n-1],va=a.a[i],vb=b.a[i];const ma=k?((vb-p0.a[i])/(b.t-p0.t))*h:0,mb=k+2<n?((p1.a[i]-va)/(p1.t-a.t))*h:0;
    // 넘치지 않는 곡선 (자세가 벽을 뚫고 되튀지 않게)
    const dv=vb-va,lim=v=>dv===0?0:cl(v/dv,0,2.6)*dv,m0=lim(ma),m1=lim(mb),u2=u*u,u3=u2*u;o[i]=va*(2*u3-3*u2+1)+m0*(u3-2*u2+u)+vb*(-2*u3+3*u2)+m1*(u3-u2)}return o};
- FIGHT.A=A;FIGHT.def=def;FIGHT.pose=pose;FIGHT.at=at;FIGHT.G0=G0;FIGHT.IX=IX;
+ FIGHT.A=A;FIGHT.def=def;FIGHT.pose=pose;FIGHT.at=at;FIGHT.G0=G0;FIGHT.IX=IX;FIGHT.mk=mk;FIGHT.GRP=GRP;FIGHT.KEY=KEY;FIGHT.PF=PF;
 
  /* ── 언제 어떤 동작을 ── */
  const cyc=(M,n)=>M.fc=(M.fc||0)%n+1,go=(M,n,k=1)=>{if(!A[n])return;M.fn=n;M.ft=0;M.fk=k};FIGHT.go=(o,n)=>o&&o.mvm&&go(o.mvm,n);
