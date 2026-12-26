@@ -56,7 +56,7 @@
  ob($('xp'),()=>{const v=val($('xp'));if(v===xv)return;const n=performance.now();if(xv>=0&&v>xv&&n-xt>900){xt=n;X.classList.remove('up');void X.offsetWidth;X.classList.add('up')}xv=v;pc(X.firstChild,v)});
  for(const q of['hpt','mpt'])new MutationObserver(()=>{const e=$(q),n=e.textContent.length,c=n>20?'k2':n>15?'k1':'';if(e.className!==c)e.className=c}).observe($(q),{childList:true,characterData:true,subtree:true});
  // 탄 갯수: 줄여 쓰지 않고 한 줄에 맞춤
- setInterval(()=>{const e=$('ss');if(!started||!S||!e||!e.lastChild)return;const t=fmt(S.shot),q=e.lastChild,c=t.length>9?'w3':t.length>8?'w2':t.length>6?'w1':'';if(q.textContent!==t)q.textContent=t;if(q.className!==c)q.className=c},250);
+
  /* 탑 */
  const ring=(a,b)=>{let t='';for(let i=0;i<24;i++){const g=i*15;t+=`<path d="M50 ${i%3?5:2.5}l${i%3?1.3:2.4} ${i%3?5:8}h-${i%3?2.6:4.8}z" transform="rotate(${g} 50 50)" fill="${i%3?b:a}"/>`}return t};
  const MD=`<svg viewBox="0 0 100 100"><defs><radialGradient id="tg1"><stop offset="0" stop-color="#6a2ab8"/><stop offset=".72" stop-color="#241046"/><stop offset="1" stop-color="#0c0618"/></radialGradient><linearGradient id="tg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cc"/><stop offset=".4" stop-color="#c98a30"/><stop offset=".6" stop-color="#7a4a14"/><stop offset="1" stop-color="#ffe6a0"/></linearGradient></defs><g class="rg">${ring('#ffe09a','#b98232')}</g><circle cx="50" cy="50" r="37" fill="url(#tg1)" stroke="url(#tg2)" stroke-width="5"/><circle cx="50" cy="50" r="32" fill="none" stroke="#ffdf9a66"/><g fill="#d9a8ff" opacity=".28"><path d="M50 19l5 7h-10z"/>${[0,1,2,3].map(i=>`<path d="M${36-i*2.5} ${37+i*10}q6-2 8-8h12q2 6 8 8l${i*2.5} 0v3h-${28+i*5}z"/><path d="M${43-i*1.5} ${40+i*10}h${14+i*3}v5h-${14+i*3}z"/>`).join('')}</g></svg>`;

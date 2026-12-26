@@ -62,13 +62,13 @@ const GET={
  l:()=>gear(4),h:()=>gear(3),m:()=>gear(2),r1:()=>runeC(runeRoll(M.max(S.lv,10),0)),r2:()=>runeC(runeRoll(M.max(S.lv,10),3)),
  tk:()=>{S.rtk=fl(S.rtk,999)+1;return{u:'sk_tick',r:3,n:'토벌 초기화권',d:`보유 ${S.rtk}장`}},bk:()=>{S.sp++;return{u:'rw_book',r:3,n:'무공 비급',d:'기술 점수 1'}},ch:()=>{const o=sk();o.c++;return{u:'sk_charm',r:3,n:'축복 부적',d:`보유 ${o.c}장`}},
  fd:()=>{const id=S.mt;if(id&&MT[id]&&(S.mounts||[]).includes(id)&&(S.mlv[id]||1)<MLX[MT[id].r]){S.mlv[id]=(S.mlv[id]||1)+1;return{u:'sk_feed',r:2,n:'탈것 별식',d:`${MT[id].n} ${S.mlv[id]}단계`}}const g=D(1.5);S.gold+=g;return{u:'sk_feed',r:2,n:'탈것 별식',d:`${big(g)}냥으로 바꿈`}},
- sc:()=>{S.fn.bl=M.max(Date.now(),S.fn.bl||0)+6e5;return{u:'sk_scroll',r:2,n:'깨달음 두루마리',d:'10분 경험치 +50%'}},po:()=>{if(M.random()<.5){S.pot+=20;return{u:'rw_pot',r:1,n:'회복약',d:'20개'}}S.shot+=500;return{u:shMg()?'rw_shotm':'rw_shot',r:1,n:shN(),d:'500개'}},
+ sc:()=>{S.fn.bl=M.max(Date.now(),S.fn.bl||0)+6e5;return{u:'sk_scroll',r:2,n:'깨달음 두루마리',d:'10분 경험치 +50%'}},po:()=>{if(M.random()<.5){S.pot+=20;return{u:'rw_pot',r:1,n:'회복약',d:'20개'}}LG.ore&&LG.ore(2);return{u:'lg_ore',r:1,n:'신옥',d:'2개'}},
  co:()=>{const l=Object.keys(COS).filter(k=>COS[k][1]<=2e7&&'tgam'.includes(k[0])&&!sk().o.includes(k));if(!l.length)return GET.l();const k=l[M.floor(rnd(l.length))],c=COS[k];sk().o.push(k);sk().w[k[0]]=k;SINK.worn();hN();dirty=1;return{cos:k,r:4,n:c[2],d:CG[k[0]][0]}},
  dr:()=>{const i=drillT();if(!i)return null;(i.k=i.k||[]).push(0);return{u:'sk_drill',r:3,n:'소켓 송곳',d:`${i.n}에 소켓 1개`}}};
 const drillT=()=>EQP.map(k=>S.eq[k]).find(i=>i&&i.rw===undefined&&(i.k||[]).length<SKM[i.s]);
 const SG_=['','w','hagblk','nerc'],gear=(r,lv,s)=>{const z=SG_[sk().d.z];const i=mkItem(M.min(MAXLV,lv||S.lv+2),r,s||(z?z[M.floor(rnd(z.length))]:undefined));return give_(i)},give_=i=>{const w=eqCmp(i),up=M.round(pw(i)-pw(w));addItem(i);return{i,r:i.r,n:i.n,d:`${SLOT[i.s][0]} · 힘 ${fmt(i.p)}`,up}},runeC=k=>{runeGet(k,1);return{k,r:M.min(4,rnT(k)+1),n:`룬 「${RN[k][0]}」`,d:RN[k][1]}};
 /* ── 기원 ── 확률은 화면에 그대로 적음 */
-const PR=[['l',2,'전설 장비',4],['h',9,'영웅 장비',3],['m',18,'명장 장비',2],['r2',5,'귀한 룬',3],['r1',21,'룬',1],['tk',4,'토벌 초기화권',3],['bk',8,'무공 비급',3],['ch',6,'축복 부적',3],['fd',5,'탈것 별식',2],['sc',9,'깨달음 두루마리',2],['po',12,'회복약·정령탄',1],['co',1,'치장 (모두 가지면 전설 장비)',4]],PITY=60;
+const PR=[['l',2,'전설 장비',4],['h',9,'영웅 장비',3],['m',18,'명장 장비',2],['r2',5,'귀한 룬',3],['r1',21,'룬',1],['tk',4,'토벌 초기화권',3],['bk',8,'무공 비급',3],['ch',6,'축복 부적',3],['fd',5,'탈것 별식',2],['sc',9,'깨달음 두루마리',2],['po',12,'회복약·신옥',1],['co',1,'치장 (모두 가지면 전설 장비)',4]],PITY=60;
 const drawC=n=>n>1?D(9):D(1),freeD=()=>S.lv>=3&&sk().d.f!==day();
 const draw1=()=>{const d=sk().d;d.n++;d.p++;d.h++;let k='';if(d.p>=PITY)k='l';else{let x=M.random()*100;for(const q of PR)if((x-=q[1])<0){k=q[0];break}k=k||'po';if(d.h>=10&&!'lh'.includes(k))k='h'}const r=GET[k]();if(r.r>=4&&r.i)d.p=0,d.h=0;else if(k==='h')d.h=0;return r};
 function draw(n,free){if(RV.on)return;const o=sk();if(free){if(!freeD())return;o.d.f=day()}else if(!pay(drawC(n)))return;const l=quiet(()=>Array.from({length:n},draw1));calc();SFX.coin();save();hud();reveal(l,n)}

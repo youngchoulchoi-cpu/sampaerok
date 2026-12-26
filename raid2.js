@@ -309,7 +309,7 @@ const tkUse=i=>{if(!S||RD.on)return false;const D=RAID[i];if(!D||!rdOpen(i)||!rd
 /* 사냥 중 초기화권: 실제로 싸운 시간에 비례. 약 25분에 한 장, 40분이면 반드시 */
 let hkT=0;{const s0=slay;slay=(m,cr)=>{s0(m,cr);if(!m||m.boss||m.peer||m.raid||m.tw||m.sg||m.ai||m.stone||RD.on||PV.on||TW.on||P.x>400||S.lv<8)return;const t=now_(),d=cl((t-hkT)/1000,.2,12);hkT=t;S.rpt=(S.rpt||0)+d;const e=m.elite||m.rv||/정예|광폭/.test(m.n||'')?4:m.hd?1.6:1;if(rnd()<d/2300*e||S.rpt>=2400)tkGet(1,'사냥')};
  const w0=bossWin;bossWin=b=>{const n=S.boss;w0(b);if(!b.raid&&S.boss>n&&rnd()<.4)later(()=>tkGet(1,b.n),1.6)};
- RWP.tkt=tkImg;const q0=qCards;qCards=g=>{const l=q0(g);if(S.lv>=10&&rnd()<[.05,.1,.22,.4][g]){const k=l.findIndex(c=>c.k==='pot'||c.k==='gold'||c.k==='shot'||c.k==='shotm');l[k<0?2:k]={k:'tkt',r:3,c:RWG[3][1],n:'토벌 초기화권',d:'1장',f:()=>{S.rtk=M.min(999,(S.rtk||0)+1)}}}return l}}
+ RWP.tkt=tkImg;const q0=qCards;qCards=g=>{const l=q0(g);if(S.lv>=10&&rnd()<[.05,.1,.22,.4][g]){const k=l.findIndex(c=>c.k==='pot'||c.k==='gold'||c.k==='ore');l[k<0?2:k]={k:'tkt',r:3,c:RWG[3][1],n:'토벌 초기화권',d:'1장',f:()=>{S.rtk=M.min(999,(S.rtk||0)+1)}}}return l}}
 /* ── 필드 보스: 레벨에 맞게 더 튼튼하고 아프게. 최대 체력은 모두에게 같은 값 ── */
 const FH=[400,400,420,440];for(const l of[FB,BS])l.forEach((b,i)=>{if(b.raid)return;b.hp=b.mx=M.round(DPS(b.lv)*(FH[b.id]||420));b.bl=b.lv;b.ba=M.round(.25*HPr(b.lv)+.5*DFr(b.lv));b.atk=b.ba});
 // 피해 환산: 내 레벨의 기준 공격력과 우두머리 레벨의 기준 공격력의 비율 (bF가 읽는 lv0을 거꾸로 구함)

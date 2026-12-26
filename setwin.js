@@ -15,7 +15,7 @@ acc:()=>{const on=ACT.on&&ACT.t,w=ACT.on?(on?`${esc(ACT.u)} 님으로 접속 중
 inf:()=>{const v=typeof UPD!=='undefined'&&UPD.v||'',t=/^\d{12}$/.test(v)?`${+v.slice(2,4)}월 ${+v.slice(4,6)}일 ${v.slice(6,8)}:${v.slice(8,10)}에 만든 버전`:'';
  return box('버전',(v?go('upchk','','업데이트 확인',t):'<div class="stl"><small>자동으로 최신 버전을 받습니다</small></div>'))
  +box('나라 사이의 싸움','<p class="nt">다른 나라 유저와는 서로 5레벨 이상일 때, 각자의 본성 밖에서 싸울 수 있습니다.</p>')
- +box('PC 조작','<dl class="stk">'+[['WASD','이동'],['스페이스','공격'],['1~4','기술'],['E','궁극기'],['Shift','회피'],['Q','회복약'],['T','정령탄·마정탄'],['F','자동사냥'],['C','시점 전환'],['N','파티'],['휠, + −','확대·축소']].map(([k,d])=>`<div><dt>${k}</dt><dd>${d}</dd></div>`).join('')+'</dl>')
+ +box('PC 조작','<dl class="stk">'+[['WASD','이동'],['스페이스','공격'],['1~4','기술'],['E','궁극기'],['Shift','회피'],['Q','회복약'],['F','자동사냥'],['C','시점 전환'],['N','파티'],['휠, + −','확대·축소']].map(([k,d])=>`<div><dt>${k}</dt><dd>${d}</dd></div>`).join('')+'</dl>')
  +`<details class="stx"><summary>음원과 모형 출처</summary><p class="nt">${CRED}</p></details>`}};
 const s=document.createElement('style');s.textContent=`.stt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 12px;padding:4px;border-radius:12px;background:#0009;box-shadow:inset 0 0 0 1px #b98d4566;position:sticky;top:0;z-index:3}
 #sheet .stt>button{min-width:0!important;min-height:42px!important;margin:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:#cfd6e6!important;font:800 15px/1 var(--se)!important;clip-path:none!important}
