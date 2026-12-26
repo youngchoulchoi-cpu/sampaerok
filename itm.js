@@ -58,7 +58,7 @@ iconArt=(o,set,r,en=0,th=0)=>{const t0=performance.now(),p=pic(o,set,th),[c,x]=c
 {let w0=0,u=0,on=0;const ic0=icon,BQ=new Map(),mk=(k,i)=>icons[k]=iconArt({itm:i,k},null,i.r,i.e||0,LG.t(i)).toDataURL('image/webp',.9),
  // 밀린 것은 모형 찍기 줄과 따로, 짧게 끊어서 처리. 싸우는 중에는 천천히
  pump=async()=>{on=1;try{while(BQ.size){const t=performance.now();do{const e=BQ.entries().next().value;if(!e)break;const[k,[i,n,c]]=e;BQ.delete(k);if(icons[k])continue;await load('it_cell');if(!await load('it_'+i.s)){FB.set(k,i);ic0(i,n,c);continue}
-   try{mk(k,i);document.querySelectorAll(`img[data-i="${k}"]`).forEach(e=>{e.src=icons[k];e.style.opacity=1})}catch{icons[k]=' '}}while(performance.now()-t<(sheet?12:6));await new Promise(r=>setTimeout(r,started&&!sheet?180:24))}}finally{on=0}};
+   try{if(typeof TRB!=='undefined')icons[k]=await TRB.url(iconArt({itm:i,k},null,i.r,i.e||0,LG.t(i)));else mk(k,i);document.querySelectorAll(`img[data-i="${k}"]`).forEach(e=>{e.src=icons[k];e.style.opacity=1})}catch{icons[k]=' '}}while(performance.now()-t<(sheet?12:6));await new Promise(r=>setTimeout(r,started&&!sheet?180:24))}}finally{on=0}};
  icon=(i,n=S.nat,c=S.cls)=>{const k=ikey(i,n,c);if(icons[k])return icons[k];if(!ITM.on||!BK.has(i.s))return ic0(i,n,c);load('it_cell');load('it_'+i.s);const a=A['it_'+i.s],t=performance.now();if(t-w0>60){w0=t;u=0}
   if(a.ok&&A.it_cell.ok&&u<16){const r=mk(k,i);u+=performance.now()-t;return r}if(!FB.has(k)&&!BQ.has(k)){BQ.set(k,[{...i},n,c]);if(!on)pump()}return''}}
 /* ── 칸 테두리와 보상 카드 뒤 무늬 ── */

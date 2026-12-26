@@ -8,4 +8,4 @@
    const[p,r]=k===1?[[.02,y-.02,zb-.02-big],[0,Math.PI,.62]]:k===2?[[-.12,y-.12,zb-.01-big],[0,0,.52]]:[[-.255,y+.3,zb-big],[.06,Math.PI*.5,0]];
    if(k===0)W.makeRotationFromEuler(new T.Euler(.06,0,-2.5)).multiply(new T.Matrix4().makeRotationY(Math.PI/2));else W.makeRotationFromEuler(new T.Euler(...r));W.setPosition(...p);inv.clone().multiply(W).decompose(q.position,q.quaternion,q.scale);o.bones.spine003.add(q)}
   o.slot.remove(w);o.bkg.add(w)};
- const p0=player;player=dt=>{p0(dt);if(P.m)put(P.m,!!P.mt&&!!P.hs);for(const o of peers.values())if(o.m)put(o.m,!!o.hs)}}
+ const p0=player;player=dt=>{p0(dt);if(P.m)put(P.m,!!P.mt&&!!P.hs&&!(P.m.rfw>now));for(const o of peers.values())if(o.m)put(o.m,!!o.hs&&!(o.m.rfw>now))}}
