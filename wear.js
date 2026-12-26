@@ -9,7 +9,7 @@ const WEAR=(()=>{const W={on:true,err:0};
  LO=['pump','strap','thigh','pump','knee','strap','pump','knee','thigh','strap','pump','thigh','strap'],SO=['base','corset','offsh','gown','base','halterwrap','armorwrap','halter','corset','offmini','armorgown'];
  W.auto=(opt,e)=>{const n=Math.max(0,'kcj'.indexOf(opt.n)),j=opt.job||opt.cls||0,a=(e.a===undefined?-1:e.a)+1,t=a===5&&e.ta||0;return[LO[(n*5+j*3+a*4+t*2)%13],opt.low?'base':SO[(n+j*3+a*5+t*2)%11]]};
  const own=new Map();let force=null;W.set=(o,leg,suit)=>{own.set(o.g,[leg,suit]);dress(o,o.opt.eq)};W.force=(leg,suit)=>{force=leg||suit?[leg,suit]:null};
- const choose=(opt,e,g)=>{const a=W.auto(opt,e),f=g&&own.get(g)||opt.wr||force||a,k=LEG[f[0]]?f[0]:a[0],s=SUIT[f[1]]?f[1]:a[1],br=opt.low?0:e.b===undefined||e.b<2?0:e.b,L=LEG[k],U=SUIT[s],P=[L.s,...L.x];if(opt.low){if(L.b)P.push(L.b>.6?'bs4':'bs7')}else{if(L.s==='sh1')P.push('toe');if(br)P.push('shg1');if(br>2)P.push('shg2');if(U.t)P.push(...U.t);if(U.k)P.push(U.k);if(U.k==='skD')P.push('skE')}return{k:[k,s,br].join('.'),L,U,P}};
+ const choose=(opt,e,g)=>{const hv=typeof WHV!=='undefined'?WHV.pick(opt,e):null,a=W.auto(opt,e),f=g&&own.get(g)||opt.wr||force||a,k=hv?WHV.leg(hv):LEG[f[0]]?f[0]:a[0],s=SUIT[f[1]]?f[1]:a[1],br=opt.low?0:e.b===undefined||e.b<2?0:e.b,L=LEG[k],U=hv&&WHV.ready(hv)?{}:SUIT[s],P=[L.s,...L.x];if(opt.low){if(L.b)P.push(L.b>.6?'bs4':'bs7')}else{if(L.s==='sh1')P.push('toe');if(br)P.push('shg1');if(br>2)P.push('shg2');if(U.t)P.push(...U.t);if(U.k)P.push(U.k);if(U.k==='skD')P.push('skE')}return{k:[k,hv?'h'+hv:s,br].join('.'),L,U,P,hv}};
  /* 부품 파일: 차림에 드는 것만 받음 */
  const FOF={toe:'la',sh0:'la',sh1:'la',leg4:'lb',leg7:'lb',shg1:'lg',shg2:'lg',tpB:'tb',nkB:'tb',tpC:'tc',tpD:'td',skB:'sb',skC:'sc',skD:'sd',skE:'sd'},fOf=(p,low)=>low?'legl':FOF[p],LIB=W.LIB={},WAIT={};
  const bin=(s,C)=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return new C(u.buffer)};
@@ -63,6 +63,7 @@ if(vLp.y<.92){float y=vLp.y,yw=max(fwidth(y),1e-5),sx=vLp.x<0.?-1.:1.;vec3 ln=no
    if(E_){q.uniforms.lgT={value:new T.Vector4(S_[0],S_[12],S_[13],S_[14])};q.uniforms.lgE={value:new T.Vector4(...E_)};q.vertexShader='varying vec3 vLp;uniform vec4 lgT;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position*lgT.x+lgT.yzw;');f=f.replace('#include <common>','#include <common>\nvarying vec3 vLp;uniform vec4 lgE;').replace('#include <map_fragment>',CUT+'#include <map_fragment>')}
    q.fragmentShader=f};
   m.customProgramCacheKey=()=>k0+'|cl5'+kind+(E_?'c':'');CM.set(key,m);base.addEventListener('dispose',()=>{m.dispose();CM.delete(key)});return m};
+ W.SH=SH;
  /* 신발 색: 치마 비단 색을 따라감. 구두·샌들은 치마와 같은 색을 한 톤 깊게 한 에나멜, 롱부츠는 같은 색의 짙은 가죽. 장갑도 같은 빛으로 맞춤 */
  const SM_=new Map(),tone=(n,rar,e,mob)=>{const q=rar===4&&e.ta&&!mob&&LG.tcOf?LG.tcOf(e.ta):null,s=q?null:mat('silk',n,1,rar,mob,e.ta),g=!q&&!mob&&GTN[n]&&GTN[n][rar]&&GTN[n][rar][2],c=q?(q.s&&q.s.isColor?q.s.clone():HEXC(q.s)):g?HEXC(g):s.color.clone(),h={};c.getHSL(h);return h},shoeC=(n,rar,e,mob,b)=>{const h=tone(n,rar,e,mob),gr=h.s<.10,c=new T.Color();if(b)return c.setHSL(h.h,gr?h.s:clamp(h.s*1.05,.42,.88),clamp(h.l*.34,.022,.085));return c.setHSL(h.h,gr?h.s:clamp(h.s*1.12,.5,.95),clamp(h.l*.78,.055,.34))},
   shoeM=(n,rar,e,mob,b)=>{const c=shoeC(n,rar,e,mob,b),k=[c.getHex(),b?1:0].join();let m=SM_.get(k);if(m)return m;m=mat('boot',n,1,rar,mob,e.ta).clone();m.map=null;m.color=c;m.vertexColors=true;m.side=T.DoubleSide;m.envMapIntensity=1.35;m.userData={ro:b?.30:.20};SM_.set(k,m);return m};
@@ -73,6 +74,8 @@ if(vLp.y<.92){float y=vLp.y,yw=max(fwidth(y),1e-5),sx=vLp.x<0.?-1.:1.;vec3 ln=no
   for(const p of c.P){const g=attach(o,p);if(!g)continue;g.visible=true;g.traverse(q=>{if(q.isSkinnedMesh)q.material=p==='toe'?sk:q.userData.mt==='sheer'?SH(mat('silk',o.opt.n,1,rar,o.opt.mob,e.ta),'sheer'):mat(q.userData.mt,o.opt.n,1,rar,o.opt.mob,e.ta)})}
   const sk_=c.U.k&&ok(c.U.k)?c.U.k:'skA';c.ls=sk_==='skA'&&o.opt.n==='j'; // 부상의 기본 치마는 속옷과 같은 가죽이라 가려진 곳을 잘라 내지 않음
   c.E=sk_==='skA'?{k:[.822,.985,0,0],c:[.822,.985,1.5708,2],j:[.822,.985,-2.133,1]}[o.opt.n]||[9,0,0,0]:sk_==='skB'?[.822,.985,-.942,1]:sk_==='skD'?[.822,.985,0,0]:[.822,.985,0,0];
+  // 신화·천명: 몸에서 떠낸 한 벌로 갈아입힘 (wheav.js)
+  if(c.hv){if(WHV.ready(c.hv)){for(const k of['coat','armor1','armor2','nkA','skA'])if(Q[k])Q[k].visible=false;WHV.wear(o,c.hv,skinOf(o),e);c.E=[9,0,0,0];c.ls=false}else WHV.load(c.hv).then(()=>{if(o.opt.eq&&!o.pooled)dress(o,o.opt.eq)}).catch(()=>{W.err++})}
   // 코르셋을 입으면 장갑·구두·속옷을 같은 가죽으로 맞춤 (한 벌처럼 보이고 그리는 횟수도 줄어듦)
   if(!low&&c.U.t&&c.U.t[0]==='tpB'&&c.U.t.every(ok)){const lm=mat('leather',o.opt.n,1,rar,o.opt.mob,e.ta);for(const k in Q)if(Q[k].visible)Q[k].traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt==='cloth'&&k==='base')q.material=lm})}
   if(!o.opt.mob){c.bm=shoeM(o.opt.n,rar,e,0,c.L.b);c.bc=c.bm.color;for(const k in Q)if(Q[k].visible)Q[k].traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt==='boot')q.material=c.bm})}
