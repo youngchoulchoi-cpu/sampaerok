@@ -12,7 +12,7 @@ const TB={L:/*L*/{0:72.7273,1:78.0,2:78.0,3:78.0,4:77.7273,5:77.5,6:78.0952,7:77
  const pick=s=>{let g=s;if(s==='h'){g=TB.lastH?'n':'e';TB.lastH=TB.lastH?0:1;if(Math.random()<.25)g=g==='n'?'e':'n'}return draw(g)||draw(s==='b'?'e':'n')||draw('n')};
  const sit=f=>f>0&&f%5===0?'b':f>50?'h':'n';
  const load=k=>TB.buf.has(k)?Promise.resolve(TB.buf.get(k)):TB.ing[k]||(TB.ing[k]=(async()=>{try{let r;for(let i=0;;i++){try{r=await fetch(k.slice(2)+'.mp3'+(i?'?r='+i:''));if(!r.ok)throw Error(r.status);break}catch(e){if(i>=2)throw e;await new Promise(q=>setTimeout(q,400*(i+1)))}}
-   const b=await AC.decodeAudioData(await r.arrayBuffer());b.tb=k;if(TB.on&&(k===TB.k||k===TB.nx)){TB.buf.set(k,b);if(TB.buf.size>2)tidy()}TB.err=0;return b}
+   const b=await AC.decodeAudioData(await r.arrayBuffer());b.tb=k;if(TB.on&&(k===TB.k||k===TB.nx)){TB.buf.set(k,b);if(TB.buf.size>(MEM.lv?1:2))tidy()}TB.err=0;return b}
   catch(e){TB.bad[k]=T_()+90;if(TB.nx===k)TB.nx='';if(++TB.err>=3){TB.off=T_()+60;TB.err=0}throw e}finally{delete TB.ing[k]}})());
  const tidy=()=>{for(const k of TB.buf.keys())if(k!==TB.k&&k!==TB.nx)TB.buf.delete(k)};
  const t0=track;track=k=>ours(k)?load(k):t0(k);
@@ -35,7 +35,7 @@ const TB={L:/*L*/{0:72.7273,1:78.0,2:78.0,3:78.0,4:77.7273,5:77.5,6:78.0952,7:77
   // 다음 곡 미리 받기: 다음 층이 우두머리면 우두머리 곡으로
   if(TB.ch&&on&&s===TB.s)TB.ch=0;
   if(on&&age>5){const w=TB.f%5===4&&L-age>14?'b':sit(TB.f)==='b'?(TB.f>50?'h':'n'):s;if(!TB.nx||!ok(TB.nx)||TB.ns!==w){const back=TB.nx&&TB.bag[TB.ns==='h'?(TB.G.e.map(NM).includes(TB.nx)?'e':'n'):TB.ns];if(back&&ok(TB.nx)&&!back.includes(TB.nx))back.unshift(TB.nx);TB.nx=pick(w);TB.ns=w;tidy();if(TB.nx)load(TB.nx).catch(()=>{})}
-   if(TB.buf.size>2)tidy()}
+   if(TB.buf.size>(MEM.lv?1:2))tidy()}
   const m=music.cur;if(m&&m.tb&&t-(TB.vt||0)>.3){TB.vt=t;if(age>1)m.g.gain.setTargetAtTime(TB.lv(),AC.currentTime,.6)}
   mWant=TB.k}
  // 다른 앱에 다녀오면: 나가 있는 동안 곡을 멈춰 두었다가 멈춘 자리부터 이어 틂. 브라우저가 막으면 첫 손길에 켬

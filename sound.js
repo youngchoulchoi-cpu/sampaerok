@@ -40,7 +40,7 @@ function drum(at,v,to){tone(96,41,.38,v*.85,'sine',at,1,.002,to);nz(900,120,.07,
 const tick2=(at,v)=>nz(3800,2600,.035,v*.16,2,'bandpass',at,0,.001,mus);
 // 직접 작곡한 음악: 나라마다 본성·사냥 곡이 다르고, 전투가 붙으면 직업별 연주가 같은 박자로 겹쳐짐
 const TRK=/*TRK*/{"t_k":64.0,"t_c":61.276599,"t_j":61.538458,"h_k":64.0,"h_c":66.206893,"h_j":61.714286,"hx_k":60.759501,"hy_k":60.759501,"hx_c":64.0,"hy_c":64.0,"hx_j":59.259252,"hy_j":59.259252,"war":60.0,"title":67.5,"boss":58.181814,"s_k0":16.0,"s_k1":16.0,"s_k2":16.0,"s_c0":16.551723,"s_c1":16.551723,"s_c2":16.551723,"s_j0":20.571429,"s_j1":20.571429,"s_j2":20.571429},MB=new Map();let mE1,mE2,heat=0,mNow='',mLP,mWant='t_k',mTm=0,DKG=null;
-async function track(k){if(MB.has(k)){const b=MB.get(k);MB.delete(k);MB.set(k,b);return b}const b=await AC.decodeAudioData(await(await FGET(k+'.mp3')).arrayBuffer());MB.set(k,b);if(MB.size>2)MB.delete(MB.keys().next().value);return b}
+async function track(k){if(MB.has(k)){const b=MB.get(k);MB.delete(k);MB.set(k,b);return b}const b=await AC.decodeAudioData(await(await FGET(k+'.mp3')).arrayBuffer());MB.set(k,b);if(MB.size>(MEM.lv?1:2))MB.delete(MB.keys().next().value);return b}
 const mNat=()=>typeof S!=='undefined'&&S?S.nat:typeof pn!=='undefined'?pn:'k';
 // 사냥 곡: 새 곡 두 바퀴, 예전 곡 한 바퀴를 번갈아 틂. 폭주 중에는 새 곡
 let hsT=0,hsL=0;function huntSong(){const t=performance.now()/1000;if(t-hsL<2)hsT+=t-hsL;hsL=t;return hsT%390<124||typeof FV!=='undefined'&&FV.t>now?'hx_':'h_'}

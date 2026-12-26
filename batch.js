@@ -1,6 +1,6 @@
 /* 적·병사 한 번에 그리기: 같은 질감을 층으로 쌓은 그림 묶음에 모아, 모습은 그대로 두고 그리기 횟수만 줄임 */
 const BAT={on:R.capabilities.isWebGL2,n:0};
-if(BAT.on){const SZ=512,ML=14,arr=(srgb)=>{const t=new T.DataArrayTexture(new Uint8Array(SZ*SZ*4*ML),SZ,SZ,ML);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());if(srgb)t.encoding=T.sRGBEncoding;return t};
+if(BAT.on){const SZ=MEM.lv?256:512,ML=14,arr=(srgb)=>{const t=new T.DataArrayTexture(new Uint8Array(SZ*SZ*4*ML),SZ,SZ,ML);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());if(srgb)t.encoding=T.sRGBEncoding;return t};
  let A=null,N_=null,M_=null,C2=null;const LY=new Map(),BG=new Map();
  const px=t=>{const x=C2.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,-1,0,SZ);x.drawImage(t.image,0,0,SZ,SZ);return x.getImageData(0,0,SZ,SZ).data};
  // 질감 한 벌(색·요철·거칠기)을 층 하나에 올림
