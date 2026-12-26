@@ -1,5 +1,5 @@
 /* 망토: 뼈대 흔들기 대신 천 입자 시뮬레이션 (관성·중력·바람·몸 충돌) */
-const CAPES=new Set(),cM=new T.Matrix4(),cA=V(),cB=V(),cC=V(),cN=V(),cF=V(),cQ=new T.Quaternion();
+const CAPES=new Set(),cM=new T.Matrix4(),cA=V(),cB=V(),cC=V(),cN=V(),cF=V(),cQ=new T.Quaternion(),cHF=V(),cHP=V(),cHM=new T.Matrix4();
 /* 천의 치수는 항상 '원점에 선 기본 자세'에서 잼. 게임 도중 갑옷을 갈아입어 새로 만들 때도 같은 크기가 나옴 */
 const restOf=o=>{const l=[];o.g.traverse(q=>l.push([q,q.position.clone(),q.quaternion.clone(),q.scale.clone()]));return l},setPose=l=>{for(const[q,p,r,s]of l){q.position.copy(p);q.quaternion.copy(r);q.scale.copy(s)}};
 function mkCape(o){const cur=restOf(o);if(o.rest)setPose(o.rest);o.g.position.set(0,0,0);o.g.quaternion.set(0,0,0,1);o.g.scale.set(1,1,1);o.g.updateMatrixWorld(true);const c=mkCape0(o);setPose(cur);o.g.updateMatrixWorld(true);return c}
@@ -10,7 +10,7 @@ function mkCape0(o){const src=o.parts.cape;let top=-9,mx=0;const pts=[];src.trav
  const c={o,NX,NY,N,R,k,H,top,p:new Float32Array(N*3),q:new Float32Array(N*3),n:new Float32Array(N*3),ac:0,ok:0,cs:[]};
  const L=(a,b,s)=>c.cs.push([a,b,Math.hypot(R[a*3]-R[b*3],R[a*3+1]-R[b*3+1],R[a*3+2]-R[b*3+2]),s]);
  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*NX+i;if(i<NX-1)L(a,a+1,.9);if(j<NY-1)L(a,a+NX,1);if(i<NX-1&&j<NY-1){L(a,a+NX+1,.35);L(a+1,a+NX,.35)}if(i<NX-2)L(a,a+2,.22);if(j<NY-2)L(a,a+NX*2,.5);if(j<NY-4)L(a,a+NX*4,.22);if(i<NX-3)L(a,a+3,.1)}
- const B=o.bones,sp=B['spine003'],hp=B.hips;c.sp=sp;c.inv=new T.Matrix4().copy(sp.matrixWorld).invert();c.root=R.slice(0,NX*3);
+ const B=o.bones,sp=B['spine003'],hp=B.hips;c.sp=sp;c.inv=new T.Matrix4().copy(sp.matrixWorld).invert();c.hpB=hp;c.hInv=new T.Matrix4().copy(hp.matrixWorld).invert();c.root=R.slice(0,NX*3);
  // 몸 충돌 캡슐: 반지름은 쉬는 자세의 망토 안쪽에 맞춤
  const P0=b=>V().setFromMatrixPosition(b.matrixWorld),seg=(a,b,r,t0,t1)=>{if(a&&b)c.cap.push({a,b,r,A:V(),B:V()})};c.cap=[];const s0=P0(sp),h0=P0(hp);let rT=9;for(let i=0;i<N;i++){if(R[i*3+1]<h0.y||Math.abs(R[i*3])>.1)continue;rT=Math.min(rT,Math.abs(R[i*3+2]-s0.z))}c.rT=clamp(rT-.012,.09,.24);
  seg(hp,sp,c.rT);seg(sp,B.head,Math.min(c.rT,.12*k+.02));for(const s of'LR'){seg(B['thigh'+s],B['shin'+s],.135*k);seg(B['shin'+s],B['foot'+s],.095*k);seg(B['upper_arm'+s],B['forearm'+s],.07*k);seg(B['forearm'+s],B['hand'+s],.055*k)}
@@ -30,12 +30,14 @@ function capeStep(c,h,s,g0,wx,wz,t){const{p,q,n,N,NX,NY,cs,cap}=c,G=17*Math.max(
   for(let i=NX;i<N;i++){const e=i*3,r0=(i%NX)*3,j=i/NX|0,v=j/(NY-1),L=v*c.H*1.05*S,dx=p[e]-p[r0],dy=p[e+1]-p[r0+1],dz=p[e+2]-p[r0+2],d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>L){const f=L/d;p[e]=p[r0]+dx*f;p[e+1]=p[r0+1]+dy*f;p[e+2]=p[r0+2]+dz*f}
    if(!c.dead){const top=p[r0+1]-v*c.H*S*(.50-.10*Math.min(1,c.sw||0)),o=p[e+1]-top;if(o>0)p[e+1]-=o*.35}
    // 앞으로 감기지 않게 등 뒤 평면에서 막음
-   const lim=(v<.55?-.55*c.rT:-.55*c.rT+(v-.55)*.35)*S,fd=(p[e]-cA.x)*F.x+(p[e+2]-cA.z)*F.z;if(!c.dead&&fd>lim){p[e]-=F.x*(fd-lim);p[e+2]-=F.z*(fd-lim)}
+   const lim=(v<.55?-.55*c.rT:-.55*c.rT+(v-.55)*.12)*S,fd=(p[e]-cA.x)*F.x+(p[e+2]-cA.z)*F.z;if(!c.dead&&fd>lim){p[e]-=F.x*(fd-lim);p[e+2]-=F.z*(fd-lim)}
+   // 몸을 돌리거나 숙여도 다리 앞으로 넘어오지 않게 골반 뒤에서 한 번 더 막음. 닿으면 앞으로 가던 힘도 거둠
+   if(!c.dead&&v>.34){const H=cHF,l2=(-.05-.05*Math.min(1,(v-.34)*3))*S,f2=(p[e]-cHP.x)*H.x+(p[e+2]-cHP.z)*H.z;if(f2>l2){const u=f2-l2,w=(p[e]-q[e])*H.x+(p[e+2]-q[e+2])*H.z;p[e]-=H.x*u;p[e+2]-=H.z*u;if(w>0){q[e]+=H.x*(w-u);q[e+2]+=H.z*(w-u)}else{q[e]-=H.x*u;q[e+2]-=H.z*u}}}
    for(let u=0;u<cap.length;u++){const K=cap[u],a=K.A,bx=K.B.x-a.x,by=K.B.y-a.y,bz=K.B.z-a.z,X=p[e]-a.x,Y=p[e+1]-a.y,Z=p[e+2]-a.z,tt=clamp((X*bx+Y*by+Z*bz)/(bx*bx+by*by+bz*bz+1e-9),0,1),ox=X-bx*tt,oy=Y-by*tt,oz=Z-bz*tt,dd=ox*ox+oy*oy+oz*oz,r=K.r*S;if(K.bk&&!c.dead){const oF=ox*F.x+oz*F.z,p2=dd-oF*oF;if(p2<r*r){const s=oF+Math.sqrt(r*r-p2);if(s>0&&oF<.42*S){p[e]-=F.x*s;p[e+2]-=F.z*s;q[e]-=F.x*s*.8;q[e+2]-=F.z*s*.8}}}else if(dd<r*r){const D=Math.sqrt(dd)+1e-6,f=(r-D)/D;p[e]+=ox*f;p[e+1]+=oy*f;p[e+2]+=oz*f;q[e]+=(p[e]-q[e])*.25;q[e+2]+=(p[e+2]-q[e+2])*.25}}
    if(p[e+1]<g0){p[e+1]=g0;q[e]+=(p[e]-q[e])*.5;q[e+2]+=(p[e+2]-q[e+2])*.5}}}}
 function capeNorm(p,n,X,Y){for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const e=(j*X+i)*3,l=(j*X+Math.max(0,i-1))*3,r=(j*X+Math.min(X-1,i+1))*3,u=(Math.max(0,j-1)*X+i)*3,d=(Math.min(Y-1,j+1)*X+i)*3,ax=p[r]-p[l],ay=p[r+1]-p[l+1],az=p[r+2]-p[l+2],bx=p[d]-p[u],by=p[d+1]-p[u+1],bz=p[d+2]-p[u+2],x=by*az-bz*ay,y=bz*ax-bx*az,z=bx*ay-by*ax,m=Math.hypot(x,y,z)+1e-9;n[e]=x/m;n[e+1]=y/m;n[e+2]=z/m}}
 function capeRun(c,dt,t){const o=c.o;if(c.fl===undefined&&(!o.g.visible||!o.g.parent))return;const s=o.g.scale.x,{p,q,NX,N,R}=c;c.S0=1;c.dead=o.dead;c.it=o.opt.low?5:9;o.g.updateMatrixWorld(true);cM.multiplyMatrices(c.sp.matrixWorld,c.inv);
- const gx=o.g.position.x,gz=o.g.position.z,ry=o.g.rotation.y,far=c.fl===undefined&&Math.hypot(gx-cam.position.x,gz-cam.position.z)>32;cF.set(0,0,1).transformDirection(cM);cF.y=0;cF.normalize();
+ const gx=o.g.position.x,gz=o.g.position.z,ry=o.g.rotation.y,far=c.fl===undefined&&Math.hypot(gx-cam.position.x,gz-cam.position.z)>32;cF.set(0,0,1).transformDirection(cM);cF.y=0;cF.normalize();cHP.setFromMatrixPosition(c.hpB.matrixWorld);cHF.set(0,0,1).transformDirection(cHM.multiplyMatrices(c.hpB.matrixWorld,c.hInv));cHF.y=0;cHF.normalize();
  if(!c.ok||Math.hypot(gx-c.x,gz-c.z)>6||far){for(let i=0;i<N;i++){cC.set(R[i*3],R[i*3+1],R[i*3+2]).applyMatrix4(far||!c.ok?cM:cM);p.set([cC.x,cC.y,cC.z],i*3)}q.set(p);c.x=gx;c.z=gz;c.ry=ry;c.vx=c.vz=c.v=0;c.ok=1;capeNorm(p,c.n,NX,c.NY)}
  // 순간 회전과 돌진은 대부분 따라 돌리고 나머지만 관성으로 남김
  let da=Math.atan2(Math.sin(ry-c.ry),Math.cos(ry-c.ry));c.sw=Math.max(0,(c.sw||0)-dt*2.2,Math.min(1,Math.abs(da)/Math.max(dt,.008)/14));const keep=clamp(da*.3,-.05,.05),rot=da-keep,dx=gx-c.x,dz=gz-c.z,dl=Math.hypot(dx,dz),mv=Math.min(dl*.52,3.7*Math.max(dt,.004)*s),ex=dl>0?(dl-mv)/dl:0,cs=Math.cos(rot),sn=Math.sin(rot);

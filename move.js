@@ -79,7 +79,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
    iv[j]=jp||ev?0:ax;iv[j+1]=jp||ev?0:ay;iv[j+2]=jp||ev?0:az;for(let c=0;c<4;c++){in1[k+c]=q2[c];a2[k+c]=a1[k+c]}
    if(oa[i]){if(!(ev||jp)){const W_=om[i],x=exp(-W_*dt);let m=0;for(let c=0;c<3;c++){const p=ox[j+c],q=ov[j+c]+p*W_;ox[j+c]=(p+q*dt)*x;ov[j+c]=(ov[j+c]-q*W_*dt)*x;m+=abs(ox[j+c])}M.ty[e]*=exp(-W_*.62*dt);if(m+abs(M.ty[e])<.002)oa[i]=0}qr(q0,ox[j],ox[j+1],ox[j+2]);qm(q1,0,q0,0,q2,0);const t=M.ty[e]/2;ty_[0]=ty_[2]=0;ty_[1]=sin(t);ty_[3]=cos(t);qm(q2,0,q1,0,ty_,0)}
    // 칼끝이 땅을 뚫지 않게 눕힘
-   if(M.o.opt.cls===0&&!M.o.hs&&!M.hit&&b!==FA[0]){const t=M.o.wp&&M.o.wp.userData.tip,Ln=t?t.y+.05:1.1;qv(v1,0,q2,0,0,1,0);const lo=-max(0,M.X[b*3+1]-.02)/Ln;if(v1[1]<lo){let h=hypot(v1[0],v1[2]);v2[0]=v1[0];v2[2]=v1[2];if(h<1e-3){v2[2]=1;h=1}const c=sqrt(max(0,1-lo*lo))/h;q2v(q0,v1[0],v1[1],v1[2],v2[0]*c,lo,v2[2]*c);qm(q1,0,q0,0,q2,0);for(let c=0;c<4;c++)q2[c]=q1[c]}}
+   if(M.o.opt.cls===0&&!M.o.hs&&!M.hit&&b!==FA[0]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),Ln=t?t.y+.05:1.1;qv(v1,0,q2,0,0,1,0);const lo=-max(0,M.X[b*3+1]-.02)/Ln;if(v1[1]<lo){let h=hypot(v1[0],v1[2]);v2[0]=v1[0];v2[2]=v1[2];if(h<1e-3){v2[2]=1;h=1}const c=sqrt(max(0,1-lo*lo))/h;q2v(q0,v1[0],v1[1],v1[2],v2[0]*c,lo,v2[2]*c);qm(q1,0,q0,0,q2,0);for(let c=0;c<4;c++)q2[c]=q1[c]}}
    if(M.cn>1){qmc(q0,0,q2,0,a2,k);const a=2*acos(min(1,abs(q0[3]))),lm=.95*r;if(a>lm){for(let c=0;c<4;c++)q1[c]=a2[k+c];nlerp(q1,0,q2,0,lm/a);for(let c=0;c<4;c++)q2[c]=q1[c]}}
    for(let c=0;c<4;c++)a1[k+c]=q2[c];qcm(L,k,W,b*4,q2,0)}};
 

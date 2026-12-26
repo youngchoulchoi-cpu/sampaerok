@@ -1,0 +1,24 @@
+/* 천명 무기 아홉 가지: 용·봉황·초승달 × 칼·활·지팡이. 세트마다 모습과 색이 다름. 그림 hv_*.webp, 도형 hv<직업><갈래>.json (만드는 곳: guide/tools/heaven)
+   무기 크기는 드는 사람의 키에 맞춤: WSZ(o) */
+const HVN={F:{},G:new Map(),K:{1:'D',2:'P',3:'S',4:'S',5:'P',6:'P',7:'S',8:'D',9:'D',10:'P',11:'S',12:'D',13:'D',14:'P'}};
+{const S3=1.6/32767;let MT=null;const mat=()=>MT||(MT=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,map:tex('hv_a.webp',1),normalMap:tex('hv_n.webp'),roughnessMap:tex('hv_r.webp'),metalnessMap:tex('hv_r.webp'),roughness:1,metalness:1,envMapIntensity:1.3}));
+const load=k=>HVN.F[k]||(HVN.F[k]=FGET('hv'+k+'.json').then(r=>r.json()).then(j=>{const s=atob(j.b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const b=u.buffer,n=new DataView(b).getUint32(0,true),o=4+n;
+  return HVN.F[k].d=JSON.parse(new TextDecoder().decode(u.subarray(4,o)))['h'+k].map(([nv,ni,at])=>{if(!ni)return null;let p=o+at;const al=n=>{const q=p;p+=n+(4-n%4)%4;return q},g=new T.BufferGeometry(),f=(A,m,z)=>{const R=new Float32Array(A.length);for(let i=0;i<R.length;i++)R[i]=A[i]*m;return new T.BufferAttribute(R,z)};
+   g.setAttribute('position',f(new Int16Array(b,al(nv*6),nv*3),S3,3));g.setAttribute('uv',f(new Uint16Array(b,al(nv*4),nv*2),1/65535,2));g.setIndex(new T.BufferAttribute(new Uint16Array(b,al(ni*2),ni).slice(),1));g.setAttribute('normal',f(new Int8Array(b,al(nv*3),nv*3),1/127,3));g.sl=new Uint8Array(b,al(nv*2),nv*2).slice();return g})}).catch(e=>{HVN.F[k]=null;throw e}));
+const lin=(h,k,lo=0)=>{const c=new T.Color(h);return[Math.max(lo,c.r)*k,Math.max(lo,c.g)*k,Math.max(lo,c.b)*k]},sat=(h,k)=>{const c=new T.Color(h),m=Math.max(c.r,c.g,c.b,.02);return[c.r/m*k+.015,c.g/m*k+.015,c.b/m*k+.015]},
+// 자리마다 색: 그대로 · 쇠 · 금 · 칠보와 끈 · 옻칠 · 옥
+ pal=c=>{const q=LG.tcOf(c),t=LG.TH[q.th];return[[1,1,1],((h=>h.map(v=>.80+.42*v))(sat(t.g,1))),[1.22,.70,.23],sat(t.s,.9),lin(t.d,1.5,.018),[1,1,1]]};
+const dye=(D,k,c)=>{const id=k+','+c;let G=HVN.G.get(id);if(G)return G;const pl=pal(c);G=D.map((b,j)=>{if(!b||j)return b;const g=new T.BufferGeometry(),n=b.sl.length/2,C=new Float32Array(n*3);for(const a of['position','normal','uv'])g.setAttribute(a,b.attributes[a]);g.setIndex(b.index);for(let i=0;i<n;i++){const q=pl[b.sl[i*2]]||pl[0],h=(b.sl[i*2+1]/255)**1.5;C[i*3]=q[0]*h;C[i*3+1]=q[1]*h;C[i*3+2]=q[2]*h}g.setAttribute('color',new T.BufferAttribute(C,3));return g});HVN.G.set(id,G);return G};
+const GM={},gem=c=>{if(GM[c])return GM[c];const t=LG.TH[c&31],h=sat(t.g,1),k=new T.Color(h[0]**1.5,h[1]**1.5,h[2]**1.5);return GM[c]=new T.MeshStandardMaterial({color:k.clone().multiplyScalar(.55),emissive:k,emissiveIntensity:.42,roughness:.06,metalness:.25,envMapIntensity:1.8})};
+let low=0;const d0=dress;
+const w0=weapon;weapon=(cls,n,r,en=0,th)=>{const g=w0(cls,n,r,en,th),U=g.userData;if(low||r<4||!U.path||cls<0||cls>2)return g;const c=LG.wcOf([cls,n,r,en,th]);if(c<64)return g;const k=cls+(HVN.K[c&31]||'D');
+ const put=D=>{const G=dye(D,k,c),q=LG.tcOf(c);for(const o of[...g.children]){const m=o.material;if(o.name==='string'||o.name==='arrow'||m&&m.isShaderMaterial&&o.geometry!==ballG&&U.E)continue;g.remove(o)}U.fl.length=0;U.tas=null;
+  G.forEach((b,i)=>{if(!b)return;const m=new T.Mesh(b,i>1?LG.amat('core',c):i?gem(c):mat());m.castShadow=!i;m.frustumCulled=false;if(i>1)m.layers.enable(1);g.add(m)});
+  if(cls===2)glow(g,new T.Color(q.g).getHex(),.62,0,1.084,0,.34).layers.enable(1);else if(!cls)glow(g,new T.Color(q.g).getHex(),.30,0,.42,0,.16).layers.enable(1);
+  if(!cls){const L=.985,y=k==='0D'?.105:.075;U.tip=V(0,y+L,k==='0D'?-.04:0);U.path=[0,.12,.25,.4,.55,.7,.85,1].map(t=>V(0,y+t*L,k==='0D'?-.04*t*t:0));U.w=.034}U.hv=1};
+ mat();const F=load(k);if(F.d)put(F.d);else LOADS.push(F.then(D=>{put(D)}).catch(()=>{}));return g};
+/* ── 드는 사람 키에 맞춘 크기 ── 머리뼈의 처음 자리로 키를 재고, 칼은 키의 0.58배(날 끝까지), 활은 0.9배, 지팡이는 1.12배를 넘지 않게 */
+const tall=o=>{if(o.tall)return o.tall;let h=0;const b=o.bones&&o.bones.head;o.m&&o.m.traverse(q=>{if(!h&&q.isSkinnedMesh&&b){const i=q.skeleton.bones.indexOf(b);if(i>=0)h=new T.Matrix4().copy(q.skeleton.boneInverses[i]).invert().elements[13]*(q.matrixWorld.elements[5]/(o.g.matrixWorld.elements[5]||1)||1)}});h=h>1.2&&h<2?h+.18:o.f?1.66:1.8;return o.tall=h};
+globalThis.WSZ=o=>{const w=o.wp;if(!w||o.opt.raw||!w.userData.path)return 1;const U=w.userData,H=tall(o),c=o.opt.cls,p=U.path;let L=0,m=.58;if(c===0){L=U.tip.y;if(o.opt.job===3)m=.52}else if(c===1){let a=0;for(const q of p)a=Math.max(a,Math.abs(q.y));L=a*2*1.03;m=.9}else{L=.72+p[7].y;m=1.12}return Math.min(H/1.8,m*H/L)};
+dress=(o,e)=>{const s=low;low=o.opt.low||o.opt.raw||o.opt.mob?1:0;let r;try{r=d0(o,e)}finally{low=s}const w=o.wp;if(w&&w.parent===o.slot&&!o.opt.mob&&!o.opt.raw){const k=WSZ(o);w.scale.setScalar(k);const U=w.userData;U.tk={y:(U.tip?U.tip.y:1)*k,x:0,z:0};if(o.opt.job===3&&o.slot2&&o.slot2.children[0])o.slot2.children[0].scale.setScalar(k*.94)}return r};
+HVN.load=load}

@@ -54,8 +54,8 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
    if(d.fh==='hair'||d.fh==='neck'||d.fh==='pump')q['s'+S_[fs]]=[.16,.0];r={n,a:mk(null,q),sp,pl,ty};PC.set(k,r);return r};
  /* ── 손이 닿는 자리 구하기 (가슴 기준으로 돌려줌) ── */
  const q0=F6(4),v0=F6(3),v1=F6(3),ic=(o,qC,x,y,z)=>{q0[0]=-qC[0];q0[1]=-qC[1];q0[2]=-qC[2];q0[3]=qC[3];qv(o,0,q0,0,x,y,z)};
- const spot=(M,f,B,e,out,qC,qH)=>{const X=M.X,W=M.W,s=e?-1:1,sh=UA[e]*3,n=B.sp[e],F=M.o.f,a=B.a,I=e?IX.aRx:IX.aLx;if(!n){out[0]=a[I]*s*f.arm;out[1]=a[I+1]*f.arm;out[2]=a[I+2]*f.arm;if(B.pl[e]){const t=M.o.wp&&M.o.wp.userData.tip,L=t?t.y:1.05;out[1]=max(-f.arm*.96,L+.02-X[sh+1])}return}
-  if(n==='grip'){const w=1-e,J=w?IX.aRx:IX.aLx,sw=w?-1:1,o2=UA[w]*3;v1[0]=a[J]*sw*f.arm;v1[1]=a[J+1]*f.arm;v1[2]=a[J+2]*f.arm;if(B.pl[w]){const t=M.o.wp&&M.o.wp.userData.tip,L=t?t.y:1.05;v1[1]=max(-f.arm*.96,L+.02-X[o2+1])}qv(v0,0,qC,0,v1[0],v1[1],v1[2]);const up=B.ty==='st'?-.16:.075;ic(out,qC,X[o2]+v0[0]-X[sh]+s*.015,X[o2+1]+v0[1]+up-X[sh+1],X[o2+2]+v0[2]-X[sh+2]+.01);return}
+ const spot=(M,f,B,e,out,qC,qH)=>{const X=M.X,W=M.W,s=e?-1:1,sh=UA[e]*3,n=B.sp[e],F=M.o.f,a=B.a,I=e?IX.aRx:IX.aLx;if(!n){out[0]=a[I]*s*f.arm;out[1]=a[I+1]*f.arm;out[2]=a[I+2]*f.arm;if(B.pl[e]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;out[1]=max(-f.arm*.96,L+.02-X[sh+1])}return}
+  if(n==='grip'){const w=1-e,J=w?IX.aRx:IX.aLx,sw=w?-1:1,o2=UA[w]*3;v1[0]=a[J]*sw*f.arm;v1[1]=a[J+1]*f.arm;v1[2]=a[J+2]*f.arm;if(B.pl[w]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;v1[1]=max(-f.arm*.96,L+.02-X[o2+1])}qv(v0,0,qC,0,v1[0],v1[1],v1[2]);const up=B.ty==='st'?-.16:.075;ic(out,qC,X[o2]+v0[0]-X[sh]+s*.015,X[o2+1]+v0[1]+up-X[sh+1],X[o2+2]+v0[2]-X[sh+2]+.01);return}
   let b=0,x=0,y=0,z=0,Q=qH;if(n==='hip'){x=s*(F?.178:.205);y=F?.085:.075;z=-.015}else if(n==='belt'){x=s*(F?.10:.125);y=.045;z=F?.135:.165}else if(n==='thigh'){x=s*(F?.175:.17);y=F?-.17:-.12;z=F?.045:.13}else if(n==='heart'){b=9;Q=qC;x=s*.045;y=.075;z=F?.165:.185}else{b=HD*3;Q=null;if(n==='chin'){x=s*.080;y=-.150;z=F?.120:.135}else if(n==='hair'){x=s*.115;y=.045;z=-.015}else{x=s*(F?.095:.105);y=-.060;z=F?-.075:-.085}}
   if(Q)qv(v0,0,Q,0,x,y,z);else{const qN=FIGHT.qN_;qv(v0,0,qN,0,x,y,z)}ic(out,qC,X[b]+v0[0]-X[sh],X[b+1]+v0[1]-X[sh+1],X[b+2]+v0[2]-X[sh+2])};
  const PG=IX,hk=F6(3);
@@ -65,7 +65,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   if(Z.B.sp[e]&&!/hip|belt|thigh|heart|grip/.test(Z.B.sp[e])){}FIGHT.qN_=qN;spot(M,f,Z.B,e,hk,qC,qH);const u=Z.uh[e],A=Z.A,k=e*3,arc=sin(PI*u)*Z.ar[e],s=e?-1:1;for(let j=0;j<3;j++)hk[j]=mix(A[k+j],hk[j],u);hk[0]+=s*arc;hk[2]+=arc*.7;for(let j=0;j<3;j++)Z.now[k+j]=hk[j];qv(a,0,qC,0,hk[0],hk[1],hk[2])};
 
  // 칼끝이 땅을 뚫지 않게 눕힘
- FIGHT.hookW=(M,o,e,v)=>{if(M.xd>0&&o.opt.cls){v[1]*=1-sm((M.xd-(o.f?.5:.9))/.5);return}if(o.opt.cls||!(M.xd>0||M.ps&&M.ps.on)||(e?0:o.opt.job!==3))return;const t=o.wp&&o.wp.userData.tip,L=t?t.y+.04:1.1,n=1/(hypot(v[0],v[1],v[2])||1),y=M.X[HA[e]*3+1];v[0]*=n;v[1]*=n;v[2]*=n;const lo=-max(0,y-.025)/L;if(v[1]<lo){let h=hypot(v[0],v[2]);if(h<1e-3){v[2]=1;h=1}const k=Math.sqrt(max(0,1-lo*lo))/h;v[0]*=k;v[2]*=k;v[1]=lo}};
+ FIGHT.hookW=(M,o,e,v)=>{if(M.xd>0&&o.opt.cls){v[1]*=1-sm((M.xd-(o.f?.5:.9))/.5);return}if(o.opt.cls||!(M.xd>0||M.ps&&M.ps.on)||(e?0:o.opt.job!==3))return;const t=o.wp&&(o.wp.userData.tk||o.wp.userData.tip),L=t?t.y+.04:1.1,n=1/(hypot(v[0],v[1],v[2])||1),y=M.X[HA[e]*3+1];v[0]*=n;v[1]*=n;v[2]*=n;const lo=-max(0,y-.025)/L;if(v[1]<lo){let h=hypot(v[0],v[2]);if(h<1e-3){v[2]=1;h=1}const k=Math.sqrt(max(0,1-lo*lo))/h;v[0]*=k;v[2]*=k;v[1]=lo}};
 
  /* ── 포즈 이어 바꾸기 ── */
  const DLY=F6(NP);for(const[g,d]of[['h',0],['hr',0],['c',.07],['n',.13],['sL',.1],['sR',.1],['aL',.11],['aR',.09],['eL',.11],['eR',.09],['wL',.16],['wR',.14],['nL',.16],['k',0],['u',0],['cu',.2]])for(const k of GRP[g])DLY[IX[k]]=d;
