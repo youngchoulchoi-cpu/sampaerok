@@ -44,7 +44,7 @@ function twTick(dt){const h=$('twi');if(!TW.on){if(!h.hidden)h.hidden=true;if(or
  addEventListener('keydown',e=>{const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(TW.on&&TW.st==='pick'&&n>=0&&!e.repeat){e.stopImmediatePropagation();twPick(n)}},true);
  const r0=route,s0=slay,d0=deal,h0=hurt,m0=mountOn,ri0=raidIn,o0=open,hb0=hitBy,jb0=setJob,rb0=rebirth,ps0=pvStart,pq0=pvQueue;
  route=(...a)=>{if(!TW.on)r0(...a)};mountOn=(...a)=>TW.on?false:m0(...a);raidIn=(...a)=>{if(!TW.on)return ri0(...a)};pvStart=(...a)=>{if(!TW.on)return ps0(...a)};pvQueue=v=>{if(!TW.on||!v)return pq0(v)};setJob=j=>TW.on?toast('탑에서는 전직할 수 없습니다'):jb0(j);rebirth=()=>TW.on?toast('탑에서는 환생할 수 없습니다'):rb0();
- open=w=>{if(TW.on&&['map','shop','raid','pvp','party','fun','rebirth','job'].includes(w))return toast('탑에서는 열 수 없습니다');return o0(w)};
+ open=w=>{if(TW.on&&['map','shop','raid','pvp','party','rebirth','job'].includes(w))return toast('탑에서는 열 수 없습니다');return o0(w)};
  slay=(m,cr)=>{s0(m,cr);if(m.tw&&TW.c===4)tele('circle',m.x,m.z,{r:2.8},.8,(11+m.lv*4.3)*1.4,0xc040ff,t=>hitFx(t.x,t.z,t.r,0xc060ff))};
  let cht=0;deal=(m,mul,o={})=>{if(TW.on&&m.tw){if(TW.b.ex&&m.hp<m.mx*.2)mul*=2;const h=m.hp;d0(m,mul,o);if(TW.b.ch&&!o.cx&&!o.tick&&h-m.hp>st.atk*mul*1.6&&now-cht>.35){cht=now;const l=TW.u.filter(u=>!u.dead&&u!==m&&Math.hypot(u.x-m.x,u.z-m.z)<8).slice(0,3);for(const u of l){lightning(u.x,u.z,0xd0a0ff,.7);d0(u,.9,{cx:1})}if(l.length)SFX.bolt()}return}return d0(m,mul,o)};
  hitBy=u=>{hb0(u);if(u.tw&&TW.c===6&&!u.dead)u.hp=Math.min(u.mx,u.hp+u.mx*.05)}}
