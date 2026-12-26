@@ -240,12 +240,12 @@ function seats(J,CL){const rnd_=(()=>{let s=9871;return()=>(s=s*16807%2147483647
  const{PK,BK,GK}=KS(J),WT_=[3,3,3,1.6,2,1,2,1.3,2.4,1,2.4,1,1.6,2],ws=WT_.reduce((a,b)=>a+b),pick=()=>{let r=rnd_()*ws;for(let i=0;i<PK.length;i++)if((r-=WT_[i])<0)return PK[i];return PK[0]};
  // 앞자리 사이사이의 환수
  const bz=[];for(let i=0;i<20;i++){const a=(i+.5)/20*TA+(rnd_()-.5)*.06;if(GATE(a)<.17)continue;const k=BK[i%BK.length],r=26.0,[x,z]=ang(a,r);bz.push(a);add(k,x,ROW[1][1],z,a+M.PI+(rnd_()-.5)*.3,k==='phoenix'?1.35:1.25)}
- const lim=Q<.6?.8:1;ROW.forEach(([r,y],k)=>{const n=M.round(r*TA/(.86/lim));for(let i=0;i<n;i++){const a=(i+(k%2)*.5+(rnd_()-.5)*.35)/n*TA;if(GATE(a)<.108||rnd_()<.05)continue;if(k<3&&bz.some(b=>M.abs(M.atan2(Sn(a-b),CO(a-b)))<(k===1?.062:.045)))continue;const kd=rnd_()<.08,[x,z]=ang(a,r+(rnd_()-.5)*.35);add(pick(),x,y,z,a+M.PI+(rnd_()-.5)*.35,(kd?.68:.95+rnd_()*.12)+(kd&&k?.0:0))}});
+ if(globalThis.DIV_||typeof DIV!=='undefined'&&DIV.on){bz.length=0;G.length=0}const lim=(Q<.6?.8:1)*(typeof DIV!=='undefined'&&DIV.on?.9:1);ROW.forEach(([r,y],k)=>{const n=M.round(r*TA/(.86/lim));for(let i=0;i<n;i++){const a=(i+(k%2)*.5+(rnd_()-.5)*.35)/n*TA;if(GATE(a)<.108||rnd_()<.05)continue;if(k<3&&bz.some(b=>M.abs(M.atan2(Sn(a-b),CO(a-b)))<(k===1?.062:.045)))continue;const kd=rnd_()<.08,[x,z]=ang(a,r+(rnd_()-.5)*.35);add(pick(),x,y,z,a+M.PI+(rnd_()-.5)*.35,(kd?.68:.95+rnd_()*.12)+(kd&&k?.0:0))}});
  // 신과 거대한 환수: 한 칸씩 번갈아
- for(let i=0;i<8;i++){const a=(i+.5)/8*TA,[x,z]=ang(a,43.4);add(GK[(i+1)%4],x,7.76,z,a+M.PI,i>3?4.7:5.2,{big:1})}
- for(let i=0;i<8;i++){const a=i/8*TA,[x,z]=ang(a,40.4);add(BK[(i*3+1)%BK.length],x,7.2,z,a+M.PI+(rnd_()-.5)*.2,3.3,{big:1})}
+ const dv=typeof DIV!=='undefined'&&DIV.on;for(let i=0;i<8&&!dv;i++){const a=(i+.5)/8*TA,[x,z]=ang(a,43.4);add(GK[(i+1)%4],x,7.76,z,a+M.PI,i>3?4.7:5.2,{big:1})}
+ for(let i=0;i<8&&!dv;i++){const a=i/8*TA,[x,z]=ang(a,40.4);add(BK[(i*3+1)%BK.length],x,7.2,z,a+M.PI+(rnd_()-.5)*.2,3.3,{big:1})}
  // 정령
- for(let i=0;i<96;i++){const a=rnd_()*TA,f=i%4,[x,z]=ang(a,i<40?24.2+rnd_()*3.5:i<76?29.5+rnd_()*7:19+rnd_()*4);SP.push([x,i<40?2.6+rnd_()*2.2:i<76?6.4+rnd_()*3.4:-2+rnd_()*3,z,.34+rnd_()*.30+(i>40&&i<76?.2:0),f])}
+ for(let i=0;i<96&&!dv;i++){const a=rnd_()*TA,f=i%4,[x,z]=ang(a,i<40?24.2+rnd_()*3.5:i<76?29.5+rnd_()*7:19+rnd_()*4);SP.push([x,i<40?2.6+rnd_()*2.2:i<76?6.4+rnd_()*3.4:-2+rnd_()*3,z,.34+rnd_()*.30+(i>40&&i<76?.2:0),f])}
  // 멀리 있는 관중
  const L=[];FROW.forEach(([r,y],k)=>{const n=M.round(r*TA/.80);for(let i=0;i<n;i++){if(rnd_()<.07)continue;const a=(i+(k%2)*.5+(rnd_()-.5)*.3)/n*TA,[x,z]=ang(a,r+(rnd_()-.5)*.25),m=PK.indexOf(pick()),v=.80+rnd_()*.35;L.push([x,y,z,a+M.PI,(rnd_()<.07?.7:.95+rnd_()*.13),rnd_(),m+16*(rnd_()*4|0),.04+rnd_()*.82,v,v,v])}});
  return{G,Gb,L,GK}}
@@ -274,10 +274,10 @@ AU.prep=()=>bz||(bz=(async()=>{const id=gen,E={tx:[],ge:[]};SP=[];
  const geos={};let t0=performance.now();for(const m of J.m){geos[m.k+(m.l||0)]=geo(J,m);if(performance.now()-t0>6){await nap();t0=performance.now()}}const gm=(k,l)=>geos[k+l];
  const st_=seats(J,CL),{PK}=KS(J),by=(a,b)=>a.a-b.a;st_.G.sort(by);st_.Gb.sort(by);await nap();
  // 절대좌: 신의 모형을 산보다 크게 하늘에 앉히고 별로 칠함
- const Sk=[],C4=[[1,.62,.28],[.45,.80,1],[.50,1,.70],[.82,.55,1]];for(let i=0;i<6;i++){const j=[3,1,0,2,3,1][i],k=st_.GK[j],b=CL.row[J.m.find(q=>q.k===k).s],a=i/6*TA+.26,[x,z]=ang(a,250);Sk.push({k,a,d:[x,-18,z,a+M.PI,i%2?62:70,i*.17,0,1,...[9,10,11,9].map(c=>b+c*(F+1)),.035,.09,.05,.3+.08*i,...(i===4?[1,.55,.62]:i===5?[1,.86,.50]:C4[j]),0,0,0,0,0]})}
+ const Sk=[],C4=[[1,.62,.28],[.45,.80,1],[.50,1,.70],[.82,.55,1]];for(let i=0;i<6&&!(typeof DIV!=='undefined'&&DIV.on);i++){const j=[3,1,0,2,3,1][i],k=st_.GK[j],b=CL.row[J.m.find(q=>q.k===k).s],a=i/6*TA+.26,[x,z]=ang(a,250);Sk.push({k,a,d:[x,-18,z,a+M.PI,i%2?62:70,i*.17,0,1,...[9,10,11,9].map(c=>b+c*(F+1)),.035,.09,.05,.3+.08*i,...(i===4?[1,.55,.62]:i===5?[1,.86,.50]:C4[j]),0,0,0,0,0]})}
  const all=[...st_.G,...st_.Gb,...Sk],nG=st_.G.length,nB=st_.Gb.length;E.tx.push(U.uS.value=seatT(all));
  VIS=[];const arc=async(l,row,lv,k,mat,ro,r0,r1,mg)=>{const D=await join(l,row,gm,lv);VIS.push({L:piecesG(D,k,mat,ro,g,E),off:D.off,b:bins(l),lv,r0,r1,mg,u:0});await nap()};
- await arc(st_.G,0,0,3,M_.ppl,2,24.6,28.4,.05);await arc(st_.G,0,1,4,M_.ppl,3,24.6,28.4,.05);await arc(st_.Gb,nG,0,2,M_.god,4,40.4,43.4,.15);await arc(Sk,nG+nB,1,2,M_.sky,60,250,250,.36);
+ await arc(st_.G,0,0,3,M_.ppl,2,24.6,28.4,.05);await arc(st_.G,0,1,4,M_.ppl,3,24.6,28.4,.05);if(nB)await arc(st_.Gb,nG,0,2,M_.god,4,40.4,43.4,.15);if(Sk.length)await arc(Sk,nG+nB,1,2,M_.sky,60,250,250,.36);if(AU.extra)try{await AU.extra(E,g)}catch(x){console.warn('신들',x)}
  {const l=st_.L.map(q=>({q,a:(q[3]-M.PI+TA)%TA})).sort(by),n=l.length,P_=new Float32Array(n*12),Q_=new Float32Array(n*16),T_=new Float32Array(n*12),I=new Uint32Array(n*6),off=new Uint32Array(n+1);l.forEach(({q},i)=>{for(let c=0;c<4;c++){const v=i*4+c;P_.set([q[0],q[1],q[2]],v*3);Q_.set([q[3],q[4],q[5],q[6]],v*4);T_.set([q[7],q[8],c],v*3)}I.set([0,1,2,1,3,2].map(e=>e+i*4),i*6);off[i+1]=i*6+6});
   const D={at:{position:new T.BufferAttribute(P_,3),aQ:new T.BufferAttribute(Q_,4),aT:new T.BufferAttribute(T_,3)},ix:new T.BufferAttribute(I,1)};VIS.push({L:piecesG(D,2,M_.far,5,g,E),off,b:bins(l),lv:-1,r0:30.4,r1:36,mg:.05,u:0})}
  {const L=SP.map((s,i)=>[s[0],s[1],s[2],0,s[3]*2,s[4],hh(i,7),0]),q=new T.InstancedBufferGeometry(),p=new T.PlaneGeometry(1,1),A=new Float32Array(L.length*4),B_=new Float32Array(L.length*4);q.setIndex(p.index);q.setAttribute('position',p.attributes.position);q.setAttribute('uv',p.attributes.uv);L.forEach((l,i)=>{A.set(l.slice(0,4),i*4);B_.set(l.slice(4),i*4)});q.setAttribute('iP',new T.InstancedBufferAttribute(A,4));q.setAttribute('iS',new T.InstancedBufferAttribute(B_,4));q.instanceCount=L.length;const e=new T.Mesh(q,M_.spr);e.frustumCulled=false;e.renderOrder=6;g.add(e);E.ge.push(q)}
@@ -287,7 +287,7 @@ AU.prep=()=>bz||(bz=(async()=>{const id=gen,E={tx:[],ge:[]};SP=[];
  for(const m of g.children)m.updateMatrixWorld(true);const vs=g.children.map(m=>m.visible);g.children.forEach(m=>m.visible=true);if(typeof PFX!=='undefined'&&PFX.warm)await PFX.warm(g,2500);else R.compile(sc,cam);if(typeof RF!=='undefined'&&RF.upl)await RF.upl([g]);g.children.forEach((m,i)=>m.visible=vs[i]);
  g.visible=false;sc.add(g);E.g=g;AU.E=E;AU.ok=1;lastV=null;if(id!==gen||!AU.on&&!AU.want){free()}return 1})().catch(e=>{console.warn('투기장',e);bz=null;AU.bad=(AU.bad||0)+1;throw e}));
 function free(){const E=AU.E;if(!E)return;AU.E=null;AU.ok=0;bz=null;gen++;sc.remove(E.g);E.g.traverse(m=>{if(m.geometry)m.geometry.dispose()});for(const q of E.ge)q.dispose();for(const t of E.tx)t.dispose();E.rt.dispose();const m=mats();m.floor.map=m.floor.normalMap=m.floor.roughnessMap=m.floor.metalnessMap=null;IU.uI.value=m.far.uniforms.uI.value=null;U.uA.value=U.uS.value=null;VIS=[];SP=[]}
-AU.free=free;AU.say=(...a)=>say(...a);AU.mats=()=>mats();
+AU.free=free;AU.U=U;AU.say=(...a)=>say(...a);AU.mats=()=>mats();
 /* ───────── 7. 층에 따른 하늘과 빛 ───────── */
 const H3=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]},TH=[
  {n:'구름바다',a:0x2f62b0,b:0x86b4e0,c:0xf0d4ac,cl:0xf2dccb,cd:0x6f82b4,ls:0x4a70b8,q:[0,0,.34,0],su:0xffdcae,si:3.1,sk:0x8fb0dc,gd:0x6a5a48,rm:0xffd9a0,en:.95,fg:0xd8c8b8,ff:330,st:.80},
@@ -310,7 +310,7 @@ function cull(){const c=cam.position,e=cam.matrixWorld.elements,fx=-e[8],fy=-e[9
  const az=M.atan2(fx,fz),hs=M.hypot(fx,fz),tx=1/cam.projectionMatrix.elements[0],ty=1/cam.projectionMatrix.elements[5],uy=e[5],uh=-(e[4]*fx+e[6]*fz)/(hs||1);let half=0;for(let i=-1;i<2;i+=2){const f=hs-i*ty*uh;half=M.max(half,f<.12?9:M.atan(tx/f))}half+=.02;const x=c.x-AX,z=c.z,rc=M.hypot(x,z),ac=M.atan2(x,z);
  for(const v of VIS){let lo=-M.PI,hi=M.PI,m=0;const full=half>1.45||rc>v.r0-.4;if(!full){m=hit(x,z,az,v.r0);lo=9;hi=-9;for(let k=0;k<2;k++){const R_=k?v.r1:v.r0,a=wr(hit(x,z,az-half,R_)-m),b=wr(hit(x,z,az+half,R_)-m);lo=M.min(lo,a,b);hi=M.max(hi,a,b)}lo-=v.mg;hi+=v.mg;if(hi-lo>TA-.1){lo=-M.PI;hi=M.PI}}
   // 24미터보다 가까운 쪽은 촘촘한 모형, 먼 쪽은 가벼운 모형
-  let nw=9;if(v.r0<29&&v.lv>=0){const R_=26.5,q=rc<.5?-2:(rc*rc+R_*R_-576)/(2*rc*R_);nw=q>=1?0:q<=-1?9:M.acos(q)}
+  let nw=9;if(v.r0<29&&v.lv>=0){const R_=26.5,q=rc<.5?-2:(rc*rc+R_*R_-(typeof DIV!=='undefined'&&DIV.on?225:576))/(2*rc*R_);nw=q>=1?0:q<=-1?9:M.acos(q)}
   const i0=M.floor((m+lo)/TA*NB),i1=M.min(i0+NB,M.ceil((m+hi)/TA*NB));let u=0,s0=-1,tot=0;const seg=v.L;for(let i=i0;i<=i1;i++){const k=((i%NB)+NB)%NB;let on=i<i1;if(on&&v.lv>=0&&v.r0<29){const nr=M.abs(wr((k+.5)/NB*TA-ac))<nw;on=v.lv?!nr:nr}
    // 한 바퀴를 넘어가는 곳에서는 구간을 끊음
    if(s0>=0&&(!on||k===0)){const en=k===0?NB:k,a=v.off[v.b[s0]],b=v.off[v.b[en]];if(b>a&&u<seg.length){const p=seg[u++];p.geometry.drawRange.start=a;p.geometry.drawRange.count=b-a;p.visible=true;tot+=b-a}s0=-1}if(on&&s0<0)s0=k}

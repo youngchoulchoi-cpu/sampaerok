@@ -66,7 +66,7 @@ if(vLp.y<.92){float y=vLp.y,yw=max(fwidth(y),1e-5),sx=vLp.x<0.?-1.:1.;vec3 ln=no
  W.SH=SH;
  /* 신발 색: 치마 비단 색을 따라감. 구두·샌들은 치마와 같은 색을 한 톤 깊게 한 에나멜, 롱부츠는 같은 색의 짙은 가죽. 장갑도 같은 빛으로 맞춤 */
  const SM_=new Map(),tone=(n,rar,e,mob)=>{const q=rar===4&&e.ta&&!mob&&LG.tcOf?LG.tcOf(e.ta):null,s=q?null:mat('silk',n,1,rar,mob,e.ta),g=!q&&!mob&&GTN[n]&&GTN[n][rar]&&GTN[n][rar][2],c=q?(q.s&&q.s.isColor?q.s.clone():HEXC(q.s)):g?HEXC(g):s.color.clone(),h={};c.getHSL(h);return h},shoeC=(n,rar,e,mob,b)=>{const h=tone(n,rar,e,mob),gr=h.s<.10,c=new T.Color();if(b)return c.setHSL(h.h,gr?h.s:clamp(h.s*1.05,.42,.88),clamp(h.l*.34,.022,.085));return c.setHSL(h.h,gr?h.s:clamp(h.s*1.12,.5,.95),clamp(h.l*.78,.055,.34))},
-  shoeM=(n,rar,e,mob,b)=>{const c=shoeC(n,rar,e,mob,b),k=[c.getHex(),b?1:0].join();let m=SM_.get(k);if(m)return m;m=mat('boot',n,1,rar,mob,e.ta).clone();m.map=null;m.color=c;m.vertexColors=true;m.side=T.DoubleSide;m.envMapIntensity=1.35;m.userData={ro:b?.30:.20};SM_.set(k,m);return m};
+  shoeM=(n,rar,e,mob,b,fx)=>{const c=fx?HEXC(fx):shoeC(n,rar,e,mob,b),k=[c.getHex(),b?1:0].join();let m=SM_.get(k);if(m)return m;m=mat('boot',n,1,rar,mob,e.ta).clone();m.map=null;m.color=c;m.vertexColors=true;m.side=T.DoubleSide;m.envMapIntensity=1.35;m.userData={ro:b?.30:.20};SM_.set(k,m);return m};
  /* 옷 고르기와 입히기 */
  const suit=o=>{const e=o.opt.eq||{},Q=o.parts,low=!!o.opt.low,rar=Math.max(0,e.a||0),c=choose(o.opt,e,o.g),miss=c.P.filter(p=>!LIB[fOf(p,low)]);if(!skinOf(o))return null;
   if(miss.length){const id=o.wrId=(o.wrId||0)+1;W.load(miss,low).then(()=>{if(o.wrId===id&&o.opt.eq&&!o.pooled)dress(o,o.opt.eq)}).catch(()=>{W.err++})}
@@ -78,7 +78,7 @@ if(vLp.y<.92){float y=vLp.y,yw=max(fwidth(y),1e-5),sx=vLp.x<0.?-1.:1.;vec3 ln=no
   if(c.hv){if(WHV.ready(c.hv)){for(const k of['coat','armor1','armor2','nkA','skA'])if(Q[k])Q[k].visible=false;WHV.wear(o,c.hv,skinOf(o),e);c.E=[9,0,0,0];c.ls=false}else WHV.load(c.hv).then(()=>{if(o.opt.eq&&!o.pooled)dress(o,o.opt.eq)}).catch(()=>{W.err++})}
   // 코르셋을 입으면 장갑·구두·속옷을 같은 가죽으로 맞춤 (한 벌처럼 보이고 그리는 횟수도 줄어듦)
   if(!low&&c.U.t&&c.U.t[0]==='tpB'&&c.U.t.every(ok)){const lm=mat('leather',o.opt.n,1,rar,o.opt.mob,e.ta);for(const k in Q)if(Q[k].visible)Q[k].traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt==='cloth'&&k==='base')q.material=lm})}
-  if(!o.opt.mob){c.bm=shoeM(o.opt.n,rar,e,0,c.L.b);c.bc=c.bm.color;for(const k in Q)if(Q[k].visible)Q[k].traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt==='boot')q.material=c.bm})}
+  if(!o.opt.mob){c.bm=shoeM(o.opt.n,rar,e,0,c.L.b,c.hv&&WHV.boot(c.hv));c.bc=c.bm.color;for(const k in Q)if(Q[k].visible)Q[k].traverse(q=>{if(q.isSkinnedMesh&&q.userData.mt==='boot')q.material=c.bm})}
   c.k+=miss.length?'?'+miss.join():'';c.sk=sk;c.rar=rar;return c};
  const g0=merge;merge=(o,key)=>{let c=null;if(W.on&&o.f&&!o.opt.raw&&o.parts.skA)try{c=suit(o)}catch(x){W.err++;console.warn('옷차림',x)}
   g0(o,c?key+'|W'+c.k+'|':key);o.wear=c&&c.k;if(!c||o.opt.low)return;
