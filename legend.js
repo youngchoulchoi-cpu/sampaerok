@@ -163,7 +163,7 @@ const lgS=()=>{const q=S.lg&&typeof S.lg==='object'?S.lg:S.lg={};q.o=M.floor(nn(
 const SL='whagblknerc';const seen=i=>{if(i&&i.r===4&&i.t>=G0){const d=S.lg.d;d[i.t]=(d[i.t]|0)|1<<SL.indexOf(i.s)}};
 {let L=null;const e0=ensure;ensure=()=>{if(L!==S){L=S;lgS();for(const i of[...S.bag,...Object.values(S.eq)]){if(!i)continue;let f=0;if(i.t!==undefined&&(typeof i.t!=='number'||!GSET[i.t])){delete i.t;f=1}if(i.t>=G0&&i.r<4){i.t%=10;f=1}if(i.g!==undefined&&(i.r!==4||i.g!==1&&i.g!==2)){delete i.g;f=1}if(i.rw!==undefined&&i.n==='천명')i.n=RWL[i.rw]?RWL[i.rw].n:i.n;if(f&&i.l!==undefined){i.p=gPow(i);i.n=gName(i)}seen(i)}}e0()}}
 /* ── 얻기: 세트와 윗등급 ── 확률은 승급 화면에 그대로 적음 */
-let src='';const RT={f:()=>[.01,.0005],b:()=>[.04,.002],s:()=>[.06,.004],r:l=>[.04+.03*l,.002+.003*l],t:f=>[M.min(.3,.03+.0025*f),M.min(.05,.0005*f)]};
+let src='';const RT={f:()=>[.01,.0005],b:()=>[.04,.002],s:()=>[.06,.004],r:l=>{l=l>7?7+(l-7)*.5:l;return[.04+.03*l,.002+.003*l]},t:f=>[M.min(.3,.03+.0025*f),M.min(.05,.0005*f)]};
 const rate=r=>{if(typeof sheet!=='undefined'&&sheet==='sink')return null;if(RD.on)return RT.r(RD.lv|0);if(TW.on)return RT.t(TW.f|0);if(typeof SG!=='undefined'&&SG.on)return RT.s();if(src==='b')return RT.b();return r===undefined?RT.f():null};
 {const m0=mkItem;mkItem=(lv,r,s)=>{const i=m0(lv,r,s);if(i.r===4){if(i.t!==undefined&&Math.random()<.88)i.t=G0+M.floor(rnd(LS.length));const q=rate(r);if(q){const x=Math.random();if(x<q[1])i.g=2;else if(x<q[1]+q[0])i.g=1}i.p=gPow(i);i.n=gName(i)}return i}}
 const ore=n=>{if(!(n>0)||!S)return;lgS().o+=n;log(`신옥 ${n}개를 얻었습니다. (보유 ${fmt(S.lg.o)}개)`,0);if(typeof LOOTadd==='function'&&!RD.on&&!TW.on)LOOTadd({u:'lg_ore.webp',t:`신옥 ${n}개`,r:4});dirty=1};LG.ore=ore;

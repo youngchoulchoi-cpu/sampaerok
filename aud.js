@@ -272,7 +272,7 @@ AU.prep=()=>bz||(bz=(async()=>{const id=gen,E={tx:[],ge:[]};SP=[];
  for(const m of g.children)m.updateMatrixWorld(true);const vs=g.children.map(m=>m.visible);g.children.forEach(m=>m.visible=true);if(typeof PFX!=='undefined'&&PFX.warm)await PFX.warm(g,2500);else R.compile(sc,cam);g.children.forEach((m,i)=>m.visible=vs[i]);
  g.visible=false;sc.add(g);E.g=g;AU.E=E;AU.ok=1;lastV=null;if(id!==gen||!AU.on&&!AU.want){free()}return 1})().catch(e=>{console.warn('투기장',e);bz=null;AU.bad=(AU.bad||0)+1;throw e}));
 function free(){const E=AU.E;if(!E)return;AU.E=null;AU.ok=0;bz=null;gen++;sc.remove(E.g);E.g.traverse(m=>{if(m.geometry)m.geometry.dispose()});for(const q of E.ge)q.dispose();for(const t of E.tx)t.dispose();E.rt.dispose();const m=mats();m.floor.map=m.floor.normalMap=m.floor.roughnessMap=m.floor.metalnessMap=null;IU.uI.value=m.far.uniforms.uI.value=null;U.uA.value=null;VIS=[];SP=[]}
-AU.free=free;AU.say=(...a)=>say(...a);globalThis.VISN=()=>VIS.map(v=>v.c+"/"+v.n).join(" ");
+AU.free=free;AU.mats=()=>mats();AU.say=(...a)=>say(...a);globalThis.VISN=()=>VIS.map(v=>v.c+"/"+v.n).join(" ");
 /* ───────── 7. 층에 따른 하늘과 빛 ───────── */
 const H3=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]},TH=[
  {n:'구름바다',a:0x2f62b0,b:0x86b4e0,c:0xf0d4ac,cl:0xf2dccb,cd:0x6f82b4,ls:0x4a70b8,q:[0,0,.34,0],su:0xffdcae,si:3.1,sk:0x8fb0dc,gd:0x6a5a48,rm:0xffd9a0,en:.95,fg:0xd8c8b8,ff:330,st:.80},

@@ -91,7 +91,7 @@ HEAD.cube='천기함';MENU.cube=x=>{x.lineWidth=8;x.lineJoin='round';x.beginPath
  gearMore=i=>(skRow(i)+(i.rw!==undefined?rwTxt(i):''))+gm0(i);
  slay=(m,cr)=>{sl0(m,cr);if(m.ai||m.raid)return;const e=/정예|광폭/.test(m.n||'')||m.rv;if(Math.random()<(e?.1:.032))runeGet(runeRoll(m.lv||S.lv,e&&Math.random()<.3?1:0));if(P.rdR&&!EV.k)P.rdR=0};
  bossWin=b=>{const n=S.boss;bw0(b);if(!b.raid&&S.boss>n){runeGet(runeRoll(S.lv,2));runeGet(runeRoll(S.lv,1))}};
- raidWin=b=>{const n=S.rd&&S.rd.d+S.rd.w,l=RD.lv|0,r=rw0(b);if(S.rd&&S.rd.d+S.rd.w!==n)for(let q=0;q<2+l;q++)runeGet(runeRoll(S.lv,2+l));return r};
+ raidWin=b=>{const n=S.rd&&S.rd.d+S.rd.w,l=Math.min(7,RD.lv|0),r=rw0(b);if(S.rd&&S.rd.d+S.rd.w!==n)for(let q=0;q<2+l;q++)runeGet(runeRoll(S.lv,2+l));return r};
  player=dt=>{p0(dt);if(P.sa&&!P.dead&&(at-=dt)<0){at=1.5;circle(P.x,P.z,1.5,parseInt(P.sa.slice(1),16),1.5)}};
  let ea=S&&S.fn?S.fn.a.ev:0;setInterval(()=>{if(!P.rdR||EV.k||!S)return;P.rdR=0;if((S.fn.a.ev||0)>(P.rdE||0)){runeGet(runeRoll(S.lv,1));runeGet(runeRoll(S.lv,1))}},900);const ev0=evStart;evStart=k=>{P.rdE=S.fn&&S.fn.a.ev||0;return ev0(k)};
  const b=document.createElement('button');b.id='m-cube';b.className='orb';b.dataset.n='천기함';b.setAttribute('aria-label','천기함: 룬, 소켓, 완성품, 합성');b.innerHTML=`<img alt="" src="${paint(MENU.cube,['#2a1406','#c8782c','#fff0c0'])}">`;b.onclick=()=>{SFX.ui();if(RD.on)return toast('레이드 중에는 열 수 없습니다');open('cube')};$('menu').insertBefore(b,$('m-bag'));
