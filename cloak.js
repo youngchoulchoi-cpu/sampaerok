@@ -90,10 +90,10 @@ void main(){float n1=texture2D(nz,u*.17+vec2(t*.006,-t*.017)).r,n2=texture2D(nz,
  float F=op*max(l,0.)*(.95+.05*sin(t*.8));gl_FragColor=vec4(c*F,F*.18);}`;
 const up=new T.Vector3();
 function halo(o,e){const old=o.halo;if(old){old.parent&&old.parent.remove(old);o.halo=null;HAL.delete(o)}if(o.opt.low||o.opt.mob||NI[o.opt.n]===undefined||!CKL.on)return;const hr=o.hrb||0;let r=-1,c=0;if(e.k>=0){r=e.k;c=e.tk}else if(e.a>=3){r=e.a;c=e.ta}if(o.cloth&&o.cloth.m&&!o.cloth.m.visible&&r<4)r=M.min(r,3);if(r<2&&!hr)return;
- const tr=typeof TIER==='function'?TIER(e.f||0):0,L=r>1?look_(o.opt.n,r,r===4?c||0:0):null,H=HLC[M.min(3,M.floor((M.max(1,hr)-1)/3))],hc=hr?HEXC(H[0]):tr>2?HEXC(ENC(e.f)):null,ex=L&&(hr||tr>2),gr=L?L.gr:0,q=[1,1.36,1.62][gr]+(ex?.10:0),key=[L?L.key:'R',ex?hr+'_'+(hr?0:tr):L?0:hr].join('|');
+ const tr=typeof TIER==='function'?TIER(e.f||0):0,L=r>1?look_(o.opt.n,r,r===4?c||0:0):null,H=HLC[rbTier(M.max(1,hr))],hc=hr?HEXC(H[0]):tr>2?HEXC(ENC(e.f)):null,ex=L&&(hr||tr>2),gr=L?L.gr:0,q=[1,1.36,1.62][gr]+(ex?.10:0),key=[L?L.key:'R',ex?hr+'_'+(hr?0:tr):L?0:hr].join('|');
  let m=HM.get(key);if(!m){const a=L?L.g:HEXC(H[0]),b=L?L.s.clone().lerp(L.g,.18):HEXC(H[0]).multiplyScalar(.55),w=L?L.t.clone().lerp(new T.Color(1,1,1),.35):HEXC(H[2]);
   // 어두운 세트 색은 빛에 맞게 끌어올림
-  const hs={};b.getHSL(hs);if(hs.l<.38)b.setHSL(hs.h,hs.s,.38);const op=!L?.10+.007*hr:r===4?.20:r===3?.17:.12;
+  const hs={};b.getHSL(hs);if(hs.l<.38)b.setHSL(hs.h,hs.s,.38);const op=!L?.10+.007*M.min(hr,12)+.0006*M.max(0,hr-12):r===4?.20:r===3?.17:.12;
   m=new T.ShaderMaterial({...PREM,side:T.FrontSide,toneMapped:false,fog:false,vertexShader:VS,fragmentShader:FS,uniforms:{nz:{value:noiseT},t:FT,a:{value:a},b:{value:b},w:{value:w},g:{value:gr},op:{value:op},sz:{value:(r===4?.98:r===3?.94:.90)+.03*gr}}});HM.set(key,m)}
  const h=new T.Mesh(HG,m);h.frustumCulled=false;h.renderOrder=2;h.userData.ck=1;
  h.onBeforeRender=()=>{const b=o.bones.head.matrixWorld.elements,s=o.g.scale.x*(o.g.parent&&o.g.parent!==sc?1:1);h.matrixWorld.makeScale(s,s,s).setPosition(b[12],b[13]-.50*s,b[14])};o.g.add(h);o.halo=h;HAL.add(o)}

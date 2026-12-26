@@ -1,7 +1,7 @@
 /* 필드 PvP: 신청 없이 들판에서 바로 싸움.
    적국 유저는 언제나, 같은 나라 유저는 '무차별'일 때 공격 가능. 레벨 차이는 피해량을 보정해 줄임 */
 P.hos={};P.atkd={};P.cap=1e9;
-const pwLv=(l,r)=>(l+8)*(1+.25*(r||0)),pkLv=q=>(q.lv>=5||q.rb>0)&&(S.lv>=5||S.rb>0),hosOn=q=>(P.hos[q.peer]||0)>now;
+const pwLv=(l,r)=>(l+8)*rbMul(r),pkLv=q=>(q.lv>=5||q.rb>0)&&(S.lv>=5||S.rb>0),hosOn=q=>(P.hos[q.peer]||0)>now;
 function pkOk(q){return pkLv(q)&&!ptIn(q)&&(q.nat!==S.nat||!!S.pm||hosOn(q))}
 // 상대가 보낸 피해를 받을지: 적국이거나, 상대나 내가 무차별이거나, 내가 먼저 때린 상대
 function pkTake(o){return pkLv(o)&&!ptIn(o)&&(o.nat!==S.nat||!!(o.pv&&o.pv.pm)||!!S.pm||(P.atkd[o.peer]||0)>now)}
@@ -73,7 +73,7 @@ function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=d
 {let last=0;setInterval(()=>{if(!started||!S||!document.hidden){last=0;return}const t=performance.now(),dt=last?Math.min(2,(t-last)/1000):1;last=t;if(t-(P.vis||0)<700)return;now+=dt;P.cap=Math.min(st.hp*.45,P.cap+st.hp*.22*dt);P.inv=Math.max(0,(P.inv||0)-dt);if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;P.pvd=0;home();P.hp=st.hp*.6;P.mp=st.mp;if(P.m){P.m.dead=0;resetAnim(P.m)}dirty=1}}else{const s=inBase(P.x,P.z,S.nat);P.hp=Math.min(st.hp,P.hp+st.hp*(s?.07:.008)*dt)}lastS=-9;pushP()},500);const t0=tick;tick=dt=>{P.vis=performance.now();t0(dt)}}
 
 /* 자리를 비워 멈춘 상대(휴대폰 화면 꺼짐, 다른 앱 사용): 피해에 응답이 없으면 내 화면에서 직접 쓰러뜨림 */
-const ghMx=o=>(CLS[o.job||o.cls].hp+o.lv*30)*1.9*(1+.25*(o.rb||0));
+const ghMx=o=>(CLS[o.job||o.cls].hp+o.lv*30)*1.9*rbMul(o.rb);
 function ghHit(o,d,a){const R_=pwLv(S.lv,S.rb)/pwLv(o.lv,o.rb);if(!o.g0){o.g0=now;o.gd=0;o.ga=a}o.gd+=d*clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4)/ghMx(o)}
 {const on0=onPeers,p0=player,ov0=overlay;let t=0;const clr=o=>{o.g0=0;o.gd=0;o.fz=0;o.gk=0};
  onPeers=ch=>{const keep=new Map();for(const[k,o]of peers)keep.set(k,o.sg);on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;const sg=[q.x,q.z,q.r,q.a,q.h].join();o.rh=o.hp;if(keep.get(p.peer)!==undefined&&keep.get(p.peer)!==sg)clr(o);o.sg=sg;if(o.fz)o.hp=o.gk?0:Math.max(0,o.rh-o.gd)}};

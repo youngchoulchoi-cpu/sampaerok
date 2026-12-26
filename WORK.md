@@ -60,3 +60,4 @@
 - #75 분장실(`studio.js`), 치마 앞자락 뼈, 외형 바꿈 순서대로. #76 구천탑에서 활동 보상.
 - #77 선택 화면(`lineup.js`): 손가락 신호를 놓쳐 돌리기가 죽던 것, 몸을 눌러 고르기, 위치값이 깨지던 것. 얼굴 빚기(`sculpt.js` `sculptui.js` `look.js` `make.js`): 27개 부위, 저장은 외형 숫자 30칸 뒤에 이어 붙임(0이면 자름). 새 부위는 `SCP.K` 맨 뒤에만 더함. 이도류 왼손 진짜 역수(`stance.js` `rv`, `swordgrip.js`).
 - 작업 폴더 art/game 에는 아직 안 올린 남자 옷(`suit.js` `gat.js`)이 섞여 있음. 급한 배포는 마지막 bk_gameNN 을 복사해서 고침.
+- #78 환생 99차(`rebirth.js` rbMul·rbTier), 환생 단추(#rbb)와 연출(`rbfx.js`), 자연 화장·쌍꺼풀·혼혈 골격(`look.js` `sculpt.js` U.B, `fo_k/l.webp` = hw/makeup.py), 승급 필터(`legend.js` AF), 봉화 버그(`twx.js` ocPick), 맞으면 반격(`respond.js`), 비행 정리(`fly.js`: 날개 있는 비호·주작만, 스스로 뜨지 않음, 산에 안 걸림).

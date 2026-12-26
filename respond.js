@@ -1,12 +1,13 @@
 /* 이동하다 맞으면 싸우고 다시 가던 길로 / 채팅창 반투명 / 경험치 막대 */
 {const M=Math;
- /* 1) 임무나 지도로 가는 길에 공격받으면 멈춰서 물리치고, 끝나면 가던 길을 이어 감 (탈것 위에서도) */
+ /* 1) 맞으면 반드시 반격: 가만히 서 있든, 가는 길이든, 탈것 위든 하늘이든. 가던 길이 있었으면 끝난 뒤 이어 감 */
  const B={on:0,t:0,c:0,path:null,dest:null,auto:false,end:null,bq:undefined};globalThis.BACK=B;
  const foe=r=>{let b=r,n=null;for(const u of[...units,...(typeof BS!=='undefined'?BS.filter(q=>!q.raid&&q.o):[])]){if(gone(u)||!u.agr||u.shield)continue;const d=M.hypot(u.x-P.x,u.z-P.z);if(d<b){b=d;n=u}}return n};
  const busy=()=>RD.on||TW.on||PV.on||typeof SG!=='undefined'&&SG.on&&SG.inz||P.dead;
  const stop=()=>{B.on=0;B.path=B.dest=B.end=null};
- {const h0=hurt;hurt=(d,f)=>{const hp=P.hp+(P.sh>0?P.sh:0);h0(d,f);if(B.on||busy()||!started||P.hp+(P.sh>0?P.sh:0)>=hp||now-B.c<1.2)return;if(!path.length&&!dest)return;if(M.hypot(jx,jy)>.15||typeof FLY!=='undefined'&&P.fh>2.6)return;
-   const n=f&&peers.get(f)||foe(CLS[JB()].rng>6?22:15);if(!n)return;Object.assign(B,{on:1,t:0,path:path.map(q=>q.slice()),dest:dest&&dest.slice(),auto,end:path.length?path[path.length-1].slice():dest.slice(),bq:P.bq});path=[];dest=null;P.bq=undefined;tgt=n;P.chase=1}}
+ {const h0=hurt;hurt=(d,f)=>{const hp=P.hp+(P.sh>0?P.sh:0);h0(d,f);if(B.on||!started||P.dead||P.hp+(P.sh>0?P.sh:0)>=hp)return;const mv=path.length||dest,idle=!mv&&!auto&&!(tgt&&!gone(tgt)&&P.chase);if(!mv&&!idle||M.hypot(jx,jy)>.15||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)return;
+   if(busy()){if(idle&&!RD.on&&!(PV.on&&PV.st!=='fight')){const n=near(CLS[JB()].rng+4);if(n){tgt=n;P.chase=1}}return}if(mv&&now-B.c<.4)return;
+   const n=f&&peers.get(f)||foe(CLS[JB()].rng>6?22:15);if(!n)return;Object.assign(B,{on:1,t:0,path:path.map(q=>q.slice()),dest:dest&&dest.slice(),auto,end:path.length?path[path.length-1].slice():dest?dest.slice():null,bq:P.bq});path=[];dest=null;P.bq=undefined;tgt=n;P.chase=1}}
  {const p0=player;player=dt=>{if(B.on){B.t+=dt;
     if(busy()||jx||jy||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||(path.length||dest)&&!(tgt&&!gone(tgt)))stop();
     else{let n=tgt&&!gone(tgt)&&M.hypot(tgt.x-P.x,tgt.z-P.z)<26?tgt:foe(17);

@@ -30,7 +30,9 @@ const SCP=(()=>{const U={P:{
  te:{n:'관자놀이',g:'l',c:[[60,88,40],[65,96,56]],r:[17,24,30],pr:1,amp:[8,0,0]},
  ea:{n:'귀',g:'l',c:[[76,125,-5],[85,138,-2]],r:[13,30,22],pr:1,amp:[10,9,6]}}};
  const A='xyz',M=Math,ss_=(a,b,x)=>{x=M.max(0,M.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};U.K=[];for(const k in U.P)for(let i=0;i<3;i++)if(U.P[k].amp[i])U.K.push(k+'_'+A[i]);
- U.has=ap=>{for(let i=16;i<ap.v.length;i++)if(ap.v[i])return true;return false};U.idx=k=>16+U.K.indexOf(k);
+ U.K.push('mu','dl');/* 화장 정도: 자리는 여기 고정, 새 부위는 이 뒤로 *//* 바탕 골격: 한국인 얼굴에 혼혈 느낌. 깊은 눈매, 눈 사이부터 높은 콧대, 눈썹뼈와 앞광대, 정돈된 턱선. 고른 값에 더해짐 [남, 여] */
+ U.B=[{gl_z:5,na_z:10,dr_z:3,tp_z:3,al_x:-4,br_z:10,bo_z:7,ey_z:-7,ul_y:4,ul_z:-7,oc_x:4,ck_z:4,bu_x:-6,ja_x:5,ch_z:6,ch_y:-3,up_z:2,lp_z:3},{gl_z:2,na_z:10,dr_z:3,nb_x:-4,tp_z:4,tp_y:3,al_x:-6,br_z:7,br_y:-2,bo_z:5,bo_y:8,ey_z:-9,ul_y:1,ul_z:-5,ll_z:3,oc_x:9,oc_y:5,ic_x:-3,fc_z:3,ck_z:4,ck_x:-4,bu_x:-6,ja_x:-6,jl_x:-4,ch_z:4,up_z:2,lp_z:2}];
+ U.val=(ap,i)=>(ap.v[16+i]||0)+(U.B[ap.s?1:0][U.K[i]]||0);U.has=()=>true;U.idx=k=>16+U.K.indexOf(k);
  // 머리 자리표: 정수리 높이와 앞뒤 가운데
  const fr=lk=>{if(lk.fr)return lk.fr;const q=lk.head.find(q=>(q.userData.mt0||q.userData.mt)==='skin'),F=lkS_(q),p=lk.geo.get(q).attributes.position,N=p.count;let T_=-9,a=9,b=-9;for(let i=0;i<N;i++)T_=M.max(T_,p.getY(i)*F[5]+F[13]);for(let i=0;i<N;i++)if(p.getY(i)*F[5]+F[13]>T_-.14){const z=p.getZ(i)*F[10]+F[14];a=M.min(a,z);b=M.max(b,z)}return lk.fr=[T_,(a+b)/2]};U.fr=fr;
  // 부위의 힘이 닿는 정도: 가운데 1, 멀수록 부드럽게 0. pl 은 가운데가 평평한 것(눈·입 전체를 모양 그대로 옮김)
@@ -41,11 +43,11 @@ const SCP=(()=>{const U={P:{
   const L={};for(const k in U.P){const d=U.P[k],c=d.c[f?0:1],I=[],W=[],S=[];for(let i=0;i<N;i++){const x=X[i*3],y=X[i*3+1],z=X[i*3+2];if(y>262)continue;const a=wt(d,c,x,y,z,1),b=d.pr?wt(d,c,x,y,z,-1):0;if(a+b>.004){I.push(i);W.push(M.min(1,a+b));S.push(d.pr?a-b:0)}}L[k]=[I,W,S]}
   t={X,N,L};if(m==='skin'){t.e=[];for(let i=0;i<N;i++)for(const s of[1,-1]){const c=EC[f?0:1],r=M.hypot(X[i*3]-s*c[0],X[i*3+1]-c[1],X[i*3+2]-c[2]);if(r<ER[f?0:1]+5)t.e.push([i,s,r])}}WM.set(g,t);return t};
  // 한 점의 움직임 (눈알처럼 통째로 옮길 것에 씀)
- const at=(ap,x,y,z,no)=>{const o=[0,0,0],f=ap.s?0:1;U.K.forEach((n,i)=>{const v=ap.v[16+i];if(!v)return;const[k,a]=n.split('_'),j=A.indexOf(a),d=U.P[k];if(no&&no.includes(k))return;const p=wt(d,d.c[f],x,y,z,1),q=d.pr?wt(d,d.c[f],x,y,z,-1):0;o[j]+=v/20*d.amp[j]*(j?M.min(1,p+q):p-q)});return o};
+ const at=(ap,x,y,z,no)=>{const o=[0,0,0],f=ap.s?0:1;U.K.forEach((n,i)=>{const v=U.val(ap,i);if(!v||n==='mu'||n==='dl')return;const[k,a]=n.split('_'),j=A.indexOf(a),d=U.P[k];if(no&&no.includes(k))return;const p=wt(d,d.c[f],x,y,z,1),q=d.pr?wt(d,d.c[f],x,y,z,-1):0;o[j]+=v/20*d.amp[j]*(j?M.min(1,p+q):p-q)});return o};
  /* a 에 더함: 앞뒤·위아래는 그대로, 좌우는 바깥쪽이 + */
  U.add=(ap,m,q,g,F,a,k,lk)=>{const[T_,c0]=fr(lk),f=ap.s?1:0,t=tab(m,g,F,f,T_,c0),N=t.N,D=new Float32Array(N*3);
   if(m==='eye'){const c=EC[f?0:1],l=at(ap,c[0],c[1],c[2],['ic','oc','ul','ll','nb']);for(let i=0;i<N;i++){const s=t.X[i*3]>0?1:-1;D[i*3]=l[0]*s;D[i*3+1]=l[1];D[i*3+2]=l[2]}}
-  else{U.K.forEach((n,i)=>{const v=ap.v[16+i];if(!v)return;const[b,e]=n.split('_'),j=A.indexOf(e),w=v/20*U.P[b].amp[j],[I,W,S]=t.L[b],Q=j?W:S;for(let h=0;h<I.length;h++)D[I[h]*3+j]+=Q[h]*w});
+  else{U.K.forEach((n,i)=>{const v=U.val(ap,i);if(!v||n==='mu'||n==='dl')return;const[b,e]=n.split('_'),j=A.indexOf(e),w=v/20*U.P[b].amp[j],[I,W,S]=t.L[b],Q=j?W:S;for(let h=0;h<I.length;h++)D[I[h]*3+j]+=Q[h]*w});
    // 눈꺼풀은 눈알 속으로 파고들지 않음
    if(m==='skin'){const c=EC[f?0:1],l=at(ap,c[0],c[1],c[2],['ic','oc','ul','ll','nb']);for(const[i,s,r]of t.e){const x=t.X[i*3]+D[i*3]-s*(c[0]+l[0]),y=t.X[i*3+1]-D[i*3+1]-(c[1]-l[1]),z=t.X[i*3+2]+D[i*3+2]-(c[2]+l[2]),d=M.hypot(x,y,z)||1;const R_=M.min(r,ER[f?0:1]+1.4);if(d<R_){const u=R_/d-1;D[i*3]+=x*u;D[i*3+1]-=y*u;D[i*3+2]+=z*u}}}}
   const u=k*1e-3;for(let i=0;i<N*3;i++)a[i]+=D[i]*u};

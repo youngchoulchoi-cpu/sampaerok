@@ -256,12 +256,14 @@ function power(dt){const L=TW.st==='fight'&&!P.dead,x=P.x,z=P.z;
 let hudT=0,hk='',avT=0;
 function live(){AL.length=0;const l=TW.u;for(let i=l.length;i--;){const u=l[i];if(u.gone||u.off){l.splice(i,1);continue}if(!u.dead)AL.push(u)}return AL.length}
 const sfB=new Float32Array(3);
+const ocOn=()=>TW.on&&TWX.k==='oc'&&TW.st==='fight'&&TWX.s.l&&TWX.s.l[TWX.s.i],ocIn=u=>{const q=ocOn();return!q||M.hypot(u.x-q.x,u.z-q.z)<2.3+CLS[JB()].rng+(u.boss?u.scale*.5:0)},ocPick=()=>{let b=null,d=1e9;for(const u of AL)if(!u.dead&&!u.en&&ocIn(u)){const q=td(u);if(q<d){d=q;b=u}}return b};
 function autoT(dt){if(tgt&&tgt.off)tgt=null;if(!auto||P.dead||(avT-=dt)>0)return;avT=.1;const s=TWX.s,k=TWX.k,bad=(x,z)=>{if(rad(x,z)>14.9)return 1;for(const t of teles)if(t.x>500&&t.dur-t.t>.06&&(t.k!=='safe'||t.t>.3)&&tIn(t,x,z))return 1;if(k==='sh'&&rad(x,z)>s.r-.8)return 1;if(s.bm&&s.bm.length)for(let i=0;i<2;i++)if(onBeam(x,z,s.ba+i*PI/2,1.15)||onBeam(x,z,s.ba+s.bd*.14+i*PI/2,1.0))return 1;return 0};
  for(const t of teles)if(t.ai===undefined&&t.x>500)t.ai=t.k==='safe'||rnd()<.72;let dan=0;for(const t of teles)if(t.x>500&&t.ai&&t.t>.22&&tIn(t,P.x,P.z))dan=1;if(!dan&&(k==='sh'&&rad(P.x,P.z)>s.r-.5||s.bm&&s.bm.length&&bad(P.x,P.z)))dan=1;
  if(dan){const sf=teles.find(t=>t.k==='safe'&&t.x>500);let bx_=0,bz=0,bd=1e9;if(sf)for(const q of sf.s){const d=M.hypot(q[0]-P.x,q[1]-P.z);if(d<bd){bd=d;bx_=q[0];bz=q[1]}}else for(let r=1.6;r<10&&bd>1e8;r+=1.7)for(let i=0;i<12;i++){const a=i/12*TAU,x=P.x+sin(a)*r,z=P.z+cos(a)*r;if(bad(x,z))continue;const d=tgt&&!gone(tgt)?M.abs(M.hypot(x-tgt.x,z-tgt.z)-M.min(7,CLS[JB()].rng-.6)):rad(x,z);if(d<bd){bd=d;bx_=x;bz=z}}if(bd<1e8){dest=[bx_,bz];path=[];TWX.ad=1;return}}
  if(TWX.ad){if(!dest||TWX.ad===1&&!bad(P.x,P.z)){TWX.ad=0;dest=null}else return}
  if(k==='da'&&s.n<4&&TWX.t0+22>now){let q=null,d=1e9;for(const l of s.l)if(!l.on){const e=M.hypot(l.x-P.x,l.z-P.z);if(e<d){d=e;q=l}}let nr=0;for(const u of AL)if(!u.en&&dP(u)<3.4)nr++;if(q&&nr<3&&d<13){const a=M.atan2(q.x-P.x,q.z-P.z);dest=[P.x+sin(a)*M.max(0,d-1.8),P.z+cos(a)*M.max(0,d-1.8)];path=[];TWX.ad=2}}
- else if(k==='oc'&&s.l&&s.l[s.i]){const q=s.l[s.i],d=M.hypot(q.x-P.x,q.z-P.z);if(d>2.3||TWX.ad===2&&d>1.3){dest=[q.x,q.z];path=[];TWX.ad=2}else if(TWX.ad===2){TWX.ad=0;dest=null}}
+ // 봉화: 원 안에서는 자리를 지키며 닿는 적을 치고, 가는 길에는 걸으면서 침 (걸어가기가 공격을 덮어쓰지 않게)
+ else if(k==='oc'&&s.l&&s.l[s.i]){const q=s.l[s.i],d=M.hypot(q.x-P.x,q.z-P.z);if(tgt&&!gone(tgt)&&!ocIn(tgt))tgt=null;if(gone(tgt))tgt=ocPick();if(d>2.7||TWX.ad===2&&d>1.5){dest=[q.x,q.z];path=[];TWX.ad=2;if(tgt&&td(tgt)<=CLS[JB()].rng&&typeof moveFight==='function')moveFight()}else if(TWX.ad===2){TWX.ad=0;dest=null}}
  else if(TWX.ad===2)TWX.ad=0}
 let u0=unitTick;
 twTick=dt=>{const h=$('twi');if(!TW.on){if(!h.hidden)h.hidden=true;return}
@@ -352,8 +354,9 @@ function begin_(){TWX.id++;TWX.R=rng((Date.now()^wkN()*7919)>>>0);TWX.sch={};TWX
  hitBy=u=>{if(TG&&u.tw)return npcHit(u,TG);if(u.tw&&u.kz)return;const h=u.hp;b0(u)};
  attack=()=>{const r=a0();if(r&&TW.on&&TW.st==='fight')onAtk();return r};
  useSkill=i=>{const r=k0(i);if(r&&TW.on&&n('ec')&&TW.st==='fight'){const x=tgt&&!gone(tgt)?tgt.x:P.x,z=tgt&&!gone(tgt)?tgt.z:P.z;L8(()=>{wave(x,z,5,0xffd890,.5);circle(x,z,3.4,0xffd890,.6);SFX.gong(.4);for(const u of near_(x,z,5,12).slice())hit(u,.6+.6*n('ec'),PB)},.55)}return r};
+ {const k0_=kite,h0_=huntGo;kite=(dt,v)=>ocOn()?false:k0_(dt,v);huntGo=(...a)=>{if(!ocOn())return h0_(...a)}}
  dodge=()=>{const t=P.dgc;g0();if(TW.on&&n('ms')&&P.dgc>t)P.dgc*=1-.15*n('ms')};
- autoPick=()=>{if(!TW.on)return p0();let b=null,d=1e9;const s=TWX.s;for(const u of AL){if(u.dead)continue;let q=td(u)+(u.en?9:0)-(u===tgt?1.5:0);if(u.gb)q-=14;else if(u.tt)q-=5;else if(TWX.k==='wa'&&u.tg===s.wd)q-=3;else if(u.kz)q-=dP(u)<4?0:3;if(u.tb||TWX.k==='gi'&&u.el)q+=dP(u)<7?-2:4;if(q<d){d=q;b=u}}return b};
+ autoPick=()=>{if(!TW.on)return p0();if(ocOn())return ocPick();let b=null,d=1e9;const s=TWX.s;for(const u of AL){if(u.dead)continue;let q=td(u)+(u.en?9:0)-(u===tgt?1.5:0);if(u.gb)q-=14;else if(u.tt)q-=5;else if(TWX.k==='wa'&&u.tg===s.wd)q-=3;else if(u.kz)q-=dP(u)<4?0:3;if(u.tb||TWX.k==='gi'&&u.el)q+=dP(u)<7?-2:4;if(q<d){d=q;b=u}}return b};
  twView=(...a)=>{if(typeof TWA!=='undefined')TWA.hook();const w=wk(),x=xS();return v0(...a).replace('<div class="sec">보상</div>',`<div class="txw"><b>이번 주 규칙 「${w[0]}」</b><span>${w[1]}. 이번 주 내 최고 기록은 ${x.b?x.b+'층':'아직 없습니다'}${x.b?'입니다':''}.</span></div><div class="sec">오르며 만나는 층</div><div class="txf">${Object.keys(FT_).map(k=>`<span>${fic(k)}${FT_[k].n}</span>`).join('')}</div><p class="stat">같은 층이 잇달아 나오지 않습니다. 축복의 길에서는 두 층마다 갈림길에서 문을 고르고, 축복 ${BL.length}가지 가운데 짝이 맞는 것은 <b>진화</b>합니다. 25층마다 <b>천왕의 시험</b>이 기다립니다.</p><div class="sec">보상</div><p class="stat">10층마다 처음 오르면 <b>기념 상자</b> · 빠르게 이어 깨면 냥이 최대 50% 더해집니다</p>`)}
  // 업적과 칭호
  if(typeof ACH!=='undefined'&&!ACH.some(q=>q[0]==='tx'))ACH.push(['tx','변화무쌍한 탑',[20,100,400,1500],'층',['구름을 걷는 자','구천의 주인'],['cd',.08,.18]])}
