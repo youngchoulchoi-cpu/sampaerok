@@ -15,8 +15,8 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
  /* ── 포즈 ── h 골반 자리(옆·앞·낮춤) hr 골반 돌림(돌기·기울기·숙임) c 가슴 n 고개, wa 무기 든 법, fh 빈손, sm 눈웃음 */
  const L_={f:{
    // 전장에 서 있을 때: 몸과 고개가 앞을 향하고 칼은 옆에 내림
-   calm:{h:[-.034,-.01,.012],hr:[.04,-.085,.0],c:[-.03,.055,-.07],n:[.0,-.02,.10],fL:[.012,.120,.012,.12],fR:[.014,-.045,0,.26],k:[-.46,-.12],wa:'rest',fh:'down'},
-   calm2:{h:[.030,-.01,.012],hr:[-.05,.075,.0],c:[.02,-.05,-.07],n:[.0,.02,.10],fL:[.016,-.030,0,.24],fR:[.010,.110,.010,.14],k:[-.12,-.44],wa:'rest',fh:'hip'},
+   calm:{h:[-.034,-.01,.012],hr:[.04,-.085,.0],c:[-.03,.055,-.07],n:[.0,-.02,.05],fL:[.012,.120,.012,.12],fR:[.014,-.045,0,.26],k:[-.46,-.12],wa:'rest',fh:'down'},
+   calm2:{h:[.030,-.01,.012],hr:[-.05,.075,.0],c:[.02,-.05,-.07],n:[.0,.02,.05],fL:[.016,-.030,0,.24],fR:[.010,.110,.010,.14],k:[-.12,-.44],wa:'rest',fh:'hip'},
    hip:{h:[-.048,-.02,.010],hr:[.16,-.135,-.02],c:[-.04,.10,-.15],n:[.0,-.06,-.03],fL:[.004,.135,.020,.16],fR:[.012,-.035,0,.26],k:[-.62,-.12],wa:'rest',fh:'hip'},
    hair:{h:[-.050,-.01,.008],hr:[.10,-.14,-.03],c:[.06,.13,-.20],n:[.06,-.13,-.02],fL:[.020,.085,.045,.05],fR:[.010,-.025,0,.30],k:[-.80,-.10],wa:'back',fh:'hair'},
    chin:{h:[.044,-.01,.012],hr:[-.18,.12,-.02],c:[-.08,-.09,-.10],n:[.10,.10,.05],fL:[.010,-.030,0,.26],fR:[-.004,.120,.030,.12],k:[-.12,-.66],wa:'rest',fh:'chin'},
@@ -27,14 +27,14 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
    soft:{h:[-.040,-.01,.010],hr:[.12,-.11,-.02],c:[-.02,.08,-.13],n:[.02,-.09,.0],fL:[.004,.110,.028,.10],fR:[.010,-.030,0,.24],k:[-.64,-.10],wa:'rest',fh:'heart'},
    face:{h:[-.040,-.01,.010],hr:[.12,-.11,-.02],c:[-.03,.07,-.11],n:[.03,-.13,.02],fL:[.004,.110,.028,.10],fR:[.010,-.030,0,.24],k:[-.64,-.10],wa:'rest',fh:'down'},
    ready:{h:[-.030,-.02,.040],hr:[-.40,-.09,.0],c:[-.50,.09,-.12],n:[.04,-.05,.02],fL:[.020,.190,0,.02],fR:[.030,-.120,.010,.62],k:[-.36,-.14],wa:'face',fh:'touch'},
-   look:{h:[-.044,-.01,.012],hr:[.10,-.12,.0],c:[-.05,.07,.02],n:[.0,-.04,.20],fL:[.004,.120,.024,.12],fR:[.012,-.030,0,.26],k:[-.62,-.10],wa:'point',fh:'touch'},
-   show:{h:[-.050,.0,.008],hr:[.20,-.14,-.03],c:[.02,.12,-.19],n:[.02,-.06,.03],fL:[-.010,.150,.022,.20],fR:[.010,-.045,0,.24],k:[-.56,-.12],wa:'sh',fh:'hip'},
-   win:{h:[-.050,.0,.006],hr:[.10,-.14,-.04],c:[-.02,.10,-.10],n:[.02,-.06,.04],fL:[.010,.090,.060,.06],fR:[.010,-.020,0,.26],k:[-.70,-.10],wa:'up',fh:'hip'},
-   win2:{h:[.048,.01,.008],hr:[-.16,.135,-.03],c:[-.02,-.11,-.18],n:[.02,.08,.03],fL:[.008,.010,0,.20],fR:[-.004,-.150,.080,.10],k:[-.10,-.46],wa:'sh',fh:'wave'},
-   lv:{h:[0,.0,.0],hr:[.0,-.03,-.05],c:[.0,.02,-.10],n:[.0,.0,.02],fL:[.012,.040,.055,.08],fR:[.014,-.030,.050,.12],k:[-.40,-.36],wa:'up',fh:'open'}},
+   look:{h:[-.044,-.01,.012],hr:[.10,-.12,.0],c:[-.10,.07,.02],n:[-.16,-.05,.42],fL:[.004,.120,.024,.12],fR:[.012,-.030,0,.26],k:[-.62,-.10],wa:'point',fh:'touch'},
+   show:{h:[-.050,.0,.008],hr:[.20,-.14,-.03],c:[.02,.12,-.19],n:[.02,-.08,-.07],fL:[-.010,.150,.022,.20],fR:[.010,-.045,0,.24],k:[-.56,-.12],wa:'sh',fh:'hip'},
+   win:{h:[-.050,.0,.006],hr:[.10,-.14,-.04],c:[.02,.13,-.22],n:[.04,-.08,-.12],fL:[.010,.090,.060,.06],fR:[.010,-.020,0,.26],k:[-.70,-.10],wa:'up',fh:'hip'},
+   win2:{h:[.048,.01,.008],hr:[-.16,.135,-.03],c:[-.02,-.11,-.18],n:[.02,.12,-.03],fL:[.008,.010,0,.20],fR:[-.004,-.150,.080,.10],k:[-.10,-.46],wa:'sh',fh:'wave'},
+   lv:{h:[0,.0,.0],hr:[.0,-.03,-.05],c:[.0,.02,-.26],n:[.0,.0,-.26],fL:[.012,.040,.055,.08],fR:[.014,-.030,.050,.12],k:[-.40,-.36],wa:'up',fh:'open'}},
   m:{
-   calm:{h:[-.012,-.01,.026],hr:[-.06,-.012,.02],c:[-.04,.010,-.02],n:[.0,0,.10],fL:[.105,.085,0,.26],fR:[.110,-.060,0,.40],k:[.10,.14],wa:'rest',fh:'down'},
-   calm2:{h:[-.030,-.01,.020],hr:[.06,-.035,.0],c:[-.02,.03,-.05],n:[.0,.01,.10],fL:[.095,.090,0,.30],fR:[.090,-.045,0,.34],k:[.14,.10],wa:'sh',fh:'belt'},
+   calm:{h:[-.012,-.01,.026],hr:[-.06,-.012,.02],c:[-.04,.010,-.02],n:[.0,0,.04],fL:[.105,.085,0,.26],fR:[.110,-.060,0,.40],k:[.10,.14],wa:'rest',fh:'down'},
+   calm2:{h:[-.030,-.01,.020],hr:[.06,-.035,.0],c:[-.02,.03,-.05],n:[.0,.01,.04],fL:[.095,.090,0,.30],fR:[.090,-.045,0,.34],k:[.14,.10],wa:'sh',fh:'belt'},
    proud:{h:[0,-.01,.018],hr:[-.05,0,.0],c:[-.02,0,-.12],n:[.0,0,-.06],fL:[.100,.055,0,.28],fR:[.105,-.045,0,.34],k:[.12,.14],wa:'rest',fh:'belt'},
    sh:{h:[-.040,-.01,.020],hr:[.12,-.055,.0],c:[-.04,.05,-.10],n:[.03,.05,-.08],fL:[.095,.120,0,.34],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'sh',fh:'fist'},
    plant:{h:[0,-.02,.030],hr:[.0,0,.02],c:[.0,0,-.02],n:[.0,0,.06],fL:[.115,.030,0,.34],fR:[.115,.000,0,.36],k:[.16,.16],wa:'plant',fh:'grip'},
@@ -45,23 +45,23 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
    neck:{h:[-.040,-.01,.016],hr:[.10,-.06,-.02],c:[.05,.06,-.14],n:[.05,-.12,-.04],fL:[.095,.110,0,.36],fR:[.085,-.030,0,.30],k:[.14,.10],wa:'rest',fh:'neck'},
    face:{h:[-.030,-.01,.018],hr:[.08,-.04,.0],c:[-.03,.03,-.09],n:[.03,.05,-.03],fL:[.095,.090,0,.32],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'rest',fh:'belt'},
    ready:{h:[0,-.02,.090],hr:[-.40,0,.03],c:[-.46,0,.0],n:[.03,0,.0],fL:[.110,.260,0,.06],fR:[.130,-.210,.010,.62],k:[.06,.14],wa:'point',fh:'fistup'},
-   look:{h:[-.030,-.01,.020],hr:[.06,-.04,.0],c:[-.05,.03,.04],n:[.0,.0,.20],fL:[.095,.090,0,.32],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'point',fh:'touch'},
-   show:{h:[-.040,-.01,.018],hr:[.10,-.05,.0],c:[.0,.05,-.13],n:[.02,.03,.03],fL:[.095,.120,0,.34],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'sh',fh:'belt'},
-   win:{h:[0,.0,.040],hr:[-.10,0,-.02],c:[-.05,.02,-.20],n:[.02,0,.03],fL:[.115,.090,0,.26],fR:[.120,-.110,0,.44],k:[.12,.16],wa:'up',fh:'fist'},
-   win2:{h:[0,-.02,.030],hr:[.0,0,.0],c:[.0,0,-.10],n:[.0,0,.04],fL:[.115,.030,0,.34],fR:[.115,.000,0,.36],k:[.16,.16],wa:'plant',fh:'fist'},
-   lv:{h:[0,.0,.060],hr:[-.06,0,.0],c:[-.04,0,-.20],n:[.0,0,.03],fL:[.125,.060,0,.30],fR:[.125,-.060,0,.40],k:[.12,.14],wa:'back',fh:'pump'}}};
+   look:{h:[-.030,-.01,.020],hr:[.06,-.04,.0],c:[-.10,.03,.04],n:[-.16,.0,.40],fL:[.095,.090,0,.32],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'point',fh:'touch'},
+   show:{h:[-.040,-.01,.018],hr:[.10,-.05,.0],c:[.0,.05,-.13],n:[.02,.03,-.10],fL:[.095,.120,0,.34],fR:[.085,-.040,0,.32],k:[.14,.10],wa:'sh',fh:'belt'},
+   win:{h:[0,.0,.040],hr:[-.10,0,-.02],c:[-.05,.02,-.20],n:[.03,0,-.18],fL:[.115,.090,0,.26],fR:[.120,-.110,0,.44],k:[.12,.16],wa:'up',fh:'fist'},
+   win2:{h:[0,-.02,.030],hr:[.0,0,.0],c:[.0,0,-.10],n:[.0,0,-.10],fL:[.115,.030,0,.34],fR:[.115,.000,0,.36],k:[.16,.16],wa:'plant',fh:'fist'},
+   lv:{h:[0,.0,.060],hr:[-.06,0,.0],c:[-.04,0,-.20],n:[.0,0,-.20],fL:[.125,.060,0,.30],fR:[.125,-.060,0,.40],k:[.12,.14],wa:'back',fh:'pump'}}};
  for(const k in L_.m){const c=L_.m[k].c;if(c[2]<0)c[2]*=.35} // 남자는 가슴을 내밀지 않고 등을 곧게
  L_.m.soft=L_.m.sh;L_.m.hip=L_.m.proud;
  const CTX={field:{f:['calm','calm2','plant'],m:['calm','calm2','plant'],t:[14,10],sm:[.30,.08]},view:{f:['ready','hip','hair','walk','side','toe','plant','chin'],m:['ready','sh','proud','plant','low','side','chestf','neck'],t:[5.5,3],sm:[.75,.22]},soft:{f:['soft','hip','toe','walk'],m:['proud','sh','neck'],t:[8,4],sm:[.7,.2]},mk:{f:['face'],m:['face'],t:[9,1],sm:[0,0]},face:{f:['face','soft','face','toe'],m:['face','proud','chin'],t:[7,5],sm:[1,.5]},shop:{f:['chin','hip','soft'],m:['chin','proud'],t:[6,4],sm:[.7,.2]}},
   EVT={win:{f:['win','win2'],m:['win','win2'],t:1.9,sm:[1,.6]},lv:{f:['lv','show'],m:['lv','sh'],t:1.5,sm:[1,.45]},gear:{f:['look','show'],m:['look','show'],t:1.7,sm:[.8,.3]}};
- const PC=new Map(),typ=o=>{const w=o.wp&&o.wp.parent,b=o.opt,j=b.job||0;return!w?'no':b.cls===1?'bo':b.cls===2&&WPK(o)?'st':j===3?'du':'sw'},build=(o,n)=>{const g=o.f?'f':'m',ty=typ(o),k=g+n+ty;let r=PC.get(k);if(r)return r;const d=L_[g][n]||L_[g].proud||L_[g].hip,W=WA[ty==='du'?'sw':ty],w=W[d.wa]||W.rest,ws=ty==='bo'?0:1,fs=1-ws,S_=['L','R'],h=FH[d.fh],q={h:d.h,hr:d.hr,c:d.c,n:d.n,fL:d.fL,fR:d.fR,k:d.k,cu:[h.cu],sL:[0,0],sR:[0,0]};
+ POSES.FH=FH;POSES.CTX=CTX;const PC=new Map(),typ=o=>{const w=o.wp&&o.wp.parent,b=o.opt,j=b.job||0;return!w?'no':b.cls===1?'bo':b.cls===2&&WPK(o)?'st':j===3?'du':'sw'},build=(o,n)=>{const x_=POSES.X&&POSES.X(o,n,typ(o));if(x_)return x_;const g=o.f?'f':'m',ty=typ(o),k=g+n+ty;let r=PC.get(k);if(r)return r;const d=L_[g][n]||L_[g].proud||L_[g].hip,W=WA[ty==='du'?'sw':ty],w=W[d.wa]||W.rest,ws=ty==='bo'?0:1,fs=1-ws,S_=['L','R'],h=FH[d.fh],q={h:d.h,hr:d.hr,c:d.c,n:d.n,fL:d.fL,fR:d.fR,k:d.k,cu:[h.cu],sL:[0,0],sR:[0,0]};
    q['a'+S_[ws]]=w.a;q['e'+S_[ws]]=w.e;q['w'+S_[ws]]=w.w;const sp=[null,null],pl=[w.pl?1:0,w.pl?1:0];if(ty==='du'){const l=WL[d.wa]||WL.rest;q.aL=l.a;q.eL=l.e;q.wL=l.w;pl[0]=0}else{const a=h.sp==='grip'&&ty==='bo'?FH.hip:h;q['a'+S_[fs]]=a.a||[.3,-.6,.3];q['e'+S_[fs]]=a.e;if(fs)q.wR=a.f;else q.wL=a.f;q.nL=a.n;sp[fs]=a.sp||null;q.cu=[a.cu]}
    if(d.fh==='hair'||d.fh==='neck'||d.fh==='pump')q['s'+S_[fs]]=[.16,.0];r={n,a:mk(null,q),sp,pl,ty};PC.set(k,r);return r};
  /* ── 손이 닿는 자리 구하기 (가슴 기준으로 돌려줌) ── */
  const q0=F6(4),v0=F6(3),v1=F6(3),ic=(o,qC,x,y,z)=>{q0[0]=-qC[0];q0[1]=-qC[1];q0[2]=-qC[2];q0[3]=qC[3];qv(o,0,q0,0,x,y,z)};
- const spot=(M,f,B,e,out,qC,qH)=>{const X=M.X,W=M.W,s=e?-1:1,sh=UA[e]*3,n=B.sp[e],F=M.o.f,a=B.a,I=e?IX.aRx:IX.aLx;if(!n){out[0]=a[I]*s*f.arm;out[1]=a[I+1]*f.arm;out[2]=a[I+2]*f.arm;if(B.pl[e]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;out[1]=max(-f.arm*.96,L+.02-X[sh+1])}return}
+ const spot=(M,f,B,e,out,qC,qH)=>{const X=M.X,W=M.W,s=e?-1:1,sh=UA[e]*3,n=B.sp[e],F=M.o.f,a=B.a,I=e?IX.aRx:IX.aLx;if(!n){out[0]=a[I]*s*f.arm;out[1]=a[I+1]*f.arm;out[2]=a[I+2]*f.arm;if(B.pl[e]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;out[1]=max(-f.arm*.96,L+(B.x?.09:.02)-X[sh+1])}return}
   if(n==='grip'){const w=1-e,J=w?IX.aRx:IX.aLx,sw=w?-1:1,o2=UA[w]*3;v1[0]=a[J]*sw*f.arm;v1[1]=a[J+1]*f.arm;v1[2]=a[J+2]*f.arm;if(B.pl[w]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;v1[1]=max(-f.arm*.96,L+.02-X[o2+1])}qv(v0,0,qC,0,v1[0],v1[1],v1[2]);const up=B.ty==='st'?-.16:.075;ic(out,qC,X[o2]+v0[0]-X[sh]+s*.015,X[o2+1]+v0[1]+up-X[sh+1],X[o2+2]+v0[2]-X[sh+2]+.01);return}
-  let b=0,x=0,y=0,z=0,Q=qH;if(n==='hip'){x=s*(F?.178:.205);y=F?.085:.075;z=-.015}else if(n==='belt'){x=s*(F?.10:.125);y=.045;z=F?.135:.165}else if(n==='thigh'){x=s*(F?.175:.17);y=F?-.17:-.12;z=F?.045:.13}else if(n==='heart'){b=9;Q=qC;x=s*.045;y=.075;z=F?.165:.185}else{b=HD*3;Q=null;if(n==='chin'){x=s*.080;y=-.150;z=F?.120:.135}else if(n==='hair'){x=s*.115;y=.045;z=-.015}else{x=s*(F?.095:.105);y=-.060;z=F?-.075:-.085}}
+  let b=0,x=0,y=0,z=0,Q=qH;if(n==='hip'){x=s*(F?.178:.205)+(B.x?s*(F?.014:.042):0);y=F?.085:.075;z=-.015}else if(n==='belt'){x=s*(F?.10:.125);y=.045;z=(F?.135:.165)+(B.x?.035:0)}else if(n==='thigh'){x=s*(F?.175:.17);y=F?-.17:-.12;z=F?.045:.13}else if(n==='heart'){b=9;Q=qC;x=s*.045;y=.075;z=F?.165:.185}else{b=HD*3;Q=null;if(n==='chin'){x=s*.080;y=-.150;z=F?.120:.135}else if(n==='hair'){x=s*.115;y=.045;z=-.015}else{x=s*(F?.095:.105);y=-.060;z=F?-.075:-.085}}
   if(Q)qv(v0,0,Q,0,x,y,z);else{const qN=FIGHT.qN_;qv(v0,0,qN,0,x,y,z)}ic(out,qC,X[b]+v0[0]-X[sh],X[b+1]+v0[1]-X[sh+1],X[b+2]+v0[2]-X[sh+2])};
  const PG=IX,hk=F6(3);
  FIGHT.hook=(M,f,e,a,p,qC,qH,qN)=>{const X=M.X,sh=UA[e]*3;if(M.xd>0){// 쓰러질 때 손이 땅속으로 들어가지 않게
@@ -75,7 +75,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
  /* ── 포즈 이어 바꾸기 ── */
  const DLY=F6(NP);for(const[g,d]of[['h',0],['hr',0],['c',.07],['n',.13],['sL',.1],['sR',.1],['aL',.11],['aR',.09],['eL',.11],['eR',.09],['wL',.16],['wR',.14],['nL',.16],['k',0],['u',0],['cu',.2]])for(const k of GRP[g])DLY[IX[k]]=d;
  const q5=x=>x<=0?0:x>=1?1:x*x*x*(x*(x*6-15)+10),mkS=()=>({on:0,A0:F6(NP),cur:F6(NP),A:F6(6),now:F6(6),uh:F6(2),ar:F6(2),B:null,t:9,T:1.2,hold:0,i:0,ctx:'',ev:null,eq:[],vy:F6(2),vp:F6(2),q:0,wk:4,bl:0,last:''});
- const setP=(M,o,Z,n,T,first)=>{const B=build(o,n);if(first){Z.cur.set(B.a);Z.A0.set(B.a);Z.first=1}else{Z.A0.set(Z.cur);Z.A.set(Z.now)}Z.B=B;Z.t=first?99:0;Z.T=T;Z.last=n;for(const e of[0,1])Z.ar[e]=B.sp[e]?.10:.05};
+ const setP=(M,o,Z,n,T,first)=>{const B=build(o,n);Z.rv0=first||!Z.B?null:Z.rvn||null;if(first){Z.cur.set(B.a);Z.A0.set(B.a);Z.first=1}else{Z.A0.set(Z.cur);Z.A.set(Z.now)}Z.B=B;Z.t=first?99:0;Z.T=T;Z.last=n;for(const e of[0,1])Z.ar[e]=B.sp[e]?.10:.05};
  const foe=()=>{for(const u of units)if(!u.dead&&u.agr&&abs(u.x-P.x)<16&&abs(u.z-P.z)<16)return 1;return 0};
  // 지금 상황: 이름, 보는 사람 쪽 각도, 얼마나 가까이
  const V={c:'',y:0,p:0,k:0},where=(M,o)=>{V.k=0;V.y=V.p=0;if(M.doll){const z=DR.z||1,y=DR.fy===undefined?.87+.55*(z-1)/1.8:DR.fy;V.c=z>1.55&&y>1.30?'face':'view';V.y=wr(-(DR.a||0));V.p=-(DR.p||0)*.55;V.k=1;return V.c}
@@ -88,7 +88,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   const calm=M.s<.12&&!o.hit&&!(o.lock>0)&&!(o.bow>0)&&!M.fn&&!o.mv&&!o.tw;Z.q=calm?Z.q+dt:0;if(Z.evT>0&&(Z.evT-=dt)<=0)Z.ev=null;if((Z.ft=(Z.ft||0)-dt)<0){Z.ft=.4;Z.foe=v&&me?foe():0}
   const vc=typeof GL!=='undefined'&&GL.vc&&GL.vc.on,need=v?(o.fgT>.5&&!Z.ev?99:me?(auto&&!Z.ev?6:3.2):4.5):.12;let on=calm&&!Z.foe&&!vc&&Z.q>(Z.ev?.12:need)&&M.cd<(me?99:12);if(M.doll)on=1;
   const f=o.f?0:1;if(!on){Z.on=0;Z.et=0;M.vw=0;M.ey=M.ep=0;let s=0;if(v&&me&&M.s<.12&&!Z.foe&&!o.hit){where(M,o);s=V.k*(abs(V.y)<1.2?1:0)*[.5,.15][f]}M.smT=s;return 0}
-  const c=where(M,o),C=CTX[c]||CTX.field,g=o.f?'f':'m',L=C[g];
+  const c=where(M,o),C=CTX[c]||CTX.field,g=o.f?'f':'m',L=POSES.LS&&POSES.LS(o,c,typ(o))||C[g];
   if(Z.et>0&&(Z.et-=dt)<=0){Z.ei++;const E=EVT[Z.ek],l=E[g];if(Z.ei<l.length){setP(M,o,Z,l[Z.ei],.8);Z.et=E.t+.8}else{Z.et=0;Z.hold=0}}
   if(Z.ev){const E=EVT[Z.ev];Z.ek=Z.ev;Z.ei=Z.ev==='win'?random()*2|0:0;setP(M,o,Z,E[g][Z.ei],Z.on?.65:.6,!Z.on);Z.et=E.t;Z.ev=null;Z.on=1;Z.ctx=c}
   else if(!Z.on||!Z.B){Z.i=0;setP(M,o,Z,L[Z.i%L.length],1.2,1);Z.on=1;Z.hold=C.t[0]+random()*C.t[1];Z.ctx=c}
@@ -107,6 +107,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   let y=V.y,a=abs(y);y=a>2.5?0:cl(y,-1.55,1.55)*(a>2.1?(2.5-a)/.4:1);const lk=Z.last==='look'?.0:1,k=V.k*lk;spr(Z.vy,0,y*k,4.6,dt);spr(Z.vp,0,V.p*k,4.6,dt);const vy=Z.vy[0],cy=cl(vy*.34,-.45,.45),hr0=O[IX.cy];O[IX.cy]+=cy;O[IX.hy]+=cy*.30;O[IX.ny]=cl(O[IX.ny]+vy*.80,O[IX.cy]-1.0,O[IX.cy]+1.0);O[IX.np]=cl(O[IX.np]+Z.vp[0]*.7,-.5,.55);O[IX.nr]+=-vy*.05;if(c==='field'&&!(Z.et>0)){// 전장: 고개는 늘 가는 쪽 앞을 봄 (멀리 딴 데를 보지 않게)
    const q=IX.ny;O[q]=cl(O[q],-.10+vy*.5,.10+vy*.5);O[IX.np]=cl(O[IX.np],.0,.14);O[IX.nr]=cl(O[IX.nr],-.05,.05);M.vw=.1}
   M.ey=cl(vy-(O[IX.ny]-p[IX.ny]*(1-k))*1,-.45,.45)*k;M.ep=cl(-V.p*.35,-.2,.2)*k;
+  const rv_=Z.rvn=Z.B.rv&&Z.rv0&&Z.t<Z.T*.42?Z.rv0:Z.B.rv||null;M.rvs=rv_;if(rv_&&o.slot)for(const e of[0,1]){const s=e===(o.opt.cls===1?0:1)?o.slot:o.opt.job===3?o.slot2:null;if(s){s.userData.rv=rv_[e];s.userData.rvf=1}}
   FIGHT.pose(M,o,O,1);M.fu=null;const du=Z.B.ty==='du',t=du||Z.B.ty==='no'?0:cl(1-O[IX.cu],0,.94);M.cop=(M.cop||0)+(t-(M.cop||0))*min(1,dt*8);M.coe=Z.B.ty==='bo'?1:0;const fi=du||Z.B.ty==='no'?0:cl((O[IX.cu]-.62)/.36,0,1);M.cf=(M.cf||0)+(fi-(M.cf||0))*min(1,dt*8);return 8};
 
  /* ── 쓰러짐 ── 여자: 젖혀졌다 두 무릎이 꺾이고 옆으로 무너짐. 남자: 한 발 물러나 한 무릎으로 버티다 옆으로 넘어감 */
@@ -131,7 +132,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
   FIGHT.kd=0;FIGHT.fr=fall;FIGHT.pose(M,o,out,1);FIGHT.fr=0;M.fu=null;M.cop=(M.cop||0)+(.55-(M.cop||0))*min(1,dt*6);M.coe=o.opt.cls===1?1:0;M.smT=0;return 9};
 
  /* ── 연결 ── */
- {const f0=MOVE.fight;MOVE.fight=(M,o,dt,ev)=>{if(!POSES.on)return o.dead?0:f0(M,o,dt,ev);if(o.dead){if(M.ps)M.ps.on=0;M.fn=null;M.sm=0;return dead_(M,o,dt)}M.xd=0;if(M.fg!==8)M.cf=0;const r=M.doll?0:f0(M,o,dt,ev);let k=r;if(r){if(M.ps){M.ps.on=0;M.ps.q=0}M.vw=0;M.ey=M.ep=0;M.smT=0;M.wk=0}else k=tick_(M,o,dt);const s=M.smT||0;M.sm+=(s-M.sm)*min(1,dt*(s>M.sm?3.2:5));return k}}
+ {const f0=MOVE.fight;MOVE.fight=(M,o,dt,ev)=>{if(!POSES.on)return o.dead?0:f0(M,o,dt,ev);if(o.dead){if(M.ps)M.ps.on=0;M.fn=null;M.sm=0;return dead_(M,o,dt)}M.xd=0;M.rvs=null;if(M.fg!==8)M.cf=0;const r=M.doll?0:f0(M,o,dt,ev);let k=r;if(r){if(M.ps){M.ps.on=0;M.ps.q=0}M.vw=0;M.ey=M.ep=0;M.smT=0;M.wk=0}else k=tick_(M,o,dt);const s=M.smT||0;M.sm+=(s-M.sm)*min(1,dt*(s>M.sm?3.2:5));return k}}
  // 알림: 승리 · 레벨업 · 새 장비
  {const w=(n,f)=>{const g0=globalThis[n]};let lv=0,eqk='';
   if(typeof evWin==='function'){const e0=evWin;evWin=(...a)=>{const r=e0(...a);EV_(P.m,'win');return r}}if(typeof bossWin==='function'){const e0=bossWin;bossWin=(...a)=>{const r=e0(...a);EV_(P.m,'win');return r}}if(typeof pvEnd==='function'){const e0=pvEnd;pvEnd=(...a)=>{const r=e0(...a);if(a[0]===1)EV_(P.m,'win');return r}}

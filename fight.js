@@ -173,7 +173,8 @@ if(typeof MOVE!=='undefined'&&MOVE.K){const qmc_=MOVE.K.qmc,{F6,qm,qcm,qv,qr,q2v
   bas(q0,ux,uy,uz,nx,ny,nz);qm(q1,0,q0,0,f.hb,a*4);setW(M,a,q1);kin(M,b);bas(q0,fx,fy,fz,nx,ny,nz);qm(q1,0,q0,0,f.hb,b*4);setW(M,b,q1);kin(M,c);LM.n[0]=nx;LM.n[1]=ny;LM.n[2]=nz;LM.f[0]=fx;LM.f[1]=fy;LM.f[2]=fz};
  const slotQ=(M,o,e)=>{const s=slotOf(o,e);if(!s)return null;const u=s.userData;return u.q||(u.q=s.quaternion.clone())};
  // 무기를 쥔 손: 아래팔을 돌리고(엎침·뒤침) 손목을 꺾어 무기를 원하는 쪽으로. 모자란 만큼만 손안에서 돌림
- const hold=(M,o,f,e,si,dx,dy,dz)=>{const W=M.W,h=HA[e]*4,sq=slotQ(M,o,si);bas(q0,LM.f[0],LM.f[1],LM.f[2],LM.n[0],LM.n[1],LM.n[2]);qm(q1,0,q0,0,f.hb,h);let n=1/(hypot(dx,dy,dz)||1);dx*=n;dy*=n;dz*=n;if(!sq){setW(M,HA[e],q1);return}
+ const FQ={},flip_=q=>q?(FQ.x=q.w,FQ.y=q.z,FQ.z=-q.y,FQ.w=-q.x,FQ):q; // 역수: 자루를 거꾸로 쥔 틀
+ const hold=(M,o,f,e,si,dx,dy,dz)=>{const W=M.W,h=HA[e]*4,sq=M.rvs&&M.rvs[e]?flip_(slotQ(M,o,si)):slotQ(M,o,si);bas(q0,LM.f[0],LM.f[1],LM.f[2],LM.n[0],LM.n[1],LM.n[2]);qm(q1,0,q0,0,f.hb,h);let n=1/(hypot(dx,dy,dz)||1);dx*=n;dy*=n;dz*=n;if(!sq){setW(M,HA[e],q1);return}
   const ax=()=>{q2[0]=sq.x;q2[1]=sq.y;q2[2]=sq.z;q2[3]=sq.w;qm(q3,0,q1,0,q2,0);qv(v0,0,q3,0,0,1,0)};ax();const F=LM.f,pa=v0[0]*F[0]+v0[1]*F[1]+v0[2]*F[2],pd=dx*F[0]+dy*F[1]+dz*F[2],a0=v0[0]-F[0]*pa,a1=v0[1]-F[1]*pa,a2=v0[2]-F[2]*pa,b0=dx-F[0]*pd,b1=dy-F[1]*pd,b2=dz-F[2]*pd;const wgt=min(1,hypot(b0,b1,b2)*2.2);let th=atan2((a1*b2-a2*b1)*F[0]+(a2*b0-a0*b2)*F[1]+(a0*b1-a1*b0)*F[2],a0*b0+a1*b1+a2*b2);const ky='tw'+e;let pr=M[ky]||0;th=pr+wr(th-pr);if(th>2.4)th-=2*PI;if(th<-2.4)th+=2*PI;th=cl(th,-1.75,1.75)*wgt;M[ky]=th;
   qr(q0,F[0]*th,F[1]*th,F[2]*th);qm(q2,0,q0,0,q1,0);for(let j=0;j<4;j++)q1[j]=q2[j];qr(q0,F[0]*th*.5,F[1]*th*.5,F[2]*th*.5);const fw=FA[e]*4;qm(q2,0,q0,0,W,fw);setW(M,FA[e],q2);
   ax();q2v(q0,v0[0],v0[1],v0[2],dx,dy,dz);const an=2*acos(min(1,abs(q0[3]))),k=an>.72?.72/an:1;q2[0]=q2[1]=q2[2]=0;q2[3]=1;nlerp(q2,0,q0,0,k);qm(q3,0,q2,0,q1,0);setW(M,HA[e],q3);
