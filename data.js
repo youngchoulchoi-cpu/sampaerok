@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),T=window.THREE,TAU=Math.PI*2;T.ColorManagement.legacyMode=false;
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),fmt=n=>Math.floor(n).toLocaleString('ko-KR'),ico=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const Q0_=(navigator.deviceMemory||4)<4||(navigator.hardwareConcurrency||4)<4?.55:1;let Q=Q0_; // 기기 성능에 따른 효과 양
+const GLOST=(()=>{try{return +sessionStorage.getItem('gl_lost')||0}catch{return 0}})(),Q0_=GLOST>0||(navigator.deviceMemory||4)<4||(navigator.hardwareConcurrency||4)<4?.55:1;let Q=Q0_; // 기기 성능에 따른 효과 양
 let S=null;const JBASE=[0,1,2,0,0,2],JB=()=>S.job||S.cls,jobOf=(j,c)=>{j=Math.floor(+j||0);return j>2&&j<6&&JBASE[j]===c?j:0};
 /* 밸런스. 세 나라의 능력치는 완전히 같고 외형만 다름 */
 const CLS=[

@@ -21,7 +21,7 @@ function pkScore(o,win){const p=pvS(),id=o.name+o.nat,c=p.day.o[id]=(p.day.o[id]
 const RVN=['흑풍 여강','설산검 도현','혈월 사이토','백호창 위백','무영 시노','취권 노달','철선 하루카','귀궁 막리','단심 소소','광풍 겐지','옥면 진우','파천 곽림'];
 function rvMake(lv,k,x,z,r,o={}){const c=o.c===undefined?Math.floor(rnd(3)):o.c,b=SOL(k,lv),g=clamp(1+Math.floor(lv/14),2,4);return mkUnit({...b,n:o.n||RVN[Math.floor(rnd(RVN.length))],hp:Math.round(b.hp*(o.hp||7)),atk:Math.round(b.atk*(o.atk||1.35)),xp:b.xp*(o.xp===undefined?9:o.xp),g:b.g*(o.g===undefined?12:o.g),sp:c?5.4:6,rng:[2.5,11,10.5][c],rv:1,ag:1,scale:o.scale||1.06,br:rvBrain,inv:0,rl:0,dgc:1,sd:1,st_:0,c1:2.5,c2:5,pa:P.acts||0,...(o.x||{}),opt:{n:k,cls:c,eq:{w:g,a:g,h:g,c:-1,e:o.e||6,f:0}}},x,z,r)}
 function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=dt;if(u.o){anim(u.o,0,now,dt);feelDead(u,dt);if(u.dead>3)u.o.g.position.y=hgt(u.x,u.z)-(u.dead-3)*.6}return}
- spawnModel(u);if(!u.o)return;u.o.g.visible=dp<62;const c=u.opt.cls,a=Math.atan2(P.x-u.x,P.z-u.z),s=Math.sin(a),q=Math.cos(a),safe=!u.tw&&inBase(P.x,P.z,S.nat),go=!P.dead&&!safe&&dp<40;u.agr=go?1:0;
+ spawnModel(u);if(!u.o)return;u.o.g.visible=dp<74;const c=u.opt.cls,a=Math.atan2(P.x-u.x,P.z-u.z),s=Math.sin(a),q=Math.cos(a),safe=!u.tw&&inBase(P.x,P.z,S.nat),go=!P.dead&&!safe&&dp<40;u.agr=go?1:0;
  u.away=go?0:(u.away||0)+dt;let sp=0;for(const k of['acd','inv','dgc','st_','c1','c2'])u[k]-=dt;u.stun=Math.max(0,(u.stun||0)-dt);const fz=u.fx&&u.fx.freeze>0,D=(m)=>u.atk*m;
  if(u.rl>0){u.rl-=dt;slide(u,Math.sin(u.ra)*11.5*dt,Math.cos(u.ra)*11.5*dt,.35);sp=9}
  else if(go&&!fz&&u.stun<=0){heat=Math.max(heat,dp<14?.8:.4);

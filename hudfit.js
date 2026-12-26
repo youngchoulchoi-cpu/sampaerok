@@ -25,7 +25,10 @@
 /* 아래 단추와 채팅은 경험치 위로 */
 @media(max-width:699px){#cht{bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}#hud.hc{bottom:calc(65px + env(safe-area-inset-bottom,0px))!important}}
 @media(min-width:700px){#cht{bottom:calc(27px + env(safe-area-inset-bottom,0px))!important}#hud.hc{bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}}
-#hud:not(.hc){bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}`;document.head.append(s)}
+#hud:not(.hc){bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}
+/* 폭이 아주 좁은 폰: 조이스틱과 싸움 단추를 함께 줄여 겹치지 않게 */
+@media(max-width:384px) and (orientation:portrait){#stick{transform:scale(.80);transform-origin:0 100%}#act{transform:scale(.92);transform-origin:100% 100%}#pkm{translate:5px 29px}}
+@media(max-width:350px) and (orientation:portrait){#stick{transform:scale(.76)}#act{transform:scale(.88)}}`;document.head.append(s)}
 
 /* 메뉴 창이 화면 밖으로 나가지 않게: 열릴 때 자리를 재서 옆으로 넓히거나 위로 올림 */
 {const e=$('more'),put=(k,v)=>e.style.setProperty(k,v,'important'),fit=()=>{for(const k of['top','right','width','grid-template-columns','max-height','overflow-y'])e.style.removeProperty(k);const c=$('cht'),cb=$('combo');if(cb)cb.style.visibility=e.hidden?'':'hidden';if(c)c.style.visibility='';if(e.hidden)return;

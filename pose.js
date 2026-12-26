@@ -45,6 +45,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
    win:{h:[0,.0,.040],hr:[-.10,0,-.02],c:[-.05,.02,-.20],n:[.03,0,-.18],fL:[.115,.090,0,.26],fR:[.120,-.110,0,.44],k:[.12,.16],wa:'up',fh:'fist'},
    win2:{h:[0,-.02,.030],hr:[.0,0,.0],c:[.0,0,-.10],n:[.0,0,-.10],fL:[.115,.030,0,.34],fR:[.115,.000,0,.36],k:[.16,.16],wa:'plant',fh:'fist'},
    lv:{h:[0,.0,.060],hr:[-.06,0,.0],c:[-.04,0,-.20],n:[.0,0,-.20],fL:[.125,.060,0,.30],fR:[.125,-.060,0,.40],k:[.12,.14],wa:'back',fh:'pump'}}};
+ for(const k in L_.m){const c=L_.m[k].c;if(c[2]<0)c[2]*=.35} // 남자는 가슴을 내밀지 않고 등을 곧게
  L_.m.soft=L_.m.sh;L_.m.hip=L_.m.proud;
  const CTX={field:{f:['hip','walk','chin','plant','toe','hair','side'],m:['proud','sh','plant','low','chin','chestf','side','neck'],t:[8,7],sm:[.35,.10]},view:{f:['ready','hip','hair','walk','side','toe','plant','chin'],m:['ready','sh','proud','plant','low','side','chestf','neck'],t:[5.5,3],sm:[.75,.22]},soft:{f:['soft','hip','toe','walk'],m:['proud','sh','neck'],t:[8,4],sm:[.7,.2]},face:{f:['face','soft','face','toe'],m:['face','proud','chin'],t:[7,5],sm:[1,.5]},shop:{f:['chin','hip','soft'],m:['chin','proud'],t:[6,4],sm:[.7,.2]}},
   EVT={win:{f:['win','win2'],m:['win','win2'],t:1.9,sm:[1,.6]},lv:{f:['lv','show'],m:['lv','sh'],t:1.5,sm:[1,.45]},gear:{f:['look','show'],m:['look','show'],t:1.7,sm:[.8,.3]}};

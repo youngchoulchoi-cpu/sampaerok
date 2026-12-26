@@ -25,8 +25,10 @@ body.mk :is(#title,#hud,#cht,#sheet,#vig,#ov,#fev){visibility:hidden!important}
   :`<h4>눈썹</h4>${chips('br',['기본','1','2','3','4','5','6','7','8'],-1)}${sl('ba','눈썹 기울기','처짐','올라감')}${m?`<h4>수염</h4>${chips('be',LKB)}`:''}<h4>얼굴 꾸밈</h4>${chips('mk',LKM)}`};
  const draw=()=>{for(const b of p.querySelectorAll('.tt button'))b.setAttribute('aria-pressed',b.dataset.t===MK.tab);$('mkb2').innerHTML=body();for(const b of z.children)if(b.dataset.z)b.setAttribute('aria-pressed',+b.dataset.z===MK.zf)};
  // 꾸미는 동안은 투구와 큰 갑옷을 벗고 편하게 선 자세
+ // 고르고 지나간 얼굴 그림은 그래픽 메모리에서 내림 (다시 쓰이면 저절로 올라감)
+ const fsFree=a=>{const c=a?`fs_${a.s?'f':'m'}p${a.f-9}.jpg`:'';for(const k in TX)if(/^fs_[fm]p/.test(k)&&k!==c)TX[k].dispose()};
  const bare=o=>{if(!o.eq0)o.eq0={...o.opt.eq};o.opt.eq=MK.gear?{...o.eq0}:{w:-1,a:-1,h:-1,c:-1,e:0,f:0};o.war=MK.gear?1:0};
- let rq=0;const upd=()=>{if(rq)return;rq=1;setTimeout(async()=>{rq=0;const o=mkChar();if(!o||!MK.on)return;bare(o);if(o.ap&&o.ap.s===MK.ap.s||!o.ap&&o.f===MK.ap.s)await lkUpdate(o,{...MK.ap,v:[...MK.ap.v]});else{if(started)await mkSwap();else await show();const q=mkChar();if(q){bare(q);dress(q,q.opt.eq)}}},40)};
+ let rq=0;const upd=()=>{if(rq)return;rq=1;setTimeout(async()=>{rq=0;const o=mkChar();if(!o||!MK.on)return;bare(o);if(o.ap&&o.ap.s===MK.ap.s||!o.ap&&o.f===MK.ap.s){await lkUpdate(o,{...MK.ap,v:[...MK.ap.v]});fsFree(MK.ap)}else{if(started)await mkSwap();else await show();const q=mkChar();if(q){bare(q);dress(q,q.opt.eq)}}},60)};
  // 성별이 바뀌면 몸을 새로 만듦
  async function mkSwap(a=MK.ap){const m=await makeChar({n:S.nat,cls:S.cls,job:S.job||0,ap:a?lkPack(a):undefined,eq:look()}),o=P.m;if(!m)return;m.war=1;sc.remove(o.g);dropTrail(o);if(MK.on)m.war=0;if(o.cloth)CAPES.delete(o.cloth);AUR.delete(o);HAL.delete(o);P.m=m;sc.add(m.g);if(P.mt)mAttach(P,P.mt)}
  const zoom=v=>{MK.zf=v;for(const b of z.children)if(b.dataset.z)b.setAttribute('aria-pressed',+b.dataset.z===v)};

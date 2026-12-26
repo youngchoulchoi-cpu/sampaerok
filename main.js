@@ -42,7 +42,7 @@ function capture(k,me){war.own=k;war.cap=0;setFlag();const y=hgt(0,0);pillar(0,0
 function setFlag(){if(WM.flag)WM.flag.material=WM['f'+war.own];const e=$('war');e.innerHTML=`중앙 요새<br><b style="color:${NAT[war.own].css}">${NAT[war.own].n}</b> 점령 중`}
 const UNR=[];/* 지금 가까이 살아 있는 적만 */
 function unitTick(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=dt;const o=u.o;if(o){if(u.dead<4.5&&dp<60){anim(o,0,now,dt);feelDead(u,dt);if(u.dead>3)o.g.position.y=hgt(u.x,u.z)-(u.dead-3)*.6}else o.g.visible=false}if(u.dead>(u.fort?40:9)){put(u)}return}
- if(dp<52)spawnModel(u);if(u.o)u.o.g.visible=dp<58;if(dp>70)return;u.acd-=dt;u.stun=Math.max(0,(u.stun||0)-dt);let mv=0,tx,tz;const safe=inBase(P.x,P.z,S.nat);
+ if(dp<72)spawnModel(u);if(u.o)u.o.g.visible=dp<68;if(dp>78)return;u.acd-=dt;u.stun=Math.max(0,(u.stun||0)-dt);let mv=0,tx,tz;const safe=inBase(P.x,P.z,S.nat);
  if(u.ag&&!u.agr&&dp<(u.npc?12:8)&&!P.dead&&!safe)u.agr=1;if(P.dead||safe||Math.hypot(u.x-u.hx,u.z-u.hz)>34){if(u.agr)u.hp=u.mx;u.agr=0}
  const rg=u.rng||2.1;if(u.stun>0){tx=P.x;tz=P.z}else if(u.agr){tx=P.x;tz=P.z;heat=Math.max(heat,dp<10?.62:.3);if(dp>rg)mv=u.sp*1.35;else if(u.acd<=0){u.acd=rnd(1.5,2.1);hitBy(u)}}
  else{u.wt-=dt;if(u.wt<0){u.wt=rnd(3,8);u.wx=u.hx+rnd(-6,6);u.wz=u.hz+rnd(-6,6)}tx=u.wx;tz=u.wz;if(Math.hypot(tx-u.x,tz-u.z)>.5)mv=1.6}
