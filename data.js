@@ -22,7 +22,7 @@ mk(18,{n:'설인',sp:4,scale:1.5,horn:1.2,opt:{n:'c',cls:0,low:1,mob:2,eq:{w:2,a
 const BOSS={n:'천년귀왕',lv:18,hp:15000,atk:140,cycle:300};
 const RAR=[['평범한','#c9cfd2'],['정예','#8fdc8a'],['명장의','#6cc0ff'],['영웅의','#cf97ff'],['전설의','#ffb14d']];
 const SLOT={w:['무기',['검','활','지팡이','쌍검','검','보주장']],h:['투구',['투구','투구','관','투구','투구','관']],a:['갑옷',['갑옷','갑옷','법의','갑옷','갑옷','법의']],c:['장신구',['호패','호패','호패','호패','호패','호패']]};
-const need=l=>Math.floor(55*Math.pow(l,1.8)),MAXLV=1000;
+const need=l=>Math.floor(55*Math.pow(l,1.8)*(l>1000?Math.pow(1000/l,.72):1)),MAXLV=9999; // 1000레벨부터는 한 레벨에 드는 사냥이 차츰 줄어듦
 
 /* 기술: 배우는 레벨, 설명, 거는 상태, 마무리 여부 */
 const REQ=[1,1,3,5,8,12,16,20,10],ULT=8,RSK=[1,4,7];REQ.slice().forEach((l,i)=>Object.defineProperty(REQ,i,{configurable:true,get:()=>S&&S.rb>0?1:l}));RSK.forEach((r,i)=>Object.defineProperty(REQ,9+i,{configurable:true,get:()=>S&&(S.rb||0)>=r?1:1e9}));

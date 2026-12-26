@@ -54,3 +54,4 @@
 - #71: 정령탄·마정탄 삭제(job.js, S.son=-1이 바꾼 표시, 탄→냥 0.6배, 힘은 항상 적용)
 - #72: 천명 무기 9종(heav.js, hv_*.webp, hv<직업><D용|P봉황|S초승달>.json, 만드는 곳 /home/claude/hw = guide/tools/heaven), 무기 크기 키에 맞춤(WSZ), 망토: turbo.js 빠른 계산에 빠졌던 다리 규칙(bk) 복구 + 골반 뒤 막음(cape.js/turbo.js 둘 다 고쳐야 함), 경험치 막대 금빛 단색
 - #73: swordgrip.js(동작 계산이 다 끝난 뒤 칼을 주먹 방향 17도 안으로, 팔뚝 비틀기+손목+달릴 때 팔 낮춤, 다음 계산 전 되돌림), 칼 길이 키의 0.72배(쌍검 0.66), 달릴 때 칼끝 위·바깥(stance.js), 남자 얼굴 9번 까만 얼굴 고침(look.js)
+- #74: 레벨 9999(data.js need 완화, feel.js 사냥터 이름, raid2 tb), 환생 rbKeep(필요 레벨만 씀), 순위 번호 rb*1e5+lv(서버 top_list에 rb 추가), 무협 달리기(swordgrip.js arm/dir), 캐릭터 창에서 손목 보정 쌓이던 것(stand 감쌈), 남자 복근(absk.py, 칠 제거·비대칭 굴곡)

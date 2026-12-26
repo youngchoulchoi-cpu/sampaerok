@@ -51,7 +51,7 @@ vec3 ckH(float h){return .55+.45*cos(6.2832*(h+vec3(0.,.33,.67)));}
 /* ── 천 위에 덧붙는 옷깃과 어깨 걸쇠: 천과 같은 한 번에 그림 ── */
 globalThis.ckGeo=(c,g)=>{const n0=c.X*c.Y,A=g.attributes;c.uv0=A.uv;c.ix0=g.index;const uv=new Float32Array(n0*2);for(let j=0;j<c.Y;j++)for(let i=0;i<c.X;i++){uv[(j*c.X+i)*2]=i/(c.X-1);uv[(j*c.X+i)*2+1]=j/(c.Y-1)/1.5}
  // 발목 뒤로 차올린 발도 천을 밀어내게
- const B0=c.o.bones;for(const s of'LR'){const a=B0['foot'+s],b=a&&a.children.find(q=>q.isBone);if(b)c.cap.push({a,b,r:.080*c.k,A:V(),B:V()})}
+ const B0=c.o.bones;for(const s of'LR'){const a=B0['foot'+s],b=a&&a.children.find(q=>q.isBone);if(b)c.cap.push({a,b,r:(c.o.f?.125:.105)*c.k,A:V(),B:V()})}
  // 다리는 어느 쪽에서 닿아도 천을 늘 등 뒤로만 밀어냄
  for(const K of c.cap)if(/thigh|shin|foot/.test(K.a.name)||'LR'.split('').some(s=>K.a===B0['thigh'+s]||K.a===B0['shin'+s]||K.a===B0['foot'+s]))K.bk=1;
  if(c.o.opt.low){c.uv1=new T.BufferAttribute(uv,2);return}

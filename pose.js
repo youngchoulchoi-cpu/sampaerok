@@ -128,7 +128,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
  // 알림: 승리 · 레벨업 · 새 장비
  {const w=(n,f)=>{const g0=globalThis[n]};let lv=0,eqk='';
   if(typeof evWin==='function'){const e0=evWin;evWin=(...a)=>{const r=e0(...a);EV_(P.m,'win');return r}}if(typeof bossWin==='function'){const e0=bossWin;bossWin=(...a)=>{const r=e0(...a);EV_(P.m,'win');return r}}if(typeof pvEnd==='function'){const e0=pvEnd;pvEnd=(...a)=>{const r=e0(...a);if(a[0]===1)EV_(P.m,'win');return r}}
-  if(typeof player==='function'){const p0=player;let t=0;player=dt=>{p0(dt);if(!S)return;const l=(S.rb||0)*1000+S.lv;if(lv&&l>lv)EV_(P.m,'lv');lv=l;if((t-=dt)<0){t=.5;const k=JSON.stringify([S.eq.w,S.eq.a,S.eq.h,S.eq.c].map(i=>i?i.n+i.r:0));if(eqk&&k!==eqk){EV_(P.m,'gear');if(DL.o===P.m)EV_({mvm:DL.M},'gear')}eqk=k}}}}
+  if(typeof player==='function'){const p0=player;let t=0;player=dt=>{p0(dt);if(!S)return;const l=(S.rb||0)*1e5+S.lv;if(lv&&l>lv)EV_(P.m,'lv');lv=l;if((t-=dt)<0){t=.5;const k=JSON.stringify([S.eq.w,S.eq.a,S.eq.h,S.eq.c].map(i=>i?i.n+i.r:0));if(eqk&&k!==eqk){EV_(P.m,'gear');if(DL.o===P.m)EV_({mvm:DL.M},'gear')}eqk=k}}}}
  /* ── 캐릭터 창의 인물: 멈춘 그림 대신 살아 움직임 ── */
  const DL={M:null,o:null,t:0,q:new T.Quaternion()};POSES.dl=DL;
  if(typeof stand==='function'){const s0=stand,w0=globalThis.wpShow,b0=bodyTick,c0=typeof dollCape==='function'?dollCape:null;

@@ -23,19 +23,28 @@ for sx in which:
         h+=-.0026*G(a-(.070+.60*(u+.070)),.018)*ss(-.10,-.07,u)*(1-ss(-.03,.02,u))
         amp,tint=1.0,np.float32([.62,.80,1.])
     else:
-        # 해부 자리: 가로 힘줄은 배꼽, 명치, 그 가운데. 좌우 높이가 조금씩 다르고 위로 살짝 휨
-        u=u-.022;sd_=np.sign(X);lx=.058+.012*ss(-.02,.17,u)-.018*ss(0,-.10,u);env=ss(-.125,-.05,u)*(1-ss(.175,.215,u))
-        h=-.0062*np.where(a<lx,G(a-lx,.010),G(a-lx,.020))*env;h+=-.0056*G(a,.0085)*ss(-.02,.02,u)*(1-ss(.18,.23,u))+-.0018*G(a,.007)*ss(-.10,-.05,u)*(1-ss(-.02,.02,u))
-        ins=1-ss(lx-.012,lx+.003,a)
-        for q,d,w_ in((.004,.0046,.0095),(.087,.0056,.0095),(.168,.0044,.0105)):h+=-d*G(u-q-.16*a+.55*a*a/.06-.004*sd_,w_)*ins
-        h+=-.0014*G(u+.062-.2*a,.010)*ins
-        for q,b,c_ in((-.030,.0024,.032),(.046,.0046,.034),(.128,.0044,.033)):h+=b*np.exp(-((a-lx*.52)/(lx*.46))**4-((u-q-.10*a-.002*sd_)/c_)**4)
-        h+=-.0046*G(a-(.092+.62*(u+.070)),.017)*ss(-.14,-.10,u)*(1-ss(-.03,.02,u))
-        h+=.0028*np.exp(-((a-.112)/.026)**2)*ss(-.03,.04,u)*(1-ss(.08,.14,u)) # 배바깥빗근
-        for q in(.085,.115,.145,.175):h+=-.0026*G(u-q-.55*(a-.115),.0085)*ss(.088,.104,a)*(1-ss(.13,.155,a))
-        h+=-.0052*np.exp(-(a/.0050)**2-((u-.0)/.0085)**2) # 배꼽
-        amp,tint=.62,np.float32([.62,.80,1.])
-    h=cv2.GaussianBlur(h.astype(np.float32),(0,0),1.2 if sx=='f' else 2.0);gy,gx=np.gradient(h,.001);nz=1/np.sqrt(1+gx*gx+gy*gy);ny=-gy*nz;sd=(ny*.50+nz*.86)/.86;ao=(h-cv2.GaussianBlur(h,(0,0),14))
+        # 실전형 몸: 갈라진 선이 아니라 살덩이로 만듦. 좌우 높이·깊이·기울기가 다르고 아래로 갈수록 흐려짐. 색으로는 칠하지 않음
+        u=u-.022;sd_=np.sign(X);rg=np.random.default_rng(11);sm_=lambda s:(lambda q:q/np.abs(q).max())(cv2.GaussianBlur(rng_n(rg,h_shape),(0,0),s))
+        h_shape=X.shape;rng_n=lambda g_,sh_:g_.standard_normal(sh_).astype(np.float32);n1=sm_(38);n2=sm_(16);n3=sm_(26)
+        lx=.057+.013*ss(-.02,.17,u)-.014*ss(0,-.10,u)+.0035*n1+.0015*sd_*ss(-.02,.1,u)
+        env=ss(-.11,-.03,u)*(1-ss(.165,.225,u))
+        h=.0046*(1-ss(lx-.024,lx+.012,a))*env # 배곧은근 전체가 한 덩이로 도톰
+        h+=-.0021*G(a-lx-.003,.0155)*env*(.75+.45*n1) # 바깥 경계: 넓고 얕은 골
+        wx=.0022*np.sin(u*31+.7)+.0012*n3;h+=-.0030*G(X-wx,.0085+.004*ss(.10,.2,u))*ss(-.006,.03,u)*(1-ss(.165,.225,u))*(.85+.3*n2)+-.0008*G(X-wx,.009)*ss(-.10,-.05,u)*(1-ss(-.02,.02,u)) # 가운데 선
+        ins=1-ss(lx-.022,lx+.002,a);ed=.55+.45*ss(.004,.030,a)
+        for q,d,w_,tl in(((.012,.003),(.0021,.0017),(.0105,.0120),(.14,.05)),((.080,.088),(.0030,.0026),(.0090,.0100),(.20,.11)),((.151,.160),(.0023,.0027),(.0115,.0100),(.10,.22))):
+            q_,d_,s_,t_=[np.where(X>0,z[0],z[1]) for z in(q,d,w_,tl)];h+=-d_*G(u-q_-t_*a+.42*a*a/.06-.0030*n2,s_*1.18*(1+.35*n1))*ins*ed*1.08*(.78+.45*n3)
+        h+=-.0007*G(u+.058-.15*a,.013)*ins
+        h+=.0026*np.exp(-(a/.052)**2-((u+.056)/.044)**2) # 아랫배는 매끈하고 살짝 나옴
+        h+=.0034*np.exp(-((a-.110)/.030)**2-((u-.018)/.060)**2)*(1+.12*sd_) # 옆구리 근육 덩이
+        h+=-.0030*G(a-(.094+.62*(u+.070)),.0145)*ss(-.14,-.09,u)*(1-ss(-.045,.012,u))*(.85+.25*n1) # 골반으로 내려가는 선
+        ca=.030+.62*(.205-u);h+=.0016*G(a-ca,.012)*ss(.07,.11,u)*(1-ss(.19,.215,u)) # 갈비뼈 아래 테
+        for k_,(q,l_,am) in enumerate(((.080,.150,.0015),(.111,.153,.0019),(.139,.150,.0018),(.170,.146,.0013))): # 옆구리 톱니근: 끝이 둥글고 간격이 고르지 않음
+            c_=u-q-.0035*sd_*(k_%2)-.50*(a-.118)-.0025*n2;h+=am*np.exp(-(c_/.0095)**2)*ss(.092+.004*k_,.114,a)*(1-ss(.128,l_+.006,a))*(1+.25*n3)
+        h+=-.0052*np.exp(-(a/.0050)**2-(u/.0085)**2) # 배꼽
+        h+=.0005*n2+.0004*n3
+        amp,tint=.0,np.float32([.62,.80,1.])
+    h=cv2.GaussianBlur(h.astype(np.float32),(0,0),1.2 if sx=='f' else 2.6);gy,gx=np.gradient(h,.001);nz=1/np.sqrt(1+gx*gx+gy*gy);ny=-gy*nz;sd=(ny*.50+nz*.86)/.86;ao=(h-cv2.GaussianBlur(h,(0,0),14))
     S=1+(sd-1)*.80*amp+np.clip(ao*95,-.30,.16)*amp;S=S.astype(np.float32);SI=S;HB=h.copy()
     # 그림 좌표로 옮김
     im=cv2.imread(f'skin_{sx}0.jpg').astype(np.float32);H,Wd=im.shape[:2];K=np.ones((H,Wd),np.float32);vt=np.array(s.b['vt'],float);nm=np.zeros_like(v)
@@ -54,7 +63,7 @@ for sx in which:
             e=.06;uu=((xx+.5-A[0,0])*(A[2,1]-A[0,1])-(A[2,0]-A[0,0])*(yy+.5-A[0,1]))/d;w=((A[1,0]-A[0,0])*(yy+.5-A[0,1])-(xx+.5-A[0,0])*(A[1,1]-A[0,1]))/d;g=(uu>=-e)&(w>=-e)&(uu+w<=1+e)
             px=(1-uu-w)*P[0,0]+uu*P[1,0]+w*P[2,0];py=(1-uu-w)*P[0,1]+uu*P[1,1]+w*P[2,1];nzv=(1-uu-w)*N[0]+uu*N[1]+w*N[2];val=cv2.remap(S,((px+.2)/.001).astype(np.float32),((py-y0)/.001).astype(np.float32),cv2.INTER_LINEAR,borderValue=1.);val=1+(val-1)*ss(.05,.45,nzv);K[yy[g],xx[g]]=np.maximum(val[g],.55);cnt+=1
     # 팔다리와 등: 근육 사이 골을 살 표면 위에서 바로 계산
-    J=s.H;F=sx=='f';ks=1. if F else 1.15
+    J=s.H;F=sx=='f';ks=1. if F else .82
     wrap=lambda d:(d+np.pi)%(2*np.pi)-np.pi;D=np.deg2rad
     def frame(A,Bn,P): # 축을 따라 t, 둘레 각 th(앞 0, 바깥 +90도)
         o,e=np.array(J[A]),np.array(J[Bn]);ax=e-o;L=np.linalg.norm(ax);ax/=L;r=P-o;t=r@ax/L;sg=np.sign(o[0]);fr=np.array([0,0,1.]);fr=fr-ax*(fr@ax);fr/=np.linalg.norm(fr);ou=np.cross(ax,fr);ou=ou*np.sign(ou[0]*sg if abs(ou[0])>.2 else 1);q=r-np.outer(r@ax,ax);return t,np.arctan2(q@ou,q@fr),L
@@ -75,14 +84,14 @@ for sx in which:
         g=-.0034*np.exp(-(wrap(th2-D(180))*.05/.009)**2)*ss(.04,.12,t2)*(1-ss(.36,.46,t2))+-.0036*np.exp(-((t2-.46-.05*np.cos(th2-D(150)))*L2/.011)**2)*(np.cos(th2)<-.1)+-.0028*np.exp(-(wrap(th2-D(68))*.045/.008)**2)*ss(.05,.15,t2)*(1-ss(.62,.8,t2))+-.0026*np.exp(-(wrap(th2-D(-72))*.045/.009)**2)*ss(.08,.2,t2)*(1-ss(.52,.66,t2))
         return np.where(t<1.0,h,g)*ks*(.95 if F else 1.)
     def Harm(P,S):
-        t,th,L=frame('DEF-upper_arm.'+S,'DEF-forearm.'+S,P);m=.55 if F else 1.25
+        t,th,L=frame('DEF-upper_arm.'+S,'DEF-forearm.'+S,P);m=.55 if F else .85
         h=-.0036*np.exp(-(wrap(th-D(78))*.045/.008)**2)*ss(.28,.42,t)*(1-ss(.86,.97,t))+-.0034*np.exp(-(wrap(th-D(-95))*.045/.008)**2)*ss(.25,.4,t)*(1-ss(.84,.95,t))
         h+=-.0040*np.exp(-((t-.30-.09*np.cos(th))*L/.010)**2)*ss(.0,.5,np.cos(th-D(60))) # 어깨세모근 끝
         h+=.0036*np.exp(-((wrap(th)*.045)/.022)**2-((t-.58)*L/.050)**2)
         t2,th2,L2=frame('DEF-forearm.'+S,'DEF-hand.'+S,P);g=-.0026*np.exp(-(wrap(th2-D(40))*.036/.007)**2)*ss(.02,.1,t2)*(1-ss(.5,.72,t2))+-.0022*np.exp(-(wrap(th2-D(-60))*.036/.007)**2)*ss(.05,.15,t2)*(1-ss(.45,.65,t2))
         return np.where(t<1.,h,g)*m
     def Hback(P):
-        x_=np.abs(P[:,0]);y_=P[:,1];m=.85 if F else 1.25
+        x_=np.abs(P[:,0]);y_=P[:,1];m=.85 if F else .95
         h=-.0060*G(x_,.0095)*ss(hip+.06,hip+.12,y_)*(1-ss(sh-.02,sh+.04,y_)) # 등골
         h+=.0030*G(x_-.032,.018)*ss(hip+.05,hip+.10,y_)*(1-ss(hip+.26,hip+.34,y_))
         q=sh-.115+.25*(x_-.06);h+=-.0036*G(y_-q,.012)*ss(.035,.06,x_)*(1-ss(.13,.17,x_)) # 날개뼈 아래
@@ -104,7 +113,7 @@ for sx in which:
         h+=.0022*np.exp(-((x_/kx-.020)/.0080)**2-(d/.0080)**2) # 안쪽 끝 마디
         h+=-.0050*np.exp(-(x_/(.0100*kx))**2-((P[:,1]-jy-.030)/.0105)**2) # 목 아래 패인 곳
         u_=P[:,1]-(jy+.030);h+=.0030*np.exp(-((x_/kx-(.016+.42*u_))/.0068)**2)*ss(.0,.014,u_)*(1-ss(.060,.095,u_))
-        return h*(.30 if F else 1.1) # 여자는 굴곡 대부분을 실제 살 모양(gearf.clavi)으로 만듦
+        return h*(.30 if F else .62) # 여자는 굴곡 대부분을 실제 살 모양(gearf.clavi)으로 만듦
     R0=lambda P,f,N,e=.004:0
     Hbel=lambda P:cv2.remap(HB,((P[:,0]+.2)/.001).astype(np.float32)[:,None],((P[:,1]-y0)/.001).astype(np.float32)[:,None],cv2.INTER_LINEAR,borderValue=0.)[:,0].astype(float)
     SL=np.zeros((H,Wd,2),np.float32)
@@ -145,7 +154,8 @@ for sx in which:
             e=.06;uu=((xx+.5-A[0,0])*(A[2,1]-A[0,1])-(A[2,0]-A[0,0])*(yy+.5-A[0,1]))/d;w=((A[1,0]-A[0,0])*(yy+.5-A[0,1])-(xx+.5-A[0,0])*(A[1,1]-A[0,1]))/d;g=(uu>=-e)&(w>=-e)&(uu+w<=1+e)
             if not g.any():continue
             uu,w=uu[g][:,None],w[g][:,None];P3=(1-uu-w)*Pt[0]+uu*Pt[1]+w*Pt[2];N3=(1-uu-w)*Nt[0]+uu*Nt[1]+w*Nt[2];N3/=np.linalg.norm(N3,axis=1,keepdims=True)+1e-9;K[yy[g],xx[g]]=np.clip(shade(jobs[0][0],P3,N3),.6,1.2);slope(jobs[0][0],P3,N3,Pt,U[list(tri)]*[1,1],(yy[g],xx[g]))
-    K=1+cv2.GaussianBlur(K-1,(0,0),7)*(.55 if F else .75) # 색은 아주 넓고 옅은 그늘만
-    SL=cv2.GaussianBlur(SL,(0,0),1.0 if F else 1.3)*(1.25 if F else 1.6);print('기울기',np.abs(SL).max(),np.percentile(np.abs(SL),99));nb=np.full((H,Wd,3),128,np.uint8);nb[...,2]=(np.clip(.5+SL[...,0]/2,0,1)*255).round();nb[...,1]=(np.clip(.5+SL[...,1]/2,0,1)*255).round();cv2.imwrite(f'game/skb_{sx}.webp',nb,[cv2.IMWRITE_WEBP_QUALITY,96])
+    K=1+cv2.GaussianBlur(K-1,(0,0),7)*(.55 if F else .28) # 색은 아주 넓고 옅은 그늘만
+    SL=cv2.GaussianBlur(SL,(0,0),1.0 if F else 1.75)*(1.25 if F else 1.75);print('기울기',np.abs(SL).max(),np.percentile(np.abs(SL),99));nb=np.full((H,Wd,3),128,np.uint8);nb[...,2]=(np.clip(.5+SL[...,0]/2,0,1)*255).round();nb[...,1]=(np.clip(.5+SL[...,1]/2,0,1)*255).round();cv2.imwrite(f'game/skb_{sx}.webp',nb,[cv2.IMWRITE_WEBP_QUALITY,96])
     dk=np.clip(1-K,0,1)[...,None];lt=np.clip(K-1,0,1)[...,None];out=im*(1-dk*np.float32([1.12,1.05,.86]))*(1+lt*.9);cv2.imwrite(f'game/skin_{sx}.jpg',out.clip(0,255).astype(np.uint8),[1,92]);print('칠한 면',cnt,'범위',K.min(),K.max())
+    if not F:np.savez('/tmp/hbel_m.npz',h=HB,y0=y0,nv=nv)
     a=(np.clip(SI,0,1.3)/1.3*255).astype(np.uint8)[::-1];cv2.imwrite(f'/tmp/lgw/abs_{sx}.png',a)

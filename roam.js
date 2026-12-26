@@ -126,9 +126,9 @@ const show=(b,dt,sp,d)=>{b.far_=d>150;const V_=78+b.scale*4,o=b.o;if(!o){if(star
 /* ── 세기와 보상 ── */
 {const s0=bossScale;bossScale=()=>{s0();if(!S)return;for(const b of BS){if(!b.xb)continue;const l=b.bl,up=S.lv>l+4,rb=M.pow(1+.25*(S.rb||0),.6),f=(up?M.pow(DPS_(S.lv)/DPS_(l),.62):1)*(S.lv>=l?rb:1),Le=up?l+(S.lv-l)*.45:l;b.lv=l;b.lv0=f>1.0001?(S.lv+3)/M.pow(f,1/1.3)-3:M.max(S.lv,l);b.atk=M.round(1.12*ATK(Le)*(up?M.pow(rb,.8):1))}};
  let gk=0;const g0=gain;gain=(x,g)=>gk?g0(M.round(M.min(x,need(S.lv)*.42)*gk),M.round(g*M.max(.25,gk))):g0(x,g);
- const w0=bossWin;bossWin=b=>{if(!b.xb)return w0(b);gk=cl(M.pow((b.lv+14)/(S.lv+4),1.6),.06,1);const n=S.boss;try{w0(b)}finally{gk=0}if(S.boss>n&&b.lv>=S.lv*.75){if(rnd()<.35)later(()=>addItem(mkItem(M.min(b.lv,S.lv+6),rnd()<.3?4:3)),.8);S.honor+=6}}}
+ const w0=bossWin;bossWin=b=>{if(!b.xb)return w0(b);gk=cl(M.pow((b.lv+14)/(M.min(S.lv,1000)+4),1.6),.06,1);const n=S.boss;try{w0(b)}finally{gk=0}if(S.boss>n&&b.lv>=M.min(S.lv,1000)*.75){if(rnd()<.35)later(()=>addItem(mkItem(S.lv>1000?S.lv:M.min(b.lv,S.lv+6),rnd()<.3?4:3)),.8);S.honor+=6}}}
 /* ── 필드 보스 임무: 알맞은 우두머리 가운데 가장 가까운 것을 찾아감. 싸우는 중에 임무가 끝나도 끝까지 싸움 ── */
-{const free=()=>quest()[0]==='b'&&!RD.on&&!TW.on&&!PV.on&&!EV.k&&!(typeof SG!=='undefined'&&SG.on)&&!(typeof PT!=='undefined'&&PT.fol),pick=()=>{let b=null,d=1e9;for(const q of BS)if(!q.raid&&!q.dead&&!q.shield&&q.lv<=S.lv+3&&q.lv>=S.lv*.6-6){const e=hy(q.x-P.x,q.z-P.z);if(e<d)d=e,b=q}return b};
+{const free=()=>quest()[0]==='b'&&!RD.on&&!TW.on&&!PV.on&&!EV.k&&!(typeof SG!=='undefined'&&SG.on)&&!(typeof PT!=='undefined'&&PT.fol),pick=()=>{let b=null,d=1e9;for(const q of BS)if(!q.raid&&!q.dead&&!q.shield&&q.lv<=S.lv+3&&q.lv>=M.min(S.lv,1000)*.6-6){const e=hy(q.x-P.x,q.z-P.z);if(e<d)d=e,b=q}return b};
  const h0=huntGo,a0=autoPick,c0=claim;huntGo=()=>{if(free()){const b=pick();if(b)return route(b.x,b.z,9)}return h0()};autoPick=()=>{if(free()){const b=pick();if(b&&td(b)<24)return b}return a0()};claim=()=>{const t=tgt;c0();if(auto&&t&&t.boss&&!RD.on&&BS.includes(t)&&!t.dead&&td(t)<30){tgt=t;path=[]}}}
 /* 처음 쓰는 재료를 시작 화면에서 미리 준비 */
 {const w0=warmFx;warmFx=()=>{w0();const s=new T.Scene();for(const k of['rock','bark','ice','obs','matt','gloss','metal'])s.add(new T.Mesh(ballG,XK.M[k]()));s.add(new T.Mesh(ballG,XK.M.lit(0xffffff,.95)));try{R.compile(s,cam)}catch{}}}
