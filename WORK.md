@@ -55,3 +55,8 @@
 - #72: 천명 무기 9종(heav.js, hv_*.webp, hv<직업><D용|P봉황|S초승달>.json, 만드는 곳 /home/claude/hw = guide/tools/heaven), 무기 크기 키에 맞춤(WSZ), 망토: turbo.js 빠른 계산에 빠졌던 다리 규칙(bk) 복구 + 골반 뒤 막음(cape.js/turbo.js 둘 다 고쳐야 함), 경험치 막대 금빛 단색
 - #73: swordgrip.js(동작 계산이 다 끝난 뒤 칼을 주먹 방향 17도 안으로, 팔뚝 비틀기+손목+달릴 때 팔 낮춤, 다음 계산 전 되돌림), 칼 길이 키의 0.72배(쌍검 0.66), 달릴 때 칼끝 위·바깥(stance.js), 남자 얼굴 9번 까만 얼굴 고침(look.js)
 - #74: 레벨 9999(data.js need 완화, feel.js 사냥터 이름, raid2 tb), 환생 rbKeep(필요 레벨만 씀), 순위 번호 rb*1e5+lv(서버 top_list에 rb 추가), 무협 달리기(swordgrip.js arm/dir), 캐릭터 창에서 손목 보정 쌓이던 것(stand 감쌈), 남자 복근(absk.py, 칠 제거·비대칭 굴곡)
+
+## #75~#77 (12-26)
+- #75 분장실(`studio.js`), 치마 앞자락 뼈, 외형 바꿈 순서대로. #76 구천탑에서 활동 보상.
+- #77 선택 화면(`lineup.js`): 손가락 신호를 놓쳐 돌리기가 죽던 것, 몸을 눌러 고르기, 위치값이 깨지던 것. 얼굴 빚기(`sculpt.js` `sculptui.js` `look.js` `make.js`): 27개 부위, 저장은 외형 숫자 30칸 뒤에 이어 붙임(0이면 자름). 새 부위는 `SCP.K` 맨 뒤에만 더함. 이도류 왼손 진짜 역수(`stance.js` `rv`, `swordgrip.js`).
+- 작업 폴더 art/game 에는 아직 안 올린 남자 옷(`suit.js` `gat.js`)이 섞여 있음. 급한 배포는 마지막 bk_gameNN 을 복사해서 고침.

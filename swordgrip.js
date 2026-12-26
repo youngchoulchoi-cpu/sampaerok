@@ -9,6 +9,8 @@ const SWG={on:1,lim:.30,bend:.80,tw:1.25,
  const add=(b,q)=>{b.getWorldQuaternion(q1);b.parent.getWorldQuaternion(q3);b.quaternion.copy(q3.invert().multiply(q).multiply(q1));b.updateWorldMatrix(false,false)};
  const nat=(sl,h)=>A.set(0,1,0).applyQuaternion(sl.userData.q).applyQuaternion(h.getWorldQuaternion(q1)).normalize();
  const one=(o,sl,k,dt,rn)=>{const h=sl.parent,B=o.bones,R=h===B.handR,f=R?B.forearmR:B.forearmL;if(!f||h!==(R?B.handR:B.handL)||!sl.children.length)return;const u=sl.userData;if(!u.q)u.q=sl.quaternion.clone();
+  // 역수: 칼날이 새끼손가락 쪽으로 나감. 고쳐 쥐는 동안은 손안에서 자유롭게 돎
+  const rv=k&&u.rv||0,sg=rv>.5?-1:1,LM=SWG.lim+Math.PI*(1-Math.abs(2*rv-1));
   const l=o.swg||(o.swg=[{},{}]),e=l[k];f.updateWorldMatrix(true,false);h.updateWorldMatrix(false,false);const sv=[[f,f.quaternion.clone()],[h,h.quaternion.clone()],[sl,sl.quaternion.clone()]];let low_=0;
   if(rn>.02){ // 달리는 팔: 팔을 뒤로 뻗어 무기를 등 뒤로 끌고 감. 원래 팔의 앞뒤 흔들림은 조금만 남겨 걸음과 맞춤
    const ua=R?B.upper_armR:B.upper_armL,ry=o.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry),sd=R?-1:1,ox=fz*sd,oz=-fx*sd,c=o.opt.cls;sv.unshift([ua,ua.quaternion.clone()]);
@@ -18,19 +20,19 @@ const SWG={on:1,lim:.30,bend:.80,tw:1.25,
    X.subVectors(T0,S0);const d=Math.min(X.length(),L*.995);X.normalize();const x=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-x*x));Y.set(-fx*.9+ox*.55,.15,-fz*.9+oz*.55);Y.addScaledVector(X,-Y.dot(X)).normalize();const el=S0.clone().addScaledVector(X,x).addScaledVector(Y,hh);
    a_.subVectors(E0_,S0).normalize();d_.subVectors(el,S0).normalize();add(ua,q2.setFromUnitVectors(a_,d_));f.updateWorldMatrix(false,false);h.updateWorldMatrix(false,false);E0_.setFromMatrixPosition(f.matrixWorld);H0.setFromMatrixPosition(h.matrixWorld);a_.subVectors(H0,E0_).normalize();d_.subVectors(T0,E0_).normalize();add(f,q2.setFromUnitVectors(a_,d_));h.updateWorldMatrix(false,false);
    // 무기 방향: 뒤로, 살짝 위와 바깥으로
-   const W_=SWG.dir[c];Y.set(fx*W_[0]+ox*W_[1],W_[2],fz*W_[0]+oz*W_[1]).normalize();a_.set(0,1,0).applyQuaternion(w0_);const dq=q2.setFromUnitVectors(a_,Y).clone();q3.identity().slerp(dq,rn).multiply(w0_);const wq_=q3.clone();h.getWorldQuaternion(q3);sl.quaternion.copy(q3.invert().multiply(wq_));sl.updateWorldMatrix(false,false);low_=1}
-  D.set(0,1,0).applyQuaternion(sl.getWorldQuaternion(q1)).normalize();nat(sl,h);const a0=Math.acos(cl(A.dot(D),-1,1));
+   const W_=SWG.dir[c];Y.set(fx*W_[0]+ox*W_[1],W_[2]+rv*.12,fz*W_[0]+oz*W_[1]).normalize();a_.set(0,1,0).applyQuaternion(w0_);const dq=q2.setFromUnitVectors(a_,Y).clone();q3.identity().slerp(dq,rn).multiply(w0_);const wq_=q3.clone();h.getWorldQuaternion(q3);sl.quaternion.copy(q3.invert().multiply(wq_));sl.updateWorldMatrix(false,false);low_=1}
+  D.set(0,1,0).applyQuaternion(sl.getWorldQuaternion(q1)).normalize();nat(sl,h).multiplyScalar(sg);const a0=Math.acos(cl(A.dot(D),-1,1));
   F.setFromMatrixPosition(h.matrixWorld).sub(X.setFromMatrixPosition(f.matrixWorld)).normalize();
   // 팔뚝 비틀기: 엄지가 칼 갈 쪽을 보게
   a_.copy(A).addScaledVector(F,-A.dot(F));d_.copy(D).addScaledVector(F,-D.dot(F));const la=a_.length(),ld=d_.length();let ph=0;if(la>.05&&ld>.05){a_.divideScalar(la);d_.divideScalar(ld);ph=Math.atan2(X.crossVectors(a_,d_).dot(F),a_.dot(d_));if(rn>.5){if(Math.abs(ph)>2.2&&e.s)ph=Math.abs(ph)*e.s+(e.s*ph<0?e.s*2*(Math.PI-Math.abs(ph)):0);else e.s=Math.sign(ph)||1}else e.s=0;ph*=sm(ld,.12,.45)*sm(la,.15,.45)*(rn>.5?1:1-sm(Math.abs(ph),2.3,3.05))}
-  {const m=SWG.tw+rn*1.75;ph=cl(ph,-m,m)*sm(a0,SWG.lim*.6,SWG.lim*1.8)}e.t=e.t===undefined||!(dt<.2)?ph:e.t+(ph-e.t)*Math.min(1,dt*16);
+  {const m=rv>.5?.8:SWG.tw+rn*1.75;ph=cl(ph,-m,m)*sm(a0,SWG.lim*.6,SWG.lim*1.8)}e.t=e.t===undefined||!(dt<.2)?ph:e.t+(ph-e.t)*Math.min(1,dt*16);
   if(a0<SWG.lim&&Math.abs(e.t)<.01&&!low_)return;
   sl.getWorldQuaternion(q2);const wq=q2.clone();
   if(Math.abs(e.t)>.001){add(f,q2.setFromAxisAngle(F,e.t*.5));h.updateWorldMatrix(false,false);add(h,q2.setFromAxisAngle(F,e.t*.5))}
   // 손목: 이미 꺾인 만큼을 빼고 남은 만큼만
-  nat(sl,h);let a=Math.acos(cl(A.dot(D),-1,1));if(a>SWG.lim*.8){X.crossVectors(A,D);if(X.lengthSq()>1e-6){X.normalize();const w=a-SWG.lim*.8;let g=w;Y.set(0,1,0).applyQuaternion(h.getWorldQuaternion(q1));const b0=Math.acos(cl(Y.dot(F),-1,1)),mx=Math.max(SWG.bend,b0);for(let i=0;i<6;i++){d_.copy(Y).applyAxisAngle(X,g);if(Math.acos(cl(d_.dot(F),-1,1))<=mx)break;g*=.72}if(g>.002)add(h,q2.setFromAxisAngle(X,g))}}
+  nat(sl,h).multiplyScalar(sg);let a=Math.acos(cl(A.dot(D),-1,1));if(a>SWG.lim*.8){X.crossVectors(A,D);if(X.lengthSq()>1e-6){X.normalize();const w=a-SWG.lim*.8;let g=w;Y.set(0,1,0).applyQuaternion(h.getWorldQuaternion(q1));const b0=Math.acos(cl(Y.dot(F),-1,1)),mx=Math.max(SWG.bend,b0);for(let i=0;i<6;i++){d_.copy(Y).applyAxisAngle(X,g);if(Math.acos(cl(d_.dot(F),-1,1))<=mx)break;g*=.72}if(g>.002)add(h,q2.setFromAxisAngle(X,g))}}
   // 칼: 손이 쥔 쪽에서 lim 넘게 벗어나지 않음
-  nat(sl,h);a=Math.acos(cl(A.dot(D),-1,1));X.crossVectors(D,A);if(X.lengthSq()<1e-6)X.copy(F);X.normalize();const z=Math.max(0,a-SWG.lim);q2.setFromAxisAngle(X,z).multiply(wq);h.getWorldQuaternion(q3);sl.quaternion.copy(q3.invert().multiply(q2));sl.updateWorldMatrix(false,true);
+  nat(sl,h).multiplyScalar(sg);a=Math.acos(cl(A.dot(D),-1,1));X.crossVectors(D,A);if(X.lengthSq()<1e-6)X.copy(F);X.normalize();const z=Math.max(0,a-LM);q2.setFromAxisAngle(X,z).multiply(wq);h.getWorldQuaternion(q3);sl.quaternion.copy(q3.invert().multiply(q2));sl.updateWorldMatrix(false,true);
   e.n=sv.map(([b,s])=>[b,b.quaternion.clone(),s])};
  /* 달릴 때 상체: 허리부터 앞으로 숙이고 고개는 들어 앞을 봄 */
  const LN=['spine001','spine002','neck'],lean=(o,z)=>{const B=o.bones,ry=o.g.rotation.y,X_=X.set(Math.cos(ry),0,-Math.sin(ry)),l=o.swg||(o.swg=[{},{}]),e=l[2]||(l[2]={}),sv=[];o.g.updateMatrixWorld(true);LN.forEach((n,i)=>{const b=B[n];if(!b)return;const s=b.quaternion.clone();b.updateWorldMatrix(true,false);add(b,q2.setFromAxisAngle(X_,[.17,.10,-.20][i]*z));sv.push([b,s])});o.g.updateMatrixWorld(true);e.n=sv.map(([b,s])=>[b,b.quaternion.clone(),s])};
