@@ -12,7 +12,7 @@ sgDL=(x,z)=>{const b=NAT[SG.k],a=b.a+Math.PI,s=Math.sin(a),c=Math.cos(a),X=x-b.x
 sgRr=(x,z)=>{const b=NAT[SG.k];return Math.hypot(x-b.x,z-b.z)},sgLt=(f,s)=>{const r=SG.run;later(()=>{SG.on&&SG.run===r&&f()},s)},SGM=()=>Q<.8||W<700;
 /* ── 세기: 레벨 기준과 실제 능력을 섞어, 어느 레벨에서나 비슷한 시간이 걸리되 좋은 장비가 유리함 ── */
 function sgTune(){const X=st.atk*(1+st.crit*(st.cd-1))*(1+st.as),Rx=100+14.5*S.lv,Rh=500+75*S.lv;SG.B=Math.min(X*2.2,Math.pow(X,.68)*Math.pow(Rx,.32))*(S.cls===0?1.2:1.3);SG.hm=clamp(Math.pow(Rh/st.hp,.35),.55,1.6)*(S.cls===0?.85:1.4)}
-const sgD=f=>{const D=f*st.hp*SG.hm*(S.lv<20?.85:1);return Math.min(D/(S.lv>50?.35:.15),D+st.def*.5)};
+const sgD=f=>{const D=f*st.hp*GDF.cut()*SG.hm*(S.lv<20?.85:1);return Math.min(D/(S.lv>50?.35:.15),D+st.def*.5)};
 /* ── 장창·언월도·군기 ── */
 let sgSp=0;const SGW={};
 function sgGeo(l){let n=0;const q=l.map(([g,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1])=>{g=g.index?g.toNonIndexed():g;g.applyMatrix4(new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),Array.isArray(s)?V(...s):V(s,s,s)));n+=g.attributes.position.count;return g}),P_=new Float32Array(n*3),N_=new Float32Array(n*3),g=new T.BufferGeometry();let o=0;for(const e of q){P_.set(e.attributes.position.array,o);N_.set(e.attributes.normal.array,o);o+=e.attributes.position.array.length}g.setAttribute('position',new T.BufferAttribute(P_,3));g.setAttribute('normal',new T.BufferAttribute(N_,3));tri(g,1.6);return g}

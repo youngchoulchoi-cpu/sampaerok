@@ -94,11 +94,8 @@ var RF={on:true,log:[]};
 @media(max-height:560px){#rdc .rfa{width:46vh;top:36%}#rdc:not(.gx) .nm{bottom:23vh}#rdc .rft{bottom:12vh}#rdc .rft i{margin-bottom:4px}#rdc .rft p{font-size:14px}}
 #rfv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 20%,#0b0d16),#05060c 70%);transition:opacity .4s}#rfv.x{opacity:0;pointer-events:none}#rfv b{font:900 23px var(--se);color:#ffe9bc;text-shadow:0 0 16px var(--c)}#rfv i{position:relative;width:min(220px,54vw);height:4px;border-radius:3px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #c99a4c88}#rfv u{position:absolute;inset:0;background:linear-gradient(90deg,#0000,#ffd878,#0000);animation:rfL 1s linear infinite}
 @media(prefers-reduced-motion:reduce){#rdc :is(.rfr,.rfb,.rfg,.rfa img){animation:none}#rdc .rfg{display:none}}`;document.head.append(s)}
-{const M=Math,TA=TAU,{raw,geo,stdM}=DIV;
-/* ── 혈월제단의 우두머리: 구천탑의 신 넷과 열두 지신이 내려와 싸움. 걸음·내려치기·기 모으기는 그래픽 쪽에서 몸을 굽혀 만듦.
-   모형에 등 쪽 면이 없으므로 카메라에게 등을 완전히 보이지 않게 몸을 돌림 ── */
-if(typeof RB2!=='undefined'){const PI=M.PI,cl=clamp,se=k=>{k=cl(k,0,1);return k*k*(3-2*k)},B_={uB:{value:new T.Vector4()},uG:{value:0}},UU={uP:{value:V(0,0,0)},uT:{value:0},uM:{value:new T.Vector4()},uRm:{value:new T.Color(.5,.6,1)},nz:{value:noiseT}};let RM_=null;
-const mat=()=>RM_||(RM_=stdM({...UU,...B_},{value:new T.Color(.55,.60,.72)},1));
+{const M=Math;
+if(typeof RB2!=='undefined'){
 // 번호: [모형, 크기, 키, 이름, 별호, 설명, 부하 알림, 기술 이름 바꿈]
 const R_={
 fox:['rabbit',2.7,5,'토끼 신장 설요','달을 찧는 은빛 떡메','달 방아를 찧다 내려온 토끼 신장. 떡메가 떨어진 자리마다 달빛 불씨가 튑니다.','달 등불이 켜졌습니다. 등불을 모두 끄십시오',['달빛 불씨','그림자 토끼','떡메 부채','달빛 홀림']],
@@ -117,20 +114,71 @@ xbg:['dog',4,7.6,'개 신장 사갑','왕릉을 지키는 큰 칼','왕의 무�
 xcr:['monkey',4.2,8,'원숭이 신장 자염','별을 훔친 여의봉','떨어진 별을 통째로 삼킨 신장. 털 한 올마다 별 조각이 박혀 있습니다.','별 수정이 신장을 되살립니다. 모두 부수십시오',['세모 빛살','벌집 가시','양팔 내려찍기','수정비']],
 xdr:['dragon',4.2,8.6,'용 신장 적린','지옥불을 삼킨 창'],
 xem:['god0',4.2,9,'파천검신 혼천','하늘을 베어 낸 마지막 신','이름 셋으로 나뉜 하늘을 하나로 만들겠다며 칼을 들었고, 하늘이 먼저 부러졌습니다.','하늘 군기 여섯이 검신을 지킵니다. 모두 꺾으십시오']};
-const UP_=/^(cast|call|howl|roar|rear|perch)$/,HV=/^(slam|heavy|punch|pounce|dive|stomp)$/;
-const make=async(q,D)=>{const J=await raw(),m=J.m.find(e=>e.k===q[0]);if(!m)throw Error('div '+q[0]);const g=geo(J.u,m),n=g.attributes.normal,h=new Uint8Array(m.n);J.u=0;for(let i=0;i<m.n;i++)h[i]=n.array[i*4+3]*2;g.setAttribute('aH',new T.BufferAttribute(h,1,true));
- const o={g:new T.Group(),mg:[],bones:{},act:{},opt:{cls:0,eq:{}},ms:q[1],div:q[0]},N=new T.Group(),e=new T.Mesh(g,mat()),god=q[0].startsWith('god'),rg=q[0]==='god0'||q[0]==='dog';/* 칼을 짚고 선 둘은 칼이 휘지 않게 몸통째 기울임 */e.frustumCulled=false;e.castShadow=true;e.userData.r2=1;N.add(e);o.g.add(N);const y0=-m.lo[1]+.03;let w=0,ph=0,cy=0;
- o.an=(b,dt,sp)=>{const k=b.act,t=k?cl(k.t/k.d,0,1):0,s=sin_(PI*t),x=B_.uB.value;B_.uG.value=god?1:0;UU.uT.value=now;UU.uP.value.set(P.x,1.2,P.z);UU.uRm.value.set(D.c).multiplyScalar(.8);w+=((sp>.2&&!b.dead?1:0)-w)*M.min(1,dt*7);ph+=dt*sp/q[1]*4.2;
-  let y=y0+(god?.16+.05*M.sin(now*1.1):.035*w*M.abs(M.cos(ph))),z=0,rx=(god?.13:.07)*w,ry=0,tw=.10*w*M.sin(ph),pt=0,gl=0;
-  if(k&&!b.dead){if(UP_.test(k.k)){pt=-.20*s;y+=(god?.22:.05)*s;gl=s}else if(k.k==='spin'||k.k==='sweep'){tw=1.05*M.sin(TA*t);ry=.45*M.sin(TA*t);y+=.10*s;gl=.4*s}else if(HV.test(k.k)){const u=t<.60?se(t/.60):t<.72?1-(t-.60)/.12*2:-(1-se((t-.72)/.28));pt=u>0?-.30*u:-.62*u;tw=.55*u;y+=.16*M.max(0,u);z=-.22*u;gl=M.max(0,-u)}else if(k.k!=='weak'){const u=t<.35?se(t/.35):t<.55?1-(t-.35)/.20*2:-(1-se((t-.55)/.45));tw=.62*u;pt=u>0?-.10*u:-.34*u;z=-.26*u;gl=.5*M.max(0,-u)}else{pt=.42*M.min(1,s*3);gl=0}}
-  if(b.dead){const e_=se(b.dead/1.3);rx=-1.48*e_;y=y0*(1-e_)+.30*e_;tw=pt=0}
-  if(rg){ry+=tw*.7;rx+=pt*.6;tw*=.1;pt*=.1}x.set(w,ph,tw,pt);UU.uM.value.x+=(gl*.8-UU.uM.value.x)*M.min(1,dt*9);
-  // 등을 보이지 않게: 카메라 쪽에서 105도 안으로
-  let a=M.atan2(cam.position.x-b.x,cam.position.z-b.z)-b.r;a=M.atan2(M.sin(a),M.cos(a));const c=b.dead?0:M.abs(a)>1.83?a-M.sign(a)*1.83:0;cy+=(c-cy)*M.min(1,dt*12);N.position.set(0,y,z);N.rotation.set(rx,ry+cy,0,'YXZ')};
- return o},sin_=M.sin;
+/* ── 혈월제단의 신 넷과 열두 지신: 뼈대가 있는 몸에 구천탑 모형의 머리·관·무기·후광을 옮겨 붙임. 걷기·베기·찌르기·주문이 온몸으로 이어짐 ── */
+{const M=Math,PI=M.PI,TA=TAU,{raw,geo,stdM}=DIV,cl=clamp,se=k=>{k=cl(k,0,1);return k*k*(3-2*k)},v3=a=>new T.Vector3(...a);
+const UU={uP:{value:V(0,0,0)},uT:{value:0},uM:{value:new T.Vector4()},uRm:{value:new T.Color(.5,.6,1)},nz:{value:noiseT}};let RM_=null;const mat=()=>RM_||(RM_=stdM(UU,{value:new T.Color(.55,.60,.72)},0));
+// 모형: [무기 끝, 무기 밑(칼은 코등이), 종류 p 자루 s 칼 r 봉, 무기 배율], 몸: [성별 1남 2여, 옷 갈래, 옷 등급], 색 [천, 금속 띠, 나머지, 살빛, 망토], 동작 [베기들, 큰 기술들]
+const Z={rat:{w:[[-.60,1.97,-.50],[-.49,1.53,.20],'s',1.15],b:[1,3,1],c:[0x34363c,0xc8a868,0xd8d4cc,0x9a94a0],m:[['s1','s2','s3'],['s3','s2']]},
+ox:{w:[[.30,2.46,.29],[-.38,.11,.30],'p',1],b:[1,1,2],c:[0x4a1a10,0xd89a40,0x241c1c,0x7a4a34],m:[['g1','g2'],['g3']]},
+tiger:{w:[[.24,2.13,.29],[-.50,.11,.28],'p',1],b:[1,6,2],c:[0x8a1c14,0xe0a040,0x2a1a18,0xd08848],m:[['g2','g1'],['g3']]},
+rabbit:{w:[[-.31,1.80,.06],[-.34,.12,.04],'p',1.05],b:[1,9,1],c:[0x1c3c9a,0xe0b860,0xc8d0e0,0xf0e8e8],m:[['g1','g3'],['g3']]},
+dragon:{w:[[-.03,3.08,-.33],[-.72,1.14,.44],'p',1.05],b:[1,5,2],c:[0x0c4a50,0xe0a848,0x14282c,0x3c9a98],m:[['g2','g1','g3'],['g3']]},
+snake:{w:[[-.57,.43,.90],[-.35,.99,.07],'s',1.15],b:[1,11,1],c:[0x0a5a36,0x9adcb0,0x0c2a1e,0x3c9a5c],m:[['s2','s1','s3'],['s3']]},
+horse:{w:[[.35,2.56,.32],[-.37,.11,.30],'p',1],b:[1,3,2],c:[0x9a1410,0xe8a038,0x2a1414,0xb8583a],m:[['g1','g2'],['g3']]},
+goat:{w:[[.22,2.12,.28],[-.48,.11,.29],'p',1],b:[1,2,1],c:[0xd8ccac,0xe0a840,0x6a5a48,0xe8dcc8],m:[['g2','g1'],['g3']]},
+monkey:{w:[[-.67,1.88,-.47],[-.22,1.10,.98],'r',1.25],b:[1,7,1],c:[0xb07818,0xffd060,0x5a3818,0xd89a5a],m:[['g1','g2','g3'],['g3','g1']]},
+rooster:{w:[[-.82,.40,.71],[-.30,1.02,.13],'s',1.15],b:[1,8,1],c:[0xc83a10,0xffc040,0x2c2a30,0xb88840],m:[['s1','s2','s3'],['s3']]},
+dog:{w:[[.04,.20,.67],[-.01,1.57,.31],'s',1.1],b:[1,10,2],c:[0x1c3a58,0xb8c8d8,0x343c48,0x90a0b0],m:[['g1','g2'],['g3']]},
+boar:{w:[[-.16,2.64,-.13],[-.56,1.61,.23],'p',1.15],b:[1,4,1],c:[0x4a2a60,0xc09048,0x2c2428,0x8a5c40],m:[['s3','s1'],['s3']]},
+god0:{w:[[.11,.31,.60],[.01,1.57,.30],'s',1.15],b:[1,0,2],c:[0x8a0c10,0xe8b048,0x1c1618],m:[['g1','g2'],['g3']]},
+god1:{b:[2,1,2],c:[0xd8e8f8,0xe0c078,0xb8d0e8],m:[['c1','c2'],['c3']]},
+god2:{w:[[-.37,2.26,.05],[-.24,.11,.07],'p',1],b:[1,12,0],c:[0x1c6a48,0xe0c070,0xe0e4d8],m:[['g2','g1'],['g3']]},
+god3:{b:[2,4,2],c:[0x6a30b8,0xe8c070,0xc8b0e8],m:[['c1','c2'],['c3']]}};DIV.Z=Z;const SK={},NH=new WeakMap();
+// 살에서 머리 부분의 면을 뺌 (모양 자료는 함께 씀)
+const noHead=(q,hb)=>{const g=q.geometry;let r=NH.get(g);if(!r){const h=q.skeleton.bones.indexOf(hb),A=g.attributes.skinIndex,W=g.attributes.skinWeight,n=A.count,H=new Uint8Array(n),gt=['getX','getY','getZ','getW'];for(let i=0;i<n;i++){let w=0;for(const f of gt)if(A[f](i)===h)w+=W[f](i);H[i]=w>.55?1:0}const ix=g.index?g.index.array:null,m=ix?ix.length:n,I=[];for(let i=0;i<m;i+=3){const a=ix?ix[i]:i,b=ix?ix[i+1]:i+1,c=ix?ix[i+2]:i+2;if(H[a]+H[b]+H[c]<2)I.push(a,b,c)}r=new T.BufferGeometry();for(const k in g.attributes)r.setAttribute(k,g.attributes[k]);r.setIndex(I);NH.set(g,r)}q.geometry=r};
+// 조각 나누기: 이어진 삼각형끼리 한 조각
+const split=(g)=>{const p=g.attributes.position,N=g.attributes.normal,ix=g.index.array,n=p.count,pr=new Int32Array(n).map((_,i)=>i),f=i=>{while(pr[i]!==i){pr[i]=pr[pr[i]];i=pr[i]}return i},mp=new Map();for(let i=0;i<n;i++){const k=M.round(p.getX(i)*400)+','+M.round(p.getY(i)*400)+','+M.round(p.getZ(i)*400),q=mp.get(k);if(q!==undefined)pr[f(i)]=f(q);else mp.set(k,i)}for(let i=0;i<ix.length;i+=3){pr[f(ix[i])]=f(ix[i+1]);pr[f(ix[i+1])]=f(ix[i+2])}const C=new Map();for(let i=0;i<n;i++){const r=f(i);let c=C.get(r);if(!c)C.set(r,c={v:[],t:[],h:0,b:new T.Box3()});c.v.push(i);c.h+=N.array[i*4+3]/127;c.b.expandByPoint(new T.Vector3(p.getX(i),p.getY(i),p.getZ(i)))}for(let i=0;i<ix.length;i+=3)C.get(f(ix[i])).t.push(ix[i],ix[i+1],ix[i+2]);for(const c of C.values()){c.h/=c.v.length;c.c=c.b.getCenter(new T.Vector3())}return[...C.values()]};
+const pack=(g,L,still)=>{const mp=new Map(),I=[];for(const c of L)for(const i of c.t){let j=mp.get(i);if(j===undefined)mp.set(i,j=mp.size);I.push(j)}const n=mp.size,o=new T.BufferGeometry();for(const[a,s]of[['position',3],['normal',4],['aC',4],['aM',4]]){const A=g.attributes[a],D=new A.array.constructor(n*s);for(const[i,j]of mp)for(let k=0;k<s;k++)D[j*s+k]=A.array[i*s+k];if(a==='aM'&&still)for(let j=0;j<n;j++)D[j*4+3]=0;o.setAttribute(a,new T.BufferAttribute(D,s,A.normalized))}o.setAttribute('aH',new T.BufferAttribute(new Uint8Array(n),1,true));o.setIndex(I);return o};
+// 뒤통수: 앞면만 있는 머리를 뒤로 눌러 뒤집고 털빛으로 칠함
+const back=(g,zc,k,hc)=>{const o=g.clone(),p=o.attributes.position,N=o.attributes.normal.array,C=o.attributes.aC.array,E=o.attributes.aM.array,n=p.count;let r=0,q=0,b=0;for(let i=0;i<n;i++){r+=C[i*4];q+=C[i*4+1];b+=C[i*4+2]}r/=n;q/=n;b/=n;if(hc!==undefined){r=hc>>16;q=hc>>8&255;b=hc&255}for(let i=0;i<n;i++){const l=.75+.35*(C[i*4+3]/255);C[i*4]=M.min(255,r*l);C[i*4+1]=M.min(255,q*l);C[i*4+2]=M.min(255,b*l);E[i*4+2]=0;p.setZ(i,zc-(p.getZ(i)-zc)*k);N[i*4+2]=-N[i*4+2]}const I=o.index.array;for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}return o};
+const cut=async k=>{const J=await raw(),m=J.m.find(e=>e.k===k);if(!m)throw Error('div '+k);const g=geo(J.u,m);J.u=0;const C=split(g),q=Z[k],R={};R.head=C.filter(c=>c.h>.42);const rest=C.filter(c=>c.h<=.42),mc=R.head.reduce((a,c)=>c.v.length>a.v.length?c:a);R.cx=mc.c.x;
+ if(q.w){const a=v3(q.w[0]),b=v3(q.w[1]),L=a.distanceTo(b),d=a.clone().sub(b).divideScalar(L),p=g.attributes.position,x=new T.Vector3(),ty=q.w[2];R.wp=rest.filter(c=>{let mr=0,lo=9,hi=-9;for(const i of c.v){x.fromBufferAttribute(p,i).sub(b);const t=x.dot(d);lo=M.min(lo,t);hi=M.max(hi,t);mr=M.max(mr,x.addScaledVector(d,-t).length())}const u=(lo+hi)/2;if(ty==='p')return mr<.075&&lo>-.12&&hi<L+.9||u>L-.42&&u<L+.8&&lo>L-.75&&mr<.42;if(ty==='r')return mr<.085&&lo>-.15&&hi<L+.15;return mr<.16&&lo>-.42&&hi<L+.12&&(hi>.2||hi-lo<.45)&&(mr<.045||u<.12&&hi-lo<.25||hi>L-.2)});
+  // 자루에서 이어진 조각만 남김 (떨어져 떠다니는 조각은 버림)
+  {let main=R.wp.reduce((a,c)=>{const s=c=>c.b.getSize(x).length();return s(c)>s(a)?c:a},R.wp[0]);const keep=new Set([main]);let ch=1;const pts=c=>c.pt||(c.pt=c.v.map(i=>new T.Vector3().fromBufferAttribute(p,i)));while(ch){ch=0;for(const c of R.wp)if(!keep.has(c)){const bb=c.b.clone().expandByScalar(.035);for(const k of keep)if(bb.intersectsBox(k.b)){const A=pts(c),B=pts(k);let ok=0;if(k===main){for(const v of A){const q=v.clone().sub(b),t=q.dot(d);if(q.addScaledVector(d,-t).length()<.07){ok=1;break}}}if(!ok)for(const u of A){for(const v of B)if(u.distanceToSquared(v)<.0016){ok=1;break}if(ok)break}if(ok){keep.add(c);ch=1;break}}}}R.wp=R.wp.filter(c=>keep.has(c))}
+  // 손 → 끝을 +y, 날의 넓은 쪽을 z 로
+  const w=new T.Vector3(),big=R.wp.filter(c=>ty!=='p'||c.c.clone().sub(b).dot(d)>L-.5).reduce((a,c)=>c.v.length>a.v.length?c:a,R.wp[0]);let bm=0;for(const i of big.v){x.fromBufferAttribute(p,i).sub(b);x.addScaledVector(d,-x.dot(d));if(x.length()>bm){bm=x.length();w.copy(x)}}w.normalize();const s=new T.Vector3().crossVectors(d,w).normalize(),gp=ty==='s'?-.09:ty==='p'?L*.40:L*.42,O=b.clone().addScaledVector(d,gp);R.wm=new T.Matrix4().makeBasis(s,d,w).setPosition(O).invert();const e=new T.Vector3();R.wl=[0,0];for(const c of R.wp)for(const i of c.v){e.fromBufferAttribute(p,i).applyMatrix4(R.wm);R.wl[0]=M.min(R.wl[0],e.y);R.wl[1]=M.max(R.wl[1],e.y)}}
+ if(k.startsWith('god')){const W=new Set(R.wp||[]);R.halo=rest.filter(c=>{if(W.has(c))return false;const b=c.b,sx=b.max.x-b.min.x;return b.min.y>.25&&(sx>1.2||b.max.z<-.02&&(sx>.7||M.abs(c.c.x)>.40||c.c.y>1.95))})}
+ const o={cx:R.cx,wl:R.wl,wm:R.wm,head:pack(g,R.head)};o.back=back(pack(g,R.head.filter(c=>c===mc||c.v.length>60&&c.c.z<.16)),-.03,.42,{god0:0x1a1210,god1:0xa8c4e4,god2:0xe4e4dc,god3:0xb8a4dc}[k]);if(R.wp)o.wp=pack(g,R.wp,1);if(R.halo&&R.halo.length)o.halo=pack(g,R.halo);o.n=[R.head.length,(R.wp||[]).length,(R.halo||[]).length];g.dispose();return o};
+const NM={quick:0,stab:0,bite:0,punch:0,slash:0,heavy:1,slam:1,pounce:1,dive:1,charge:1,throw:1,sweep:2,flap:2,cast:3,call:3,howl:3,roar:3,rear:3};
+const make=async(q,D)=>{const k=q[0],z=Z[k],c=z.c,fem=z.b[0]===2,P_=await cut(k),ap=[fem?1:0,...Array(29).fill(0)],mage=fem;
+ const eq={w:mage?-1:-1,a:4,h:-1,c:-1,k:4,b:4,e:0,f:0,z:-1,ta:z.b[1]|z.b[2]<<5,tk:69,th:0,ts:0,gs:0},o=await RB2.human({n:D.k==='xem'?'c':'k',cls:mage?2:0,job:0,ap,eq},q[1]*1.08,fem?{bald:1}:{a:c[0],b:c[1],c:c[2],e:0,skin:c[3],bald:1,cp:c[4]||c[0]});
+ if(!fem){const q=o.mg[0],m=q.material;if(!SK[k]){const r=SK[k]=m.clone();r.onBeforeCompile=m.onBeforeCompile;r.customProgramCacheKey=m.customProgramCacheKey;r.color.multiply(HEXC(c[3]||0xfff0e6))}q.material=SK[k]}
+ noHead(o.mg[0],o.bones.head);for(const c of[...o.bones.head.children])if(c.isMesh)c.visible=false;
+ // 사람 머리는 작게 줄여 새 머리 속에 넣음
+ const hb=o.bones.head;hb.scale.setScalar(.5);o.g.updateMatrixWorld(true);const sh=z.y||0,H=o.at('head',-P_.cx,.01+sh,z.z||0),mt=mat(),add=(g,p)=>{const e=new T.Mesh(g,mt);e.castShadow=true;e.userData.r2=1;e.frustumCulled=false;p.add(e);return e};add(P_.head,H);if(P_.back)add(P_.back,H);
+ if(o.halo){o.halo.parent&&o.halo.parent.remove(o.halo);o.halo=null}HAL.delete(o);if(o.cloth){const c=o.cloth.m;CAPES.delete(o.cloth);c.parent&&c.parent.remove(c);o.cloth=null}
+ if(P_.halo){const S=o.at('spine002',-P_.cx*.5,0,-.05);o.dvH=S;add(P_.halo,S)}
+ if(P_.wp){const K=new T.Group();K.scale.setScalar(z.w[3]);const e=add(P_.wp,K);e.matrixAutoUpdate=false;e.matrix.copy(P_.wm);o.slot.add(K);o.wpn=K;if(z.m[0][0][0]==='g'){K.userData.gs=1;o.wp=o.wp||K}}
+ for(const q of o.mg){const si=q.geometry.attributes.skinIndex,B_=q.skeleton&&q.skeleton.bones,m=[].concat(q.material)[0];if(m&&m.name==='none'){q.visible=false;continue}if(!si||!B_||q===o.mg[0])continue;let n=0,h=0;for(let j=0;j<si.count;j+=5){n++;const b=B_[si.getX(j)];if(b&&b===o.bones.head)h++}if(h/n>.9)q.visible=false}
+ o.war=1;o.div=k;let la=null,i1=0,i2=0,mv='',sq=0,ly=0;const CP=new T.Vector3(),GP=new T.Vector3(),a0=(b,dt,sp)=>{const g=o.g,r0=g.rotation.y;GP.copy(g.position);CP.copy(cam.position);cam.position.set(b.x+3,CP.y,b.z+3);o.dead=b.dead?1:0;try{charAt(o,b.x,b.z,b.r,(sp||0)/o.ms*1.25,dt*(b.dead?1:.9))}finally{cam.position.copy(CP)}g.position.copy(GP);g.rotation.y=r0},god=k.startsWith('god');
+ /* 밑창: 발·발가락 뼈에 붙은 점 가운데 아래쪽만 골라, 매 순간 바닥 문양(0.06) 바로 위에 세움 */
+ let SV=null;const sv=new T.Vector3(),soleY=()=>{const g=o.g;if(!SV){SV=[];g.traverse(q=>{if(!q.isSkinnedMesh)return;const p=q.geometry.attributes.position,si=q.geometry.attributes.skinIndex,ft=q.skeleton.bones.map(b=>/foot|toe/i.test(b.name)?/R$/.test(b.name)?2:1:0);for(const sd of[1,2]){let l=[],lo=1e9,hi=-1e9;for(let i=0;i<p.count;i++)if(ft[si.getX(i)]===sd){const y=p.getY(i);l.push(i);lo=M.min(lo,y);hi=M.max(hi,y)}if(!l.length)continue;l=l.filter(i=>p.getY(i)<lo+(hi-lo)*.35);const n=M.ceil(l.length/36);SV.push([q,l.filter((_,k)=>k%n===0)])}})}
+  g.updateMatrixWorld(true);let lo=1e9;for(const[q,l]of SV){let a=q,v=1;for(;a&&a!==g;a=a.parent)if(!a.visible)v=0;if(!v)continue;for(const i of l){sv.fromBufferAttribute(q.geometry.attributes.position,i);q.boneTransform(i,sv);sv.applyMatrix4(q.matrixWorld);if(sv.y<lo)lo=sv.y}}return lo>1e8?null:lo-g.matrixWorld.elements[13]};
+ o.an=(b,dt,sp)=>{UU.uT.value=now;UU.uRm.value.set(D.c).multiplyScalar(.55);const a=b.act,F=o.mvm;hb.scale.setScalar(.5);
+  if(a&&a!==la){la=a;const t=NM[a.k];mv=a.k==='weak'?'':t===3?'c3':t===1?z.m[1][i2++%z.m[1].length]:t===2?z.m[0][i1++%z.m[0].length]:t===0?z.m[0][i1++%z.m[0].length]:'';if(mv&&F&&FIGHT.A[mv])FIGHT.go(o,mv)}
+  if(!a)la=null;
+  // 예고가 차오르는 동안 힘을 모으고, 터지는 순간에 휘두름
+  if(a&&mv&&F&&FIGHT.A[mv]){const x=a.t/a.d;F.fn=mv;F.ft=x<.3?.055*se(x/.3):x<.86?.055+.02*(x-.3)/.56:.075+.10*(x-.86)/.14;F.fk=1}
+  a0(b,dt,sp);hb.scale.setScalar(.5);
+  let y=0,rx=0,ry=0,fz=0;if(a&&!b.dead){const x=a.t/a.d,wu=se(x/.5)*(1-se((x-.84)/.12)),im=se((x-.84)/.12);if(a.k==='weak'){rx=.30*M.min(1,a.t*3)*(1-se((x-.9)/.1))}else if(NM[a.k]===3){y=(god?.35:.12)*M.sin(PI*x);rx=-.10*M.sin(PI*x)}else{fz=-.14*wu+.26*im;y=NM[a.k]===1?.10*wu:0;rx=-.10*wu+.09*im;if(NM[a.k]===2)ry=-.5*wu+im*(TA+.0)}sq=im}else sq*=M.max(0,1-dt*6);
+  if(!a&&!b.dead){fz=.26*sq;rx=.09*sq}
+  if(!b.dead)y+=M.max(0,rx)*.42;if(god&&!b.dead){ly=.06+.035*M.sin(now*1.4)}else ly*=M.max(0,1-dt*3);
+  const m=o.m;m.position.set((o.m0?o.m0[0].x:0),(o.m0?o.m0[0].y:0)+y+ly,(o.m0?o.m0[0].z:0)+fz);m.rotation.set(rx,ry,0,'YXZ');if(!b.dead){const sy=soleY();if(sy!==null){const up=.08+(god?ly:0)-sy;if(up>0||!a)m.position.y+=up/o.g.scale.y}}if(o.dvH)o.dvH.rotation.z=.035*M.sin(now*.9)};
+ return RB2.finish(o)};DIV.make=make;DIV.cut=cut;
+}
 const PC={},BLK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',i0=RB2.img,KS=Object.keys(R_);DIV.RK=R_;
-for(const k of KS){const q=R_[k],D=RAID.find(d=>d.k===k),f0=RB2.MK[k];if(!D||!f0)continue;D.n=q[3];D.e=q[4];if(q[5])D.d=q[5];D.h=q[2];D.sc=q[1]*.95;if(q[6])RB2.ADD[k][0]=q[6];if(q[7])q[7].forEach((n,i)=>{if(D.tp[i])D.tp[i][0]=n});RB2.MK[k]=async()=>{try{return await make(q,D)}catch(e){console.warn('div raid',e);return f0()}}}
-{const f=RB2.MK.twin;RB2.MK.twin=async()=>{const o=await f();o.ly=.13;return o}}
+for(const k of KS){const q=R_[k],D=RAID.find(d=>d.k===k),f0=RB2.MK[k];if(!D||!f0)continue;D.n=q[3];D.e=q[4];if(q[5])D.d=q[5];D.h=q[2];D.sc=q[1]*.95;if(q[6])RB2.ADD[k][0]=q[6];if(q[7])q[7].forEach((n,i)=>{if(D.tp[i])D.tp[i][0]=n});RB2.MK[k]=async()=>{try{return await DIV.make(q,D)}catch(e){console.warn('div raid',e);return f0()}}}
+{const f=RB2.MK.twin;RB2.MK.twin=async()=>{const o=await f();o.ly=.25;return o}}
 {const t=RAID.find(d=>d.k==='drown');if(t)t.tp[3][1]='맞으면 신장 앞으로 끌려갑니다';const u=RAID.find(d=>d.k==='monk');if(u)u.tp[3][1]='신장의 곁으로 달려드십시오';const v=RAID.find(d=>d.k==='xax');if(v)v.tp[1][1]='나간 칼날은 비스듬히 돌아옵니다'}
 RB2.img=k=>R_[k]?(PC[k]||BLK)+`#rb_${k}.webp`:i0?i0(k):null;
 {const im=new Image();im.onload=()=>{const s=im.naturalWidth/4;KS.forEach((k,i)=>{const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,(i%4)*s,(i/4|0)*s,s,s,0,0,s,s);PC[k]=c.toDataURL('image/webp',.88)});if(typeof sheet!=='undefined'&&sheet==='raid'&&S)open('raid')};im.src='rb_div.webp'}

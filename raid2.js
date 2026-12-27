@@ -197,7 +197,7 @@ function arenaSky(){const A=AR.d&&AR.d.ar;if(!A)return;const u=sky.material.unif
 function arenaOff(){if(AR.g&&RB2.agK&&RB2.agK(AR.d,AR.g)){sc.remove(AR.g);AR.g=null;AR.w=null}else if(AR.g){sc.remove(AR.g);AR.g.traverse(q=>{q.isMesh&&q.geometry.dispose();q.isSprite&&q.material.dispose()});AR.g.userData.mm&&AR.g.userData.mm.dispose();AR.g=null;AR.w=null}if(AR.o)for(const k in AR.o)AR[k]&&AR[k].material.color.copy(AR.o[k]);AR.d=null;sky.material.uniforms.tk.value=0}
 {const w0=worldTick;worldTick=(dt,t)=>{w0(dt,t);if(RD.on)arenaSky()}}
 /* ── 싸움 ── */
-const live=()=>RD.on&&RD.b&&!RD.b.dead&&!RD.end,DM=s=>{const L=M.max(S.lv,RD.D.lv),h=HPr(L)*rbP(),d=DFr(L)*rbP();return RB2.ph?s*1.15*RB2.ph("H",L,h)+.5*RB2.ph("D",L,d):s*1.15*h+.5*d},aim=b=>M.atan2(P.x-b.x,P.z-b.z),L8=(f,s)=>{const r=RD.tk;later(()=>{live()&&RD.tk===r&&f()},s)},TL=(k,x,z,o,dur,sh,c,cb)=>{const r=RD.tk;return tele(k,x,z,o,dur*(RD.ph===3?.92:1),DM(sh),c,t=>{if(RD.on&&RD.tk===r)cb&&cb(t)})},inA=(x,z,R=24)=>{const X=x-RX,d=M.hypot(X,z);return d>R?[RX+X/d*R,z/d*R]:[x,z]};
+const live=()=>RD.on&&RD.b&&!RD.b.dead&&!RD.end,DM=s=>{const L=M.max(S.lv,RD.D.lv),h=HPr(L)*rbP(),d=DFr(L)*rbP();if(RB2.ph&&RD.D.x3){const p=s*1.15*GDF.cut()*RB2.ph("H",L,h);return M.min(p/(S.lv>50?.35:.15),p+.5*RB2.ph("D",L,d))}return RB2.ph?s*1.15*RB2.ph("H",L,h)+.5*RB2.ph("D",L,d):s*1.15*h+.5*d},aim=b=>M.atan2(P.x-b.x,P.z-b.z),L8=(f,s)=>{const r=RD.tk;later(()=>{live()&&RD.tk===r&&f()},s)},TL=(k,x,z,o,dur,sh,c,cb)=>{const r=RD.tk;return tele(k,x,z,o,dur*(RD.ph===3?.92:1),DM(sh),c,t=>{if(RD.on&&RD.tk===r)cb&&cb(t)})},inA=(x,z,R=24)=>{const X=x-RX,d=M.hypot(X,z);return d>R?[RX+X/d*R,z/d*R]:[x,z]};
 const sw=(n,o)=>typeof smp==='function'&&smp(n,o);
 // 터지는 순간: 한꺼번에 여러 개 터져도 화면이 하얘지지 않게 가볍게
 const pop=(x,z,r,c,big)=>{wave(x,z,r*1.15,c,.42);burst(x,.4,z,[c,0xffffff],10+r*2.5,5+r*.6,.26,.5);if(big){blast(x,.7,z,M.min(4,r*.42),c);crack(x,z,r*.8,c);flash(x,3,z,c,8,.3);shake=M.max(shake,.34)}else shake=M.max(shake,.16)};
@@ -418,5 +418,5 @@ body:has(#rdw) #cht,body:has(#rdc) #cht{display:none!important}body:has(#rdw) #c
 @media(prefers-reduced-motion:reduce){#rdc *,#rdw,#rdw .lt,.rvh .por{animation-duration:.01s!important;animation-delay:0s!important}#rdc.gx .nm,#rdc.gx::before,#rdc.gx::after{animation-delay:2.6s!important}}`;document.head.append(s)}
 /* 셰이더를 미리 준비해 첫 장판에서 끊기지 않게 함 */
 {const b0=begin;begin=async s=>{const r=await b0(s);const m=decal('circle',P.x,P.z,.01);m.material.uniforms.op.value=0;later(()=>undecal(m),.5);hkT=Date.now();return r}}
-RB2={BD,PT,RD_:()=>RD,use:tkUse,get:tkGet,T:rdT,MK:MK_,DPS,HPr,DFr,pools,RKS,AR,free,arenaOn,props,OBJ,ADD,decal,undecal,rkF,stoneM,litM,glossM,metalM,tb,H:{L8,TL,act,go,pop,rest_,ult,F,inA,aim,drop,pool,live,mobs,objUnit,ring_,aHP,DM,ENT},LP,pick:i=>{pick=i},onWin:null};
+RB2={human,finish,BD,PT,RD_:()=>RD,use:tkUse,get:tkGet,T:rdT,MK:MK_,DPS,HPr,DFr,pools,RKS,AR,free,arenaOn,props,OBJ,ADD,decal,undecal,rkF,stoneM,litM,glossM,metalM,tb,H:{L8,TL,act,go,pop,rest_,ult,F,inA,aim,drop,pool,live,mobs,objUnit,ring_,aHP,DM,ENT},LP,pick:i=>{pick=i},onWin:null};
 }
