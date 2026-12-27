@@ -1,5 +1,5 @@
 /* 장비 확장: 13자리(장갑·신발·허리띠·망토·목걸이·귀걸이 2·반지 2 추가), 이름 있는 변형, 세트, 전설 고유 능력, 전설의 성장, 강화 승계 */
-const BAGN=100,GEAR2={g:1,b:1,l:1,k:1,n:1,e:1,r:1},EQP=['w','h','a','k','g','b','l','n','e1','e2','r1','r2','c'],eqAt=s=>s==='e'?['e1','e2']:s==='r'?['r1','r2']:[s],eqPos=i=>Object.keys(S.eq).find(k=>S.eq[k]===i);
+const BAGN=200,GEAR2={g:1,b:1,l:1,k:1,n:1,e:1,r:1},EQP=['w','h','a','k','g','b','l','n','e1','e2','r1','r2','c'],eqAt=s=>s==='e'?['e1','e2']:s==='r'?['r1','r2']:[s],eqPos=i=>Object.keys(S.eq).find(k=>S.eq[k]===i);
 const six=a=>[a,a,a,a,a,a];Object.assign(SLOT,{g:['장갑',six('장갑')],b:['신발',six('신발')],l:['허리띠',six('허리띠')],k:['망토',six('망토')],n:['목걸이',six('목걸이')],e:['귀걸이',six('귀걸이')],r:['반지',six('반지')]});SLOT.c[0]='호패';for(const[a,b]of[['e1','e'],['e2','e'],['r1','r'],['r2','r']])Object.defineProperty(SLOT,a,{value:SLOT[b],enumerable:false});
 Object.assign(OSL,{g:['ak','as','cr','cd','ls','sd'],b:['ms','ev','hp','cl','as'],l:['hp','df','ls','cl','sd'],k:['hp','ev','df','ms','ls'],n:['ak','cl','sd','cr','hp','ls'],e:['cr','cd','cl','sd','ls'],r:['ak','cd','cr','as','sd','ls']});
 /* 전설 색·신화·천명(legend.js)이 채우는 자리: 그 파일이 없어도 게임은 그대로 돌아감 */

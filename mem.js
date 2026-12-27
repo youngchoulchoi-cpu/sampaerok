@@ -5,6 +5,8 @@ var MEM=(()=>{const M=Math,U={on:true,up:new Map(),ev:0,dn:0},ua=navigator.userA
  let lost=0;try{lost=+localStorage.getItem('gl_lv')||0;const t=+localStorage.getItem('gl_lt')||0;if(lost&&Date.now()-t>6048e5){lost=0;localStorage.removeItem('gl_lv')}}catch{}
  // 한도(MB): 화면 버퍼와 그림자를 뺀 그림·도형의 몫. 등급이 오를수록 가벼움
  U.ios=ios;U.lost=lost;U.lv=M.min(4,(ios?ph?2:1:dm<=3?2:dm<=4&&tp?1:0)+lost);U.cap=[620,250,190,140,100][U.lv];U.tx=[4096,1024,1024,512,512][U.lv];U.ratio=[1.5,1.3,1.2,1,.85][U.lv];U.sh=[2048,1536,1024,1024,1024][U.lv];U.aa=U.lv<3;
+ // 기억 공간이 넉넉한 휴대폰도 화면은 작으므로, 그림은 그대로 두고 선명도 배수와 그림자 크기만 한 단계 아래로
+ if(!U.lv&&tp&&ph){U.ratio=1.3;U.sh=1536}
  if(U.lv>1)Q=M.min(Q,.55);
  const size=t=>{const i=t.image;if(!i)return 0;const w=i.width||i.videoWidth||0,h=i.height||0;return w*h*(i.depth||1)*(t.format===T.RGFormat?2:t.format===T.RedFormat?1:4)*(t.type===T.FloatType?4:t.type===T.HalfFloatType?2:1)*(t.generateMipmaps?1.334:1)*(t.isCubeTexture?6:1)/1048576};U.size=size;
  /* ── 불러올 때부터 알맞은 크기로: 원본을 줄여 그린 뒤 원본은 놓아줌 ── */
