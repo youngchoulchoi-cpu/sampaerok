@@ -120,16 +120,16 @@ const RIDEF=(()=>{const M_=Math,PI=M_.PI,U=V(0,1,0),sst=(a,b,x)=>{x=clamp((x-a)/
   else{tap(x,z,1.4,C);dust(x,z,1.1,6,0x9a8a70)}
   if(h.me)cDmg(h,c,A)};
  // 피해: 주인 공격력이 기준이고 등급이 높을수록 조금 더 셈
- const cDmg=(h,c,A)=>{const r=MT[h.id].r,mul=.70+.13*r,wide=c.k==='gust'||c.k==='breath'||c.k==='hoof'||c.k==='tusk';SFX.hit(0,1,{x:P.x+M_.sin(A)*2,z:P.z+M_.cos(A)*2});let n=0;for(const m of all()){if(m.shield)continue;const d=td(m),a=M_.abs(wrap(M_.atan2(m.x-P.x,m.z-P.z)-A));if(d>(wide?3.9:3.3)||a>(wide?1.0:.75))continue;if(++n>(wide?5:2))break;deal(m,mul,{gu:1,rm:1,s:MT[h.id].fx==='fire'&&wide?'burn':undefined});if(!m.boss&&!m.peer&&!m.dead){m.push=wide?2:1.4;m.stun=M_.max(m.stun||0,.6)}}if(n){num(P.x,hgt(P.x,P.z)+3.1,P.z,'탈것 반격','#ffd9a0',17)}};
+ const cDmg=(h,c,A)=>{const r=mR(h.id),mul=.70+.13*r,wide=c.k==='gust'||c.k==='breath'||c.k==='hoof'||c.k==='tusk';SFX.hit(0,1,{x:P.x+M_.sin(A)*2,z:P.z+M_.cos(A)*2});let n=0;for(const m of all()){if(m.shield)continue;const d=td(m),a=M_.abs(wrap(M_.atan2(m.x-P.x,m.z-P.z)-A));if(d>(wide?3.9:3.3)||a>(wide?1.0:.75))continue;if(++n>(wide?5:2))break;deal(m,mul,{gu:1,rm:1,s:MT[h.id].fx==='fire'&&wide?'burn':undefined});if(!m.boss&&!m.peer&&!m.dead){m.push=wide?2:1.4;m.stun=M_.max(m.stun||0,.6)}}if(n){num(P.x,hgt(P.x,P.z)+3.1,P.z,'탈것 반격','#ffd9a0',17)}};
  {const a0=mAnim;mAnim=(h,sp,dt)=>{a0(h,h.tsp>sp?h.tsp:sp,dt);if(h.hop>0){h.hop-=dt;h.g.position.y+=M_.sin(clamp(1-h.hop/.46,0,1)*PI)*.55;pivot(h,.16*M_.sin(clamp(1-h.hop/.46,0,1)*PI*2),0)}if(h.ca&&h.ow)pose(h,dt||0)}}
 
  /* ── 반격 부르기: 맞으면 확률과 쉬는 시간으로 ── */
  let cT=-9;G.counter=(A)=>{const h=P.hs;if(!h||h.ca)return false;cT=now;act(h,A);P.acts=M_.floor(P.acts||0)+1;P.ak=1.5;P.rfa=enc(wrap(A-P.r));dirty=1;return true};
  const enc=a=>M_.round((.5+wrap(a)/(2*PI)*.96)*100)/100,dec=f=>(f-.5)/.96*2*PI;
- {const h0=hurt;hurt=(d,f)=>{const a=P.hp+(P.sh>0?P.sh:0);h0(d,f);if(!P.mt||!P.hs||P.dead||P.fh>2.6||!G.on()||P.hp+(P.sh>0?P.sh:0)>=a)return;P.rfT=now;const r=MT[P.mt].r;if(now-cT<3.4-.2*r||Math.random()>.36+.03*r)return;let n=f&&peers.get(f)||null,b=4.4;if(!n)for(const m of all())if((m.agr||m.boss||m.peer)&&td(m)<b){b=td(m);n=m}if(n&&td(n)<4.4)G.counter(M_.atan2(n.x-P.x,n.z-P.z))}}
+ {const h0=hurt;hurt=(d,f)=>{const a=P.hp+(P.sh>0?P.sh:0);h0(d,f);if(!P.mt||!P.hs||P.dead||P.fh>2.6||!G.on()||P.hp+(P.sh>0?P.sh:0)>=a)return;P.rfT=now;const r=mR(P.mt);if(now-cT<3.4-.2*r||Math.random()>.36+.03*r)return;let n=f&&peers.get(f)||null,b=4.4;if(!n)for(const m of all())if((m.agr||m.boss||m.peer)&&td(m)<b){b=td(m);n=m}if(n&&td(n)<4.4)G.counter(M_.atan2(n.x-P.x,n.z-P.z))}}
 
  /* ── 떨어지는 규칙: 잔매에는 버티고 강한 한 방에만 ── */
- mountHit=d=>{if(P.mt&&d>st.hp*(.17+.05*MT[P.mt].r)){log('강한 공격에 탈것에서 떨어졌습니다.');mountOff(1)}};
+ mountHit=d=>{if(P.mt&&d>st.hp*(.17+.05*mR(P.mt))){log('강한 공격에 탈것에서 떨어졌습니다.');mountOff(1)}};
 
  /* ── 공격: 탄 채 속도 12% 느리게, 달리며 치면 10% 더 ── */
  {const a0=attack;attack=()=>{const r=a0();if(r&&P.mt){P.acd/=.88;P.rfT=now}return r}}
@@ -147,7 +147,7 @@ const RIDEF=(()=>{const M_=Math,PI=M_.PI,U=V(0,1,0),sst=(a,b,x)=>{x=clamp((x-a)/
   if(P.aimT>0&&!gone(tgt))P.aimA=M_.atan2(tgt.x-P.x,tgt.z-P.z);
   const fight=G.on()&&(P.aimT>0||P.m&&P.m.rf&&P.m.rf.t<1.1&&!gone(tgt)),stay=P.sp<.5&&!(P.rl>0);let want=0;if(fight&&stay&&!h.ca&&P.aimA!==undefined){const id=S.cls===1?.55:-.62,e=wrap(P.aimA-P.r-id),ae=M_.abs(e);if(tv||ae>.55)want=ae<.10?0:clamp(e*3.2,-2.3,2.3)}
   tv+=(want-tv)*M_.min(1,dt*7);if(M_.abs(tv)<.05&&!want)tv=0;if(!stay)tv=0;else if(tv)P.r=wrap(P.r+tv*dt);h.tsp=M_.abs(tv)*.95;
-  const r=MT[P.mt].r,c=mTr('charge');cg-=dt;if(P.fh>1.8||!G.on()&&!c||cg>0||P.sp<(c?5:8.2)||path.length&&!c&&!units.some(m=>m.agr&&!m.dead&&td(m)<4))return;const sc_=h.g.scale.x,s=M_.sin(P.r),q=M_.cos(P.r);let n=0;
+  const r=mR(P.mt),c=mTr('charge');cg-=dt;if(P.fh>1.8||!G.on()&&!c||cg>0||P.sp<(c?5:8.2)||path.length&&!c&&!units.some(m=>m.agr&&!m.dead&&td(m)<4))return;const sc_=h.g.scale.x,s=M_.sin(P.r),q=M_.cos(P.r);let n=0;
   for(const m of units){if(m.dead||m.ally||m.peer||m.wall||(m.rfh||0)>now)continue;const x=m.x-P.x,z=m.z-P.z,f=x*s+z*q,l=M_.abs(x*q-z*s);if(f<-.3||f>2.1*sc_+.3||l>.95*sc_)continue;m.rfh=now+1.4;n++;const big=m.boss||m.elite||(m.scale||1)>1.3,mul=(.40+.08*r)*clamp(P.sp/11,.7,1.35)+(c?(60+c*40)/100:0);deal(m,mul,{gu:1,rm:1});tap(m.x,m.z,1.4,0xffd090);if(!m.dead&&!m.boss){m.px=s*.55+(x*q-z*s>0?q:-q)*.8;m.pz=q*.55+(x*q-z*s>0?-s:s)*.8;m.push=big?1.4:3;m.stun=big?.6:1.35;if(!big)down(m)}}
   if(n){cg=.12;SFX.hit(1,1,{x:P.x,z:P.z});dust(P.x+s*1.4,P.z+q*1.4,1.3,7,0x9a8a70);shake=M_.max(shake,.18);if(!c||P.sp>8)num(P.x,hgt(P.x,P.z)+3,P.z,'돌진','#ffe0a0',17)}};
  const DN=new Set(),down=m=>{if(!m.o||m.o.dead||!m.o.act.die)return;strike(m.o,'die',1.7,.05,1.05);DN.add(m)};G.down=down;

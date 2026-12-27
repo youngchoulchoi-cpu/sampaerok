@@ -61,7 +61,7 @@ const rimg=k=>{const u=runeImg(k);return`<img alt="" data-rn="${k}" ${u?`src="${
 const GET={
  l:()=>gear(4),h:()=>gear(3),m:()=>gear(2),r1:()=>runeC(runeRoll(M.max(S.lv,10),0)),r2:()=>runeC(runeRoll(M.max(S.lv,10),3)),
  tk:()=>{S.rtk=fl(S.rtk,999)+1;return{u:'sk_tick',r:3,n:'토벌 초기화권',d:`보유 ${S.rtk}장`}},bk:()=>{S.sp++;return{u:'rw_book',r:3,n:'무공 비급',d:'기술 점수 1'}},ch:()=>{const o=sk();o.c++;return{u:'sk_charm',r:3,n:'축복 부적',d:`보유 ${o.c}장`}},
- fd:()=>{const id=S.mt;if(id&&MT[id]&&(S.mounts||[]).includes(id)&&(S.mlv[id]||1)<MLX[MT[id].r]){S.mlv[id]=(S.mlv[id]||1)+1;return{u:'sk_feed',r:2,n:'탈것 별식',d:`${MT[id].n} ${S.mlv[id]}단계`}}const g=D(1.5);S.gold+=g;return{u:'sk_feed',r:2,n:'탈것 별식',d:`${big(g)}냥으로 바꿈`}},
+ fd:()=>{const id=S.mt;if(id&&MT[id]&&(S.mounts||[]).includes(id)&&(S.mlv[id]||1)<MLX[mR(id)]){S.mlv[id]=(S.mlv[id]||1)+1;return{u:'sk_feed',r:2,n:'탈것 별식',d:`${MT[id].n} ${S.mlv[id]}단계`}}const g=D(1.5);S.gold+=g;return{u:'sk_feed',r:2,n:'탈것 별식',d:`${big(g)}냥으로 바꿈`}},
  sc:()=>{S.fn.bl=M.max(Date.now(),S.fn.bl||0)+6e5;return{u:'sk_scroll',r:2,n:'깨달음 두루마리',d:'10분 경험치 +50%'}},po:()=>{if(M.random()<.5){S.pot+=20;return{u:'rw_pot',r:1,n:'회복약',d:'20개'}}LG.ore&&LG.ore(2);return{u:'lg_ore',r:1,n:'신옥',d:'2개'}},
  co:()=>{const l=Object.keys(COS).filter(k=>COS[k][1]<=2e7&&'tgam'.includes(k[0])&&!sk().o.includes(k));if(!l.length)return GET.l();const k=l[M.floor(rnd(l.length))],c=COS[k];sk().o.push(k);sk().w[k[0]]=k;SINK.worn();hN();dirty=1;return{cos:k,r:4,n:c[2],d:CG[k[0]][0]}},
  dr:()=>{const i=drillT();if(!i)return null;(i.k=i.k||[]).push(0);return{u:'sk_drill',r:3,n:'소켓 송곳',d:`${i.n}에 소켓 1개`}}};

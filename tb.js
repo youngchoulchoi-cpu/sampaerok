@@ -12,8 +12,9 @@ const TB={L:/*L*/{0:72.7273,1:78.0,2:78.0,3:78.0,4:77.7273,5:77.5,6:78.0952,7:77
  const pick=s=>{let g=s;if(s==='h'){g=TB.lastH?'n':'e';TB.lastH=TB.lastH?0:1;if(Math.random()<.25)g=g==='n'?'e':'n'}return draw(g)||draw(s==='b'?'e':'n')||draw('n')};
  const sit=f=>f>0&&f%5===0?'b':f>50?'h':'n';
  const load=k=>TB.buf.has(k)?Promise.resolve(TB.buf.get(k)):TB.ing[k]||(TB.ing[k]=(async()=>{try{let r;for(let i=0;;i++){try{r=await fetch(k.slice(2)+'.mp3'+(i?'?r='+i:''));if(!r.ok)throw Error(r.status);break}catch(e){if(i>=2)throw e;await new Promise(q=>setTimeout(q,400*(i+1)))}}
-   const b=await AC.decodeAudioData(await r.arrayBuffer());b.tb=k;if(TB.on&&(k===TB.k||k===TB.nx)){TB.buf.set(k,b);if(TB.buf.size>(MEM.lv?1:2))tidy()}TB.err=0;return b}
+   const raw=await r.arrayBuffer(),b=await dec(raw);b.tb=k;if(TB.on&&(k===TB.k||k===TB.nx)){TB.buf.set(k,b);if(TB.buf.size>(MEM.lv?1:2))tidy()}TB.err=0;return b}
   catch(e){TB.bad[k]=T_()+90;if(TB.nx===k)TB.nx='';if(++TB.err>=3){TB.off=T_()+60;TB.err=0}throw e}finally{delete TB.ing[k]}})());
+ const dec=async a=>{const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(O&&(navigator.maxTouchPoints||0)>0){try{return await new O(2,1,32000).decodeAudioData(a.slice(0))}catch{}}return AC.decodeAudioData(a)};
  const tidy=()=>{for(const k of TB.buf.keys())if(k!==TB.k&&k!==TB.nx)TB.buf.delete(k)};
  const t0=track;track=k=>ours(k)?load(k):t0(k);
  // 틀기: 곡 앞머리가 그대로 들리게 처음부터, 앞 곡은 2초에 걸쳐 물러남

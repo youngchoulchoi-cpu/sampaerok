@@ -1,7 +1,9 @@
 /* 소리: 녹음 파일 없이 전부 실시간 합성한 오리지널 효과음과 전쟁 음악 */
-let AC,out,wet,mus,mute=false,NB;try{mute=localStorage.getItem('sp_mute')==='1'}catch{}
+let AC,AOUT,out,wet,mus,mute=false,NB;try{mute=localStorage.getItem('sp_mute')==='1'}catch{}
 function audioOn(){if(AC){AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'})}catch{return}
- const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-16;cmp.ratio.value=5;cmp.attack.value=.002;cmp.release.value=.14;out=AC.createGain();out.gain.value=mute?0:.9;out.connect(cmp).connect(AC.destination);
+ // 모든 소리가 마지막에 지나는 곳: 여러 소리가 겹쳐도 한계를 넘어 찌그러지지 않게 함
+ {const g=AC.createGain(),l=AC.createDynamicsCompressor(),w=AC.createWaveShaper(),c=new Float32Array(4097);g.gain.value=.85;l.threshold.value=-4;l.knee.value=4;l.ratio.value=20;l.attack.value=.002;l.release.value=.12;for(let i=0;i<4097;i++){const x=i/2048-1,a=Math.abs(x);c[i]=Math.sign(x)*(a<.8?a:.8+.17*Math.tanh((a-.8)/.17))}w.curve=c;g.connect(l).connect(w).connect(AC.destination);AOUT=g}
+ const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-16;cmp.ratio.value=5;cmp.attack.value=.002;cmp.release.value=.14;out=AC.createGain();out.gain.value=mute?0:.9;out.connect(cmp).connect(AOUT);
  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const ir=AC.createBuffer(2,AC.sampleRate*2.2,AC.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2)}const cv=AC.createConvolver();cv.buffer=ir;wet=AC.createGain();wet.gain.value=.34;wet.connect(cv).connect(out);mus=AC.createGain();mus.gain.value=.55;mus.connect(out);mus.connect(wet);loadSfx()}
 const env=(g,t,v,a,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};

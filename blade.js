@@ -56,7 +56,7 @@ void main(){float k=K.x,sd=K.y,ht=B.w;float h=1.-pow(1.-min(1.,k*2.3),2.4),tl=po
  const mine=()=>S&&S.cls===0&&B&&!mute;let klT=0,klN=0;
  {const s0=SFX.swing,h0=SFX.hit,k0=SFX.kill;
   // 적과 다른 사람의 칼질은 1보다 작게 부르므로 그대로 둠
-  SFX.swing=(h=1)=>{if(!mine()||h<1)return s0(h);const t=AC.currentTime;if(t-(lst.wt||0)<.045)return;lst.wt=t;const p=1+.1*H.v;if(h>1.4){ply('W',.9,(1.12-Math.min(.22,(h-1.4)*.12))*p,0,0,1);return}ply('w',.72+.12*H.v,(.9+h*.1)*p);if(H.v>.3)ply('e',.22*H.v,1.05+.1*H.v,0,.055)};
+  SFX.swing=(h=1,u)=>{if(u||!mine()||h<1)return s0(h,u);const t=AC.currentTime;if(t-(lst.wt||0)<.045)return;lst.wt=t;const p=1+.1*H.v;if(h>1.4){ply('W',.9,(1.12-Math.min(.22,(h-1.4)*.12))*p,0,0,1);return}ply('w',.72+.12*H.v,(.9+h*.1)*p);if(H.v>.3)ply('e',.22*H.v,1.05+.1*H.v,0,.055)};
   SFX.hit=(cr,big,m,o={})=>{if(!mine())return h0(cr,big,m,o);const t=AC.currentTime;if(o.tick){if(t-(lst.tk||0)>.08){lst.tk=t;ply('c',.3,1.15,m)}return}if(t-vT>.045){vT=t;vC=0}const i=vC++;if(i>2)return;const p=1+.13*H.v;
    if(cr){if(!i){ply('C',1.04,.98+.08*H.v,m,0,1);duck(.34,.16)}else ply('c',.6,p,m,.012*i)}else ply('c',(big?1:.88)*(i?.55:1),p*(big?.9:1),m,.014*i);if(!i&&H.v>.15)ply('e',.1+.34*H.v,1+.14*H.v,m,.006);if(m&&m.boss)smp('hb',{x:m.x,z:m.z,v:.6,gap:.07});if(m&&!m.boss&&m.hp>0&&Math.random()<.22)smp('eh',{x:m.x,z:m.z,v:.42,r:m.kind>1?.82:1.05,gap:.3})};
   SFX.kill=(n,m)=>{if(!mine())return k0(n,m);const t=AC.currentTime;klN=t-klT<.22?klN+1:1;klT=t;if(klN<=2)ply('K',klN>1?.6:1,(m&&m.kind>1?.93:1)*(1+Math.min(.14,n*.012)),m,klN>1?.03:0,1);if(klN===3){ply('s',.8,1.06,0,.03,1);duck(.35,.3)}const p=m?{x:m.x,z:m.z}:{};smp('ed',{...p,v:.45,gap:.1,r:m&&m.kind>1?.85:1.05});if(n%5===0){smp('bm',{...p,v:.55,r:1.1});duck(.4,.3)}}}

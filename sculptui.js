@@ -20,3 +20,82 @@
  const c0=mkCam;mkCam=dt=>{const o=mkChar(),sc_=MK.on&&MK.tab==='s'&&o&&o.bones;if(MK.rt!==null&&MK.rt!==undefined){const d=wrap(MK.rt-MK.rot);MK.rot+=d*M.min(1,(dt||.016)*9);if(M.abs(d)<.01)MK.rt=null}if(sc_){const r=o.g.rotation.y,p=o.g.position;VW.x=p.x+M.sin(r)*9;VW.z=p.z+M.cos(r)*9;VW.y=p.y+1.55*(o.ht||1);o.vw=VW}else if(o&&o.vw===VW)o.vw=null;const r=c0(dt);if(MK.on)cam.updateMatrixWorld();if(sc_){o.g.updateMatrixWorld(true);mid(o)}document.body.classList.toggle('mksc',!!sc_);show();return r};
  new MutationObserver(()=>{if(!MK.on){bx.hidden=true;if(document.body.classList.contains('mksc'))document.body.classList.remove('mksc');const o=mkChar();if(o&&o.vw===VW)o.vw=null}}).observe(document.body,{attributes:true,attributeFilter:['class']});
  {const s=document.createElement('style');s.textContent='body.mksc #mkz{display:none!important}#mkdt i:not(.on){transform-origin:50% 50%;width:11px;height:11px;left:-5.5px;top:-5.5px;opacity:.82;border-width:1.5px}#mkp .rs button{flex:1;padding:0 6px;font-size:13.5px;white-space:nowrap}#mkp .sb{background:#0e1a3e!important}';document.head.append(s)}}
+
+;/* 하늘 제단: 쌓인 신화·천명 장비를 하늘 기운으로 바꿔 탈것 승급과 별자리에 씀. 저장은 S.sky, S.mg */
+var SKY={};
+{
+const M=Math,VAL=[1,4],COST=[30,100],GNM=['신화','천명'],GC=['#ff9fe6','#ffe68a'],GX_=[0xffa8ea,0xffd878];
+const ST=[['창룡의 별','공격력','ak',.01],['현무의 별','최대 체력','hp',.012],['백호의 별','방어력','df',.012],['주작의 별','치명타 피해','cd',.02],['북극성','보스에게 주는 피해','bs',.012]];
+const fl=(v,b)=>{v=M.floor(+v);return isFinite(v)?clamp(v,0,b):0};
+let ok_=null;const sy=()=>{let o=S.sky;if(o&&o===ok_)return o;o=S.sky=o&&typeof o==='object'&&!Array.isArray(o)?o:{};o.p=fl(o.p,1e7);o.n=fl(o.n,1e9);const a=Array.isArray(o.s)?o.s:[];o.s=ST.map((_,i)=>fl(a[i],9999));const g=S.mg&&typeof S.mg==='object'&&!Array.isArray(S.mg)?S.mg:{};S.mg={};for(const k in g)if(MT[k]&&MT[k].r===4&&fl(g[k],2))S.mg[k]=fl(g[k],2);return ok_=o};
+/* 30단계 뒤에는 한 단계 효과가 5분의 1 */
+const val=(i,n)=>ST[i][3]*(M.min(n,30)+.2*M.max(0,n-30)),cst=n=>5+2*n,pc=v=>(M.round(v*1000)/10).toLocaleString('ko-KR')+'%';
+/* 강화한 장비는 한 단계마다 10%씩 더 쳐 줌 */
+const gv=i=>M.max(1,M.round(VAL[cbG(i)-5]*(1+.1*(i.e||0)))),list=r=>cbMA(r);
+let arm='',note='';
+const offer=(r,n)=>{const l=list(r).slice(0,n);if(!l.length)return toast('바칠 수 있는 장비가 없습니다');const x=new Set(l);let p=0,k=0;for(const i of l){p+=gv(i);for(const q of i.k||[])if(q){S.ru[q]=(S.ru[q]||0)+1;k++}}S.bag=S.bag.filter(i=>!x.has(i));if(sel&&x.has(sel[2]))sel=null;const o=sy();o.p+=p;o.n+=l.length;note=`${GNM[r-5]} 장비 ${l.length}개를 바쳐 하늘 기운 <b>+${fmt(p)}</b>${k?` · 룬 ${k}개는 돌려받았습니다`:''}`;SFX.up(true);log(`${GNM[r-5]} 장비 ${l.length}개를 하늘에 바쳤습니다. 하늘 기운 +${p}`,0)};
+const why=(r,b)=>{const g=mGr(b);return g>=2?0:COST[g]};
+/* 탈것 승급: 옵션은 그대로 두고 힘을 올리며 한 줄을 더함 */
+const promo=id=>{id=+id;const o=sy();if(!(S.mounts||[]).includes(id)||!MT[id]||MT[id].r!==4)return;const c=why(0,id);if(!c)return;if(o.p<c)return toast(`하늘 기운이 ${c-o.p} 모자랍니다`);const ops=mOps(id).map(q=>q.slice()),r0=mR(id);o.p-=c;S.mg[id]=mGr(id)+1;const r1=mR(id),k=MOV[r1]/MOV[r0];for(const q of ops)q[1]=M.round(q[1]*k*10)/10;const add=mRoll(id).find(q=>!ops.some(w=>w[0]===q[0]))||mRoll(id)[0];ops.push(add);S.mo[id]=ops;calc();SFX.quest&&SFX.quest();SFX.up(true);toast(`「${MT[id].n}」이 ${GNM[r1-5]} 탈것이 되었습니다`);log(`탈것 승급: ${MT[id].n} → ${GNM[r1-5]}`,0);if(P.mt===id){circle(P.x,P.z,4,GX_[r1-5],1.6);wave(P.x,P.z,5,GX_[r1-5],.7)}dirty=1};
+SKY.row=i=>{if(MT[i].r!==4)return'';const g=mGr(i),o=sy();if(g>1)return`<div class="sk-r"><span>가장 높은 등급입니다</span></div>`;const c=COST[g],ok=o.p>=c;return`<div class="sk-r" style="--c:${GC[g]}"><button data-a="sky_m" data-k="${i}" ${ok?'':'disabled'}>${GNM[g]+(g?"으로":"로")} 승급<small>하늘 기운 ${fmt(o.p)} / ${c}</small></button><button data-a="sky_go" data-k="0">장비 바치기</button></div>`};
+const view=()=>{const o=sy(),own=(S.mounts||[]).filter(i=>MT[i]&&MT[i].r===4).sort((a,b)=>mGr(b)-mGr(a));
+ let h=`<div class="sk-h"><i></i><b>하늘 기운 <u>${fmt(o.p)}</u></b><p>남는 신화·천명 장비를 바치면 기운이 쌓입니다. 탈것을 승급하거나 별자리를 밝히실 수 있습니다.</p></div>${note?`<p class="sk-n">${note}</p>`:''}<div class="sec">장비 바치기</div>`;
+ for(const r of[5,6]){const l=list(r),t=l.reduce((a,i)=>a+gv(i),0),a=arm==='o'+r,w=cbWhy(r);h+=`<div class="sk-c" style="--c:${GC[r-5]}"><div><b>${GNM[r-5]} 장비 ${l.length}개</b><small>하나에 기운 ${VAL[r-5]} · 강화한 만큼 더</small>${w?`<small>${w}</small>`:''}</div><span><button data-a="sky_o" data-k="${r}_1" ${l.length?'':'disabled'}>1개</button><button data-a="sky_o" data-k="${r}_10" ${l.length>9?'':'disabled'}>10개</button><button class="${a?'hot':'p'}" data-a="sky_a" data-k="${r}" ${l.length?'':'disabled'}>${a?`${l.length}개 모두 바치기 확인`:`모두 +${fmt(t)}`}</button></span></div>`}
+ h+=`<div class="row"><button data-a="sky_x" aria-pressed="${!!S.cmx}" ${S.cmx?'class="p"':''}>강화한 장비와 룬 박힌 장비도 바치기 ${S.cmx?'켜짐':'꺼짐'}</button></div><p class="stat">입고 계신 장비, 완성품, 갈아입을 만한 장비는 바치지 않습니다. 박힌 룬은 돌려받습니다. 바친 장비는 되찾을 수 없습니다.</p><div class="sec">탈것 승급</div>`;
+ h+=own.length?own.map(i=>`<div class="sk-c mt" style="--c:${MRC[mR(i)]}"><img alt="" src="${mShot(i)}"><div><b>${MT[i].n}</b><small>${MRN[mR(i)]}${mGr(i)<2?` → ${MRN[mR(i)+1]} · 옵션 ${MON[mR(i)+1]}개, 최대 ${MLX[mR(i)+1]}단계`:''}</small></div>${SKY.row(i).replace(/<button data-a="sky_go".*?<\/button>/,'')}</div>`).join(''):'<p class="stat">전설 탈것을 얻으시면 신화와 천명으로 승급하실 수 있습니다. 레이드에서 나옵니다.</p>';
+ h+='<div class="sec">별자리</div>'+ST.map((s,i)=>{const n=o.s[i],c=cst(n);return`<div class="sk-c st"><i class="sr"></i><div><b>${s[0]} <em>${n}단계</em></b><small>${s[1]} +${pc(val(i,n))} → <u>+${pc(val(i,n+1))}</u></small></div><span><button class="p" data-a="sky_s" data-k="${i}" ${o.p<c?'disabled':''}>밝히기<small>기운 ${c}</small></button></span></div>`}).join('')+`<p class="stat">별자리는 영구히 남고 끝이 없습니다. 30단계부터는 한 단계 효과가 5분의 1입니다. 지금까지 장비 ${fmt(o.n)}개를 바치셨습니다.</p>`;return h};
+const act=(a,k)=>{const o=sy();if(a!=='sky_a')arm='';if(a!=='sky_go')note='';
+ if(a==='sky_go'){open('sky');return}
+ if(a==='sky_x')S.cmx=S.cmx?0:1;
+ else if(a==='sky_o'){const[r,n]=k.split('_').map(Number);offer(r,n)}
+ else if(a==='sky_a'){if(arm==='o'+k){arm='';offer(+k,1e9)}else{arm='o'+k;SFX.ui()}}
+ else if(a==='sky_m')promo(k);
+ else if(a==='sky_s'){const i=+k,c=cst(o.s[i]);if(o.p<c)return;o.p-=c;o.s[i]++;SFX.up(true);calc()}
+ save();hud();open(sheet==='mount'?'mount':'sky')};
+HEAD.sky='하늘 제단';
+{const o0=open,a0=advAct,c0=calc,d0=deal;
+ open=w=>{if(w!=='sky')return o0(w);if(RD.on)return toast('레이드 중에는 열 수 없습니다');const same=sheet===w,b=$('bd'),y=b.scrollTop;if(!same){sel=null;arm=''}sheet=w;$('sheet').hidden=false;$('sh').textContent=HEAD.sky;b.innerHTML=view();b.scrollTop=same?y:0};
+ advAct=(a,k)=>{if(/^sky_/.test(a)){act(a,k);return true}return a0(a,k)};
+ const duel=()=>PV.on&&PV.kind!=='d';
+ calc=()=>{c0();if(!S||duel())return;const s=sy().s;if(!s.some(x=>x))return;const A=val(0,s[0]),H=val(1,s[1]),D=val(2,s[2]);st.atk*=1+A;st.hp=M.round(st.hp*(1+H));st.def*=1+D;st.cd+=val(3,s[3]);st.cp=M.round(st.cp*(1+A*.6+H*.25+D*.15+val(3,s[3])*.2))};
+ deal=(m,mul,o)=>{if(S&&m&&(m.boss||m.raid)&&!duel()){const n=sy().s[4];if(n)mul*=1+val(4,n)}return d0(m,mul,o)}}
+/* ── 승급한 탈것의 겉모습: 등급 빛깔 테두리, 발밑과 등 뒤의 광채, 조금 더 큰 몸, 흩날리는 빛 ── */
+const near=c=>{const a=new THREE.Color(c||0xffc060),b=new THREE.Color();let q=0,d=9;(LG.TH||[]).forEach((t,i)=>{b.set(t.g);const e=M.hypot(a.r-b.r,a.g-b.g,a.b-b.b);if(e<d){d=e;q=i}});return q};
+const RM=new Map(),rim=(m0,g)=>{const k=m0.uuid+g;if(RM.has(k))return RM.get(k);const m=m0.clone(),c=new THREE.Color(GX_[g-1]),f=m0.onBeforeCompile;m.userData=m0.userData;
+ m.onBeforeCompile=(s,r)=>{f.call(m0,s,r);s.uniforms.rc_={value:c};s.uniforms.rk_={value:g>1?.95:.7};s.uniforms.rt_=FT;s.uniforms.rm_={value:g>1?.34:.2};s.uniforms.rd_={value:new THREE.Color(g>1?0xffa114:0xff62d8)};s.fragmentShader='uniform vec3 rc_,rd_;uniform float rk_,rt_,rm_;\n'+s.fragmentShader.replace('#include <lights_physical_fragment>','{float rl=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(diffuseColor.rgb,rd_*(.06+1.15*sqrt(rl)),rm_);}\n#include <lights_physical_fragment>').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float rq=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.4);totalEmissiveRadiance+=rc_*rq*rk_*(.85+.15*sin(rt_*1.7));}')};
+ const kf=m0.customProgramCacheKey();m.customProgramCacheKey=()=>'mg|'+kf;RM.set(k,m);return m};
+const skin=(h,g)=>{if(h.mgr===g)return;h.mgr=g;h.g.traverse(o=>{if(!o.isMesh||o.userData.lgx)return;const b=o.userData.mb0||o.material;if(!b||!b.isMeshStandardMaterial)return;o.userData.mb0=b;o.material=g?rim(b,g):b});
+ if(h.sz0===undefined)h.sz0=h.g.scale.x;h.g.scale.setScalar(h.sz0*(1+.05*g));
+ LG.aura(h,g?32*g+near(MT[h.id]&&MT[h.id].glow):0);if(h.lga){const q=h.lga.g;q.scale.set(1.75,1.55,1.75);q.traverse(o=>o.userData.lgx=1)}};
+SKY.skin=skin;SKY.sy=sy;SKY.val=val;SKY.gv=gv;SKY.view=view;
+let zt=0,zs=-1;{const t0=mountTick;mountTick=dt=>{t0(dt);if(!started||!S)return;for(const ow of MRIDE){const h=ow.hs;if(!h||!h.g.visible)continue;const g=ow===P?mGr(h.id):MT[h.id]&&MT[h.id].r===4?ow.mgr||0:0;if((h.mgr||0)!==g)skin(h,g);
+   if(g&&M.random()<dt*(g>1?16:9)*Q){const a=M.random()*6.283,r=.5+M.random()*.9,p=h.g.position;part(p.x+M.cos(a)*r,p.y+.2+M.random()*1.5,p.z+M.sin(a)*r,0,.5+M.random()*.6,0,.8+M.random()*.6,.05+M.random()*.05,M.random()<.6?GX_[g-1]:0xffffff,-.2,.8,0)}}
+  zt-=dt;if(zt<0){zt=1.5;const v=P.mt?mGr(P.mt):0;if(v!==zs&&room){zs=v;room.presence({Z:v}).catch(()=>{})}}}}
+{const p0=onPeers;onPeers=ch=>{p0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer);if(o&&p.presence)o.mgr=fl(p.presence.Z,2)}}}
+/* ── 들어가는 곳: 펼침판 단추 ── */
+MENU.sky=x=>{x.beginPath();for(let i=0;i<8;i++){const a=-M.PI/2+i*M.PI/4,r=i%2?16:52;x.lineTo(64+M.cos(a)*r,60+M.sin(a)*r)}x.closePath();x.fill();x.lineWidth=7;x.lineCap='round';x.beginPath();x.arc(64,66,48,.55,2.6);x.stroke()};
+{const b=document.createElement('button');b.id='m-sky';b.className='orb';b.dataset.n='하늘 제단';b.setAttribute('aria-label','하늘 제단: 신화·천명 장비를 쓰는 곳');b.innerHTML=`<img alt="" src="${paint(MENU.sky,['#0c1238','#4a4cc0','#fff0c0'])}">`;b.onclick=()=>{SFX.ui();open('sky')};$('more').prepend(b);
+ const s=document.createElement('style');s.textContent=`.sk-h{position:relative;padding:16px 18px;margin:0 0 10px;background:radial-gradient(120% 160% at 85% 0,#5a5fd855,#0000 60%),linear-gradient(#151b46,#0a0e26);border:1px solid #6d74c8}.sk-h b{font:900 20px var(--se);color:#fff}.sk-h u{text-decoration:none;color:#ffe68a;font-size:26px;margin-left:4px}.sk-h p{margin:6px 0 0;font-size:14px;color:#c6cdf0;line-height:1.5}.sk-n{margin:0 0 8px;padding:9px 12px;background:#2c2a10;border-left:3px solid #ffe68a;color:#fff;font-size:14px}.sk-c{display:flex;align-items:center;gap:12px;padding:11px 12px;margin:7px 0;background:#0b1226d9;border-left:3px solid var(--c,#8ea8ff);flex-wrap:wrap}.sk-c>div:not(.sk-r){flex:1 1 150px;min-width:0}.sk-c b{font:900 16px var(--se)!important;color:var(--c,#cfd8ff)!important}.sk-c em{font:800 13px var(--go);color:#fff;margin-left:4px}.sk-c small{display:block;font-size:13px;color:#aab3cc;line-height:1.45}.sk-c small u{text-decoration:none;color:#9cf0b0}.sk-c>span{display:flex;gap:6px;flex-wrap:wrap}.sk-c.mt img{width:74px;height:60px;object-fit:cover;border:1px solid var(--c)}#bd .sk-c button,#bd .sk-r button{min-height:44px;padding:4px 13px;font:900 14px var(--se);color:#e9edff;background:linear-gradient(#26305c,#141a38);border:1px solid #5963a4}#bd .sk-c button.p,#bd .sk-r button:first-child{color:#2a1a00;background:linear-gradient(#ffe9a0,#d8a23c);border-color:#fff0b8}#bd .sk-c button.hot{color:#fff;background:linear-gradient(#e2573a,#8c1a0a);border-color:#ffb090}#bd .sk-c button small,#bd .sk-r button small{color:inherit;opacity:.85;font-size:12px}#bd .sk-c button:disabled,#bd .sk-r button:disabled{opacity:.42}.sk-r{grid-column:1/-1;display:flex;gap:6px;align-items:center;font-size:13px;color:#ffe68a}.sr{width:34px;height:34px;flex:none;background:radial-gradient(circle,#fff 0 12%,#a9b6ff 16%,#0000 62%)}#bd .m2.g1{background:linear-gradient(90deg,#3a1836,#150b1c)}#bd .m2.g2{background:linear-gradient(90deg,#40320e,#1a130a)}`;document.head.append(s)}
+}
+
+;/* ── 구천탑 이어하기: 화면이 꺼지거나 새로 열려도 오르던 층과 축복을 그대로 이어 감. 한 도전에 세 번까지, 30분 안에 ── */
+globalThis.TWS=(()=>{const K='sp_tw',MAX=3,LIM=18e5,rd=()=>{try{const o=JSON.parse(localStorage.getItem(K)||'null');return o&&typeof o==='object'&&o.b&&typeof o.b==='object'&&Number.isInteger(o.f)&&o.f>0?o:null}catch{return null}},wr=o=>{try{o?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K)}catch{}};
+ let res=null,tr=0,box=null;const num=(v,a,b,d)=>Number.isFinite(+v)?Math.min(b,Math.max(a,+v)):d,who=()=>S&&(S.cid||S.name);
+ const keep_=()=>{if(!TW.on||TW.end)return;const q=TWX.st||{};wr({c:who(),f:TW.f,f0:TW.f0,fr:TW.fr,b:{...TW.b},rv:TW.rv,rr:TWX.rr,hpd:TWX.hpd,n0:TW.n0,got:[...TW.got],st:{fl:q.fl,kl:q.kl,sk:q.sk,ms:q.ms,ev:q.ev},n:tr,t:Date.now()})};
+ // 튕긴 뒤에는 그 층부터. 기록보다 높은 층이나 없는 축복은 받아들이지 않음
+ const put=o=>{const top=(S.fn.tb||0)+1,f=Math.min(o.f,top),b={};for(const q of TWX.BL||[]){const v=Math.floor(num(o.b[q[0]],0,99,0));if(v>0)b[q[0]]=q[5]?Math.min(v,q[5]):v}
+  TW.f=f-1;TW.f0=Math.min(f,Math.max(1,Math.floor(num(o.f0,1,9999,f))));TW.b=b;TW.rv=Math.floor(num(o.rv,0,2,0));TW.n0=Math.floor(num(o.n0,0,9999,TW.n0));TW.got=[0,1,2].map(i=>num(o.got&&o.got[i],0,1e18,0));TWX.rr=Math.floor(num(o.rr,0,99,2));TWX.hpd=num(o.hpd,0,1,1)||1;for(const k of['fl','kl','sk','ms','ev'])if(TWX.st)TWX.st[k]=Math.floor(num(o.st&&o.st[k],0,1e9,0));calc();P.hp=st.hp;P.mp=st.mp;TWX.chips&&TWX.chips()};
+ const n0=TWX.next;TWX.next=()=>{if(res){const o=res;res=null;try{put(o)}catch(e){console.warn(e)}}const r=n0();keep_();return r};
+ {const e0=twEnd;twEnd=q=>{const on=TW.on&&!TW.end;const r=e0(q);if(on){wr(null);tr=0;res=null}return r};const o0=twOut;twOut=()=>{const on=TW.on,r=o0();if(on){wr(null);tr=0;res=null}return r};
+  const i0=twIn;twIn=fr=>{if(!TW.on){if(!res)tr=0;light()}const r=i0(fr);if(!TW.on)res=null;return r}}
+ // 탑에 들 때 필드에서만 쓰던 그림과 옷을 먼저 내려, 가장 무거워지는 순간을 낮춤
+ const light=()=>{try{if(MEM.R&&(navigator.maxTouchPoints||0)>0){globalThis.STEADY&&STEADY.prune();MEM.trim(Math.min(MEM.cap,120),1500)}}catch(e){console.warn(e)}};
+ // 탑에 있는 동안: 여덟 초 넘게 그리지 않은 도형(바깥 필드)을 그래픽 메모리에서 내림. 원본은 남아 있어 나오면 저절로 다시 올라감
+ const ease=()=>{let n=0;try{if(!TW.on||!MEM.R||!((navigator.maxTouchPoints||0)>0)||document.hidden)return 0;const t=performance.now();if(typeof PFX!=='undefined'&&PFX.up)for(const[g,u]of[...PFX.up])if(t-u>8000){g.dispose();n++}MEM.trim(Math.min(MEM.cap,MEM.lv?MEM.cap*.75:380),8000)}catch(e){console.warn(e)}return n};
+ setInterval(ease,5000);
+ const shut_=()=>{if(box){box.remove();box=null}};
+ const ask=()=>{const o=rd();if(!o)return;if(Date.now()-o.t>LIM||o.n>=MAX){wr(null);return}if(o.c!==who())return;shut_();box=document.createElement('div');box.className='tws';box.innerHTML=`<div><b>구천탑 ${Math.min(o.f,(S.fn.tb||0)+1)}층</b><p>오르시던 중에 화면이 다시 열렸습니다.<br>고르신 축복 그대로 이어서 오르시겠습니까?</p><div class="row"><button class="p" data-v="1">이어서 오르기</button><button data-v="0">그만두기</button></div></div>`;
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;SFX.ui();if(b.dataset.v==='0'){wr(null);shut_();return}if(P.dead||RD.on||PV.on||PV.st||TW.on||typeof SG!=='undefined'&&SG.on)return toast('지금은 들어가실 수 없습니다');shut_();res=o;tr=o.n+1;twIn(o.fr?1:0);if(!TW.on){res=null;return}wr({...o,n:tr,t:Date.now()})};document.body.append(box)};
+ let n=0;const t=setInterval(()=>{if(++n>1200)return clearInterval(t);if(typeof started==='undefined'||!started||!S||!P.m||!P.m.bones||P.dead)return;clearInterval(t);setTimeout(ask,1200)},500);
+ const s=document.createElement('style');s.textContent=`.tws{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05070db0;padding:20px}.tws>div{width:min(420px,100%);padding:22px 20px 18px;text-align:center;color:#f3ead6;background:linear-gradient(#1d2036,#0d0f1c);border:1px solid #b08a45;box-shadow:0 12px 40px #000a}.tws b{font:900 24px var(--se);color:#ffe2a0}.tws p{margin:10px 0 16px;font-size:16px;line-height:1.6}.tws .row{display:flex;gap:10px}.tws button{flex:1;min-height:48px;font:900 16px var(--se);color:#e9edff;background:linear-gradient(#2b3150,#171a2e);border:1px solid #5f678f}.tws button.p{color:#2a1a00;background:linear-gradient(#ffe9a0,#d8a23c);border-color:#fff0b8}`;document.head.append(s);
+ return{rd,wr,ask,put,keep:keep_,ease}})();

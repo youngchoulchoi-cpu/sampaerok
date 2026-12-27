@@ -65,7 +65,7 @@ const FLY=(()=>{const M_=Math,PI=M_.PI,U=V(0,1,0),CAP=45,mix=(a,b,k)=>a+(b-a)*k,
  // 공중에서 다른 탈것을 고르면 내려앉은 다음 갈아탐
  {const a0=mountAct;mountAct=(a,k)=>{if(a==='mset'&&P.fs>=2&&P.mt&&(S.mounts||[]).includes(+k)){S.mt=+k;mBtn();return true}return a0(a,k)}}
  {const o0=mountOff;mountOff=q=>{if(P.mt&&P.fs>1&&!P.dead&&!ban()&&P.fh>1){P.fall=P.fh;exH=0}if(P.mt)reset();return o0(q)}}
- {const m0=mountHit;mountHit=d=>{if(P.mt&&air()&&P.fh>1.5){if(d>st.hp*(.17+.05*MT[P.mt].r)){P.fv-=9;num(P.x,hgt(P.x,P.z)+2.6,P.z,'휘청','#ffb080',18);if(P.hs)P.hs.sq=.3}return}return m0(d)}}
+ {const m0=mountHit;mountHit=d=>{if(P.mt&&air()&&P.fh>1.5){if(d>st.hp*(.17+.05*mR(P.mt))){P.fv-=9;num(P.x,hgt(P.x,P.z)+2.6,P.z,'휘청','#ffb080',18);if(P.hs)P.hs.sq=.3}return}return m0(d)}}
  // 공중 회피: 내리지 않고 옆으로 미끄러짐
  const roll=f=>(...a)=>{if(!(P.mt&&air()&&P.fh>1.5)||P.dead||P.dgc>0||!P.m)return f(...a);const r=P.r,id=P.mt;P.mt=0;try{f(...a)}finally{P.mt=id}P.r=r;P.m.hit=null;P.m.lock=0;if(P.hs)P.hs.rlT={t:0,s:wrap(P.ra-r)>=0?1:-1}};dodge=roll(dodge);dodgeTo=roll(dodgeTo);
 
