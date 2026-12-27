@@ -32,7 +32,7 @@ function bufCast(i){const j=jk(),c=CLS[j],[n,,mp,cd0]=c.sk[i],l=S.sk.l[i]||1,[ke
  /* ── 매 순간 ── */
  let hudT=0,abT=0;player=dt=>{p0(dt);if(!S)return;jobTick(dt)};
  function jobTick(dt){if(PV.on&&PV.kind!=='d'&&PV.st==='cnt'&&(Object.keys(P.bf).length||P.sh)){P.bf={};P.sh=0;P.sx=0;calc();P.hp=st.hp;bfHud()}
-  let ch=0;for(const k in P.bf)if(P.bf[k].t<=now){delete P.bf[k];if(k==='sh')P.sh=0;ch=1}if(ch){calc();bfHud()}if(!P.dead){if(P.rh)P.hp=Math.min(st.hp,P.hp+st.hp*P.rh*dt);if(P.rm)P.mp=Math.min(st.mp,P.mp+st.mp*P.rm*dt)}
+  let ch=0;for(const k in P.bf)if(P.bf[k].t<=now){delete P.bf[k];if(k==='sh')P.sh=0;ch=1}if(ch){calc();bfHud()}if(!P.dead){if(P.rh)P.hp=Math.min(st.hp,P.hp+st.hp*P.rh*dt);if(P.rm>0)P.mp=Math.min(st.mp,P.mp+st.mp*P.rm*dt);if(!(P.mp>=0))P.mp=st.mp||0;if(!(P.hp>=0))P.hp=st.hp}
   if(P.sh>0&&Math.random()<dt*14*Q){const a=rnd(TAU);part(P.x+Math.cos(a)*.75,hgt(P.x,P.z)+rnd(.1,1.9),P.z+Math.sin(a)*.75,-Math.sin(a),.2,Math.cos(a),.5,.14,0xffe9a0,0,.5,0)}
   if(P.m&&P.m.slot2)P.m.slot2.visible=!P.mt||P.m.rfw>now;
   // 자동: 익힌 버프는 장착하지 않아도 이어 가고, 의선은 다친 아군을 먼저 돌봄

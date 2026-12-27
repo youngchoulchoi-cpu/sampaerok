@@ -18,11 +18,16 @@ vec3 dvT(vec3 p,float h,bool d){vec3 l=uP-modelMatrix[3].xyz;float s2=dot(modelM
 vec3 dvW(vec3 p,float w){float sd=fract(modelMatrix[3].x*.37+modelMatrix[3].z*.71)*6.28;float br=sin(uT*1.25+sd);p.z+=.0055*br*smoothstep(1.0,1.35,p.y)*smoothstep(1.7,1.5,p.y);p.y+=.0045*br*smoothstep(.9,1.4,p.y);p.x+=.010*sin(uT*.5+sd)*p.y*.5;
  float t=uT*1.7+sd,k=w*w*(1.+uM.x*.6);p+=k*vec3(.050*sin(t+p.y*4.+p.z*3.)+.02*sin(t*2.3+p.x*9.),.018*sin(t*1.3+p.x*6.),.060*sin(t*.9+p.y*3.4+p.x*4.));return p;}
 `;
-const stdM=()=>{const m=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:1,side:T.DoubleSide,envMapIntensity:1.6});m.en=1.75;m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uSk_:AU.U.uSk});s.vertexShader=VA+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=dvT(normal,normalH,true);').replace('#include <begin_vertex>','vec3 transformed=dvT(dvW(position,aM.w),normalH,false);vC_=aC;vM_=aM;vO_=position;');s.vertexShader='#define normalH aH\nattribute float aH;\n'+s.vertexShader;
+const DVB=`uniform vec4 uB;uniform float uG;
+vec3 dvB(vec3 p,vec3 o,bool d){float s=clamp(o.x/.07,-1.,1.),in_=(1.-uG)*smoothstep(.40,.30,abs(o.x)),l=in_*smoothstep(.98,.70,o.y),k=in_*smoothstep(.56,.42,o.y),a=-uB.x*.50*sin(uB.y)*s*l,b=uB.x*.75*max(0.,sin(uB.y+1.3+(s<0.?3.1416:0.)))*k*abs(s);vec3 h=d?vec3(0.):vec3(0.,.94,0.),q=d?vec3(0.):vec3(0.,.50,0.);
+ vec3 v=p-q;float c=cos(b),n=sin(b);v=vec3(v.x,v.y*c-v.z*(-n),v.z*c+v.y*(-n));v+=q-h;c=cos(a);n=sin(a);v=vec3(v.x,v.y*c-v.z*n,v.y*n+v.z*c);v+=h;
+ float u=smoothstep(.60,1.55,o.y),t=uB.z*u,w=uB.w*u;v-=h;c=cos(w);n=sin(w);v=vec3(v.x,v.y*c-v.z*n,v.y*n+v.z*c);c=cos(t);n=sin(t);v=vec3(v.x*c+v.z*n,v.y,-v.x*n+v.z*c);return v+h;}
+`;
+const stdM=(UU=U,sk=0,bd=0)=>{const m=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:1,side:T.DoubleSide,envMapIntensity:1.6});m.en=1.75;m.onBeforeCompile=s=>{Object.assign(s.uniforms,UU,{uSk_:sk||AU.U.uSk});s.vertexShader=VA+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=dvT(normal,normalH,true);').replace('#include <begin_vertex>','vec3 transformed=dvT(dvW(position,aM.w),normalH,false);vC_=aC;vM_=aM;vO_=position;');s.vertexShader='#define normalH aH\nattribute float aH;\n'+s.vertexShader;if(bd)s.vertexShader=s.vertexShader.replace('vec3 dvW(',DVB+'vec3 dvW(').replace('vec3 objectNormal=dvT(normal,normalH,true);','vec3 objectNormal=dvB(dvT(normal,normalH,true),position,true);').replace('vec3 transformed=dvT(dvW(position,aM.w),normalH,false);','vec3 transformed=dvB(dvT(dvW(position,aM.w),normalH,false),position,false);');
  s.fragmentShader='uniform vec3 uSk_;uniform vec3 uRm;uniform float uT;uniform vec4 uM;uniform sampler2D nz;varying vec4 vC_,vM_;varying vec3 vO_;\n'+s.fragmentShader.replace('#include <color_fragment>','vec3 bc_=vC_.rgb*vC_.rgb;float n1_=texture2D(nz,vO_.xy*vec2(2.3,1.7)+vO_.z).r,n2_=texture2D(nz,vec2(vO_.x*9.+vO_.z*7.,vO_.y*5.)).g;bc_*=.84+.30*n1_+.14*(n2_-.5);diffuseColor.rgb=bc_;')
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vM_.x*(.80+.42*n2_),.07,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM_.y;')
  .replace('#include <emissivemap_fragment>','{float pl_=.80+.20*sin(uT*1.6+vO_.y*3.)+uM.x*.9;totalEmissiveRadiance+=bc_*vM_.z*2.6*pl_+bc_*(uSk_*.26+.07)*vC_.a;float fr_=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);totalEmissiveRadiance+=uRm*fr_*(.10+.30*bc_)*(.35+.65*vC_.a);}')
- .replace('#include <aomap_fragment>','{float ao_=mix(.30,1.,vC_.a);reflectedLight.indirectDiffuse*=ao_;reflectedLight.indirectSpecular*=ao_*ao_;reflectedLight.directDiffuse*=mix(.55,1.,vC_.a);reflectedLight.directSpecular*=mix(.35,1.,vC_.a);}')};return m};
+ .replace('#include <aomap_fragment>','{float ao_=mix(.30,1.,vC_.a);reflectedLight.indirectDiffuse*=ao_;reflectedLight.indirectSpecular*=ao_*ao_;reflectedLight.directDiffuse*=mix(.55,1.,vC_.a);reflectedLight.directSpecular*=mix(.35,1.,vC_.a);}')};m.customProgramCacheKey=()=>'dv'+bd;return m};
 /* 별로 이루어진 몸 */
 const skyM=()=>{const m=new T.ShaderMaterial({uniforms:{...U,uSt:AU.U.uSt},side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,fog:false,vertexShader:VA+`attribute float aH;attribute vec3 aK;varying vec3 vN,vW,vK;void main(){vec3 p=dvT(dvW(position,aM.w*.6),aH*.6,false);vec4 w=modelMatrix*instanceMatrix*vec4(p,1.);vN=mat3(modelMatrix)*mat3(instanceMatrix)*dvT(normal,aH*.6,true);vW=w.xyz;vK=aK;vC_=aC;vM_=aM;vO_=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform float uT,uSt;varying vec4 vC_,vM_;varying vec3 vO_,vN,vW,vK;float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -74,4 +79,5 @@ AU.extra=async(E,g)=>{if(!DIV.on)return;const J=await raw();U.uRm=AU.U.uRm;if(!M
  lc.set(9e9,0,0);DIV.g=root;DIV.L=L};
 DIV.tick=()=>{const L=DIV.L;if(!L||!AU.E||!AU.E.g.visible)return;U.uP.value.set(P.x,8.6,P.z);pick();const t=now;for(const q of L)if(q[2]){q[0].position.y=q[1]+M.sin(t*.55+q[3]*3)*.22;q[0].updateMatrixWorld()}};
 {const t0=AU.tick;AU.tick=dt=>{t0(dt);DIV.tick()}}
-}
+
+Object.assign(DIV,{raw,geo,stdM});}

@@ -94,3 +94,79 @@ var RF={on:true,log:[]};
 @media(max-height:560px){#rdc .rfa{width:46vh;top:36%}#rdc:not(.gx) .nm{bottom:23vh}#rdc .rft{bottom:12vh}#rdc .rft i{margin-bottom:4px}#rdc .rft p{font-size:14px}}
 #rfv{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 20%,#0b0d16),#05060c 70%);transition:opacity .4s}#rfv.x{opacity:0;pointer-events:none}#rfv b{font:900 23px var(--se);color:#ffe9bc;text-shadow:0 0 16px var(--c)}#rfv i{position:relative;width:min(220px,54vw);height:4px;border-radius:3px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #c99a4c88}#rfv u{position:absolute;inset:0;background:linear-gradient(90deg,#0000,#ffd878,#0000);animation:rfL 1s linear infinite}
 @media(prefers-reduced-motion:reduce){#rdc :is(.rfr,.rfb,.rfg,.rfa img){animation:none}#rdc .rfg{display:none}}`;document.head.append(s)}
+{const M=Math,TA=TAU,{raw,geo,stdM}=DIV;
+/* ── 혈월제단의 우두머리: 구천탑의 신 넷과 열두 지신이 내려와 싸움. 걸음·내려치기·기 모으기는 그래픽 쪽에서 몸을 굽혀 만듦.
+   모형에 등 쪽 면이 없으므로 카메라에게 등을 완전히 보이지 않게 몸을 돌림 ── */
+if(typeof RB2!=='undefined'){const PI=M.PI,cl=clamp,se=k=>{k=cl(k,0,1);return k*k*(3-2*k)},B_={uB:{value:new T.Vector4()},uG:{value:0}},UU={uP:{value:V(0,0,0)},uT:{value:0},uM:{value:new T.Vector4()},uRm:{value:new T.Color(.5,.6,1)},nz:{value:noiseT}};let RM_=null;
+const mat=()=>RM_||(RM_=stdM({...UU,...B_},{value:new T.Color(.55,.60,.72)},1));
+// 번호: [모형, 크기, 키, 이름, 별호, 설명, 부하 알림, 기술 이름 바꿈]
+const R_={
+fox:['rabbit',2.7,5,'토끼 신장 설요','달을 찧는 은빛 떡메','달 방아를 찧다 내려온 토끼 신장. 떡메가 떨어진 자리마다 달빛 불씨가 튑니다.','달 등불이 켜졌습니다. 등불을 모두 끄십시오',['달빛 불씨','그림자 토끼','떡메 부채','달빛 홀림']],
+giant:['boar',2.9,5.4,'멧돼지 신장 암두','산을 들이받는 철퇴','마을을 지키던 신장. 금줄이 끊긴 날부터 산 것을 모두 침입자로 여깁니다.'],
+drown:['rat',3,5.6,'쥐 신장 해곡','밤물결을 타는 검객','열두 신장 가운데 맨 먼저 도착한 검객. 한밤의 물길을 따라 소리 없이 다가옵니다.',0,['물살 베기','밀물','소용돌이','쇠사슬']],
+monk:['goat',3.1,5.8,'양 신장 벽력','하늘의 북을 울리는 지팡이','깨달음을 재촉하려 하늘의 북을 훔친 뒤로, 한 걸음마다 벼락이 따릅니다.'],
+asura:['horse',3.4,6.6,'말 신장 적풍','혈월제단의 붉은 창','붉은 달이 뜰 때마다 제단에서 깨어나는 창의 주인. 한낮의 불길을 갑주에 둘렀습니다.','불의 군졸이 나타났습니다. 모두 쓰러뜨리십시오'],
+crow:['rooster',3.5,6.8,'닭 신장 금일','해를 부르는 불꽃 깃','울음 한 번에 해를 불러내는 신장. 날갯짓 한 번에 낮과 밤이 뒤바뀝니다.'],
+xsn:['snake',3.6,7,'뱀 신장 소연','달 우물을 지키는 비늘'],
+xbu:['ox',3.8,7.6,'소 신장 우마','무쇠 화덕에서 태어난 도끼'],
+xsw:['god1',3.5,7.4,'빙궁여신 설화','얼어붙은 궁의 마지막 신','주군이 떠난 줄 모르고 얼음 속에서 백 년을 지키다 신이 되었습니다. 옷자락에 닿은 숨결부터 얼어붙습니다.','얼음 수정이 여신을 감쌉니다. 수정을 모두 부수십시오'],
+xtr:['god2',3.6,7.6,'만년목신 단목','가을을 놓지 못한 숲의 어른'],
+xax:['tiger',4,8,'호랑이 신장 철우','백 번 이기고 갇힌 장군',0,'흑철 군기가 꽂혔습니다. 군기를 모두 꺾으십시오',['몰아치는 언월도','던진 칼날','전장의 함성','네 깃발']],
+xbd:['god3',3.7,7.8,'천뢰월신 뇌응','먹구름을 거느린 달의 신','태어나기도 전에 벼락을 세 번 맞은 신. 목소리가 천둥보다 먼저 닿습니다.',0,['벼락 그물','세모 비행','달라붙는 정전기','달빛 부채']],
+xbg:['dog',4,7.6,'개 신장 사갑','왕릉을 지키는 큰 칼','왕의 무덤을 지키라 세운 신장이 왕도 무덤도 모래에 묻힌 뒤까지 홀로 남았습니다.',0,['모래 밑 사냥','이어진 발톱','개미지옥','송곳니']],
+xcr:['monkey',4.2,8,'원숭이 신장 자염','별을 훔친 여의봉','떨어진 별을 통째로 삼킨 신장. 털 한 올마다 별 조각이 박혀 있습니다.','별 수정이 신장을 되살립니다. 모두 부수십시오',['세모 빛살','벌집 가시','양팔 내려찍기','수정비']],
+xdr:['dragon',4.2,8.6,'용 신장 적린','지옥불을 삼킨 창'],
+xem:['god0',4.2,9,'파천검신 혼천','하늘을 베어 낸 마지막 신','이름 셋으로 나뉜 하늘을 하나로 만들겠다며 칼을 들었고, 하늘이 먼저 부러졌습니다.','하늘 군기 여섯이 검신을 지킵니다. 모두 꺾으십시오']};
+const UP_=/^(cast|call|howl|roar|rear|perch)$/,HV=/^(slam|heavy|punch|pounce|dive|stomp)$/;
+const make=async(q,D)=>{const J=await raw(),m=J.m.find(e=>e.k===q[0]);if(!m)throw Error('div '+q[0]);const g=geo(J.u,m),n=g.attributes.normal,h=new Uint8Array(m.n);J.u=0;for(let i=0;i<m.n;i++)h[i]=n.array[i*4+3]*2;g.setAttribute('aH',new T.BufferAttribute(h,1,true));
+ const o={g:new T.Group(),mg:[],bones:{},act:{},opt:{cls:0,eq:{}},ms:q[1],div:q[0]},N=new T.Group(),e=new T.Mesh(g,mat()),god=q[0].startsWith('god'),rg=q[0]==='god0'||q[0]==='dog';/* 칼을 짚고 선 둘은 칼이 휘지 않게 몸통째 기울임 */e.frustumCulled=false;e.castShadow=true;e.userData.r2=1;N.add(e);o.g.add(N);const y0=-m.lo[1]+.03;let w=0,ph=0,cy=0;
+ o.an=(b,dt,sp)=>{const k=b.act,t=k?cl(k.t/k.d,0,1):0,s=sin_(PI*t),x=B_.uB.value;B_.uG.value=god?1:0;UU.uT.value=now;UU.uP.value.set(P.x,1.2,P.z);UU.uRm.value.set(D.c).multiplyScalar(.8);w+=((sp>.2&&!b.dead?1:0)-w)*M.min(1,dt*7);ph+=dt*sp/q[1]*4.2;
+  let y=y0+(god?.16+.05*M.sin(now*1.1):.035*w*M.abs(M.cos(ph))),z=0,rx=(god?.13:.07)*w,ry=0,tw=.10*w*M.sin(ph),pt=0,gl=0;
+  if(k&&!b.dead){if(UP_.test(k.k)){pt=-.20*s;y+=(god?.22:.05)*s;gl=s}else if(k.k==='spin'||k.k==='sweep'){tw=1.05*M.sin(TA*t);ry=.45*M.sin(TA*t);y+=.10*s;gl=.4*s}else if(HV.test(k.k)){const u=t<.60?se(t/.60):t<.72?1-(t-.60)/.12*2:-(1-se((t-.72)/.28));pt=u>0?-.30*u:-.62*u;tw=.55*u;y+=.16*M.max(0,u);z=-.22*u;gl=M.max(0,-u)}else if(k.k!=='weak'){const u=t<.35?se(t/.35):t<.55?1-(t-.35)/.20*2:-(1-se((t-.55)/.45));tw=.62*u;pt=u>0?-.10*u:-.34*u;z=-.26*u;gl=.5*M.max(0,-u)}else{pt=.42*M.min(1,s*3);gl=0}}
+  if(b.dead){const e_=se(b.dead/1.3);rx=-1.48*e_;y=y0*(1-e_)+.30*e_;tw=pt=0}
+  if(rg){ry+=tw*.7;rx+=pt*.6;tw*=.1;pt*=.1}x.set(w,ph,tw,pt);UU.uM.value.x+=(gl*.8-UU.uM.value.x)*M.min(1,dt*9);
+  // 등을 보이지 않게: 카메라 쪽에서 105도 안으로
+  let a=M.atan2(cam.position.x-b.x,cam.position.z-b.z)-b.r;a=M.atan2(M.sin(a),M.cos(a));const c=b.dead?0:M.abs(a)>1.83?a-M.sign(a)*1.83:0;cy+=(c-cy)*M.min(1,dt*12);N.position.set(0,y,z);N.rotation.set(rx,ry+cy,0,'YXZ')};
+ return o},sin_=M.sin;
+const PC={},BLK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',i0=RB2.img,KS=Object.keys(R_);DIV.RK=R_;
+for(const k of KS){const q=R_[k],D=RAID.find(d=>d.k===k),f0=RB2.MK[k];if(!D||!f0)continue;D.n=q[3];D.e=q[4];if(q[5])D.d=q[5];D.h=q[2];D.sc=q[1]*.95;if(q[6])RB2.ADD[k][0]=q[6];if(q[7])q[7].forEach((n,i)=>{if(D.tp[i])D.tp[i][0]=n});RB2.MK[k]=async()=>{try{return await make(q,D)}catch(e){console.warn('div raid',e);return f0()}}}
+{const f=RB2.MK.twin;RB2.MK.twin=async()=>{const o=await f();o.ly=.13;return o}}
+{const t=RAID.find(d=>d.k==='drown');if(t)t.tp[3][1]='맞으면 신장 앞으로 끌려갑니다';const u=RAID.find(d=>d.k==='monk');if(u)u.tp[3][1]='신장의 곁으로 달려드십시오';const v=RAID.find(d=>d.k==='xax');if(v)v.tp[1][1]='나간 칼날은 비스듬히 돌아옵니다'}
+RB2.img=k=>R_[k]?(PC[k]||BLK)+`#rb_${k}.webp`:i0?i0(k):null;
+{const im=new Image();im.onload=()=>{const s=im.naturalWidth/4;KS.forEach((k,i)=>{const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,(i%4)*s,(i/4|0)*s,s,s,0,0,s,s);PC[k]=c.toDataURL('image/webp',.88)});if(typeof sheet!=='undefined'&&sheet==='raid'&&S)open('raid')};im.src='rb_div.webp'}
+}
+}
+
+/* ── 우두머리 대사: 싸우기 전 [우두머리, 나], 쓰러졌을 때 [우두머리, 나], 졌을 때 [우두머리]. 누르면 넘어가고 자동 반복 때는 건너뜀 ── */
+{const W={
+fox:['쉿. 달이 방아 소리를 듣고 있어. 네 심장도 곱게 빻아 줄까?','떡메부터 내려놓으시지. 달은 내가 재워 주겠다.','아아… 달빛이 식었네. 방아는… 네가 찧어 줘.','편히 쉬어라. 오늘 밤은 조용할 것이다.','벌써 끝이야? 한 절구도 안 됐는데.'],
+giant:['금줄을 넘은 발이로구나. 산도 나를 막지 못했거늘!','지키던 마을은 이제 없다. 그만 눈을 떠라.','이제야… 들린다. 마을의 닭 우는 소리가….','그대가 지킨 것은 내가 이어 지키겠다.','크하하! 산에 들이받힌 기분이 어떠냐!'],
+drown:['늦었군. 밤의 물길에서는 먼저 온 자가 살아남지.','먼저 왔으니 먼저 떠나게 해 주마.','내가… 두 번째라니. 물이 참 맑구나….','순서는 끝난 뒤에 정해지는 법이다.','보았나? 칼은 못 보아도 물결은 보았겠지.'],
+monk:['듣거라! 이 북소리 한 번에 백 년의 번뇌가 타 버린다!','훔친 북으로 깨달음을 얻겠다고?','허허… 고요하구나. 이것이… 그토록 찾던 소리였나.','북은 하늘에 돌려놓겠다.','아직 귀가 덜 열렸구나. 다시 오너라.'],
+twin:['월아: 하나를 베면. 월하: 다른 하나가 너를 벤다.','그럼 둘을 함께 베면 되겠군.','월하야… 손을 놓지 마. / 응, 언니. 이제 같이 가자.','달은 둘이어도 밤은 하나다.','둘이서 하나를 못 이길 리가 없잖아?'],
+spider:['어서 와. 네가 누울 비단은 벌써 다 짜 두었단다.','그 비단, 네 수의로 쓰게 될 것이다.','실이… 다 풀려 버렸네. 곱게 짰는데….','묶인 자들은 이제 자유다.','움직일수록 조여 온단다. 착하지?'],
+asura:['붉은 달이 떴다! 내 창 앞에 설 자가 아직 남아 있었느냐!','오늘 밤을 끝으로 그 달은 지지 않겠나.','좋은 승부였다… 달려라. 멈추지 말고….','제단의 불은 꺼졌다. 이제 쉬어라.','느리다! 말발굽 소리도 못 들었느냐!'],
+crow:['내가 울기 전에는 아침도 오지 않는다!','그렇다면 오늘 아침은 내가 부르지.','해가… 나 없이도 뜨는구나. 곱다….','그대가 부른 아침을 모두 기억할 것이다.','울음 한 번에 쓰러지다니, 싱거운 아침이로다!'],
+xsn:['달 우물에 비친 네 얼굴… 이미 가라앉고 있구나.','우물이 깊어 봐야 하늘보다 깊겠느냐.','물 위로… 달이 보인다. 참 오랜만이야….','우물은 메우지 않겠다. 달이 쉴 곳이니.','가라앉으렴. 아래는 조용하단다.'],
+xbu:['화덕이 식기 전에 와 주었군. 마침 쇠가 모자랐다!','나는 두들길수록 단단해지는 쇠다.','훌륭한… 담금질이었다. 내 도끼는 네가 녹여라….','그 쇠로 가장 좋은 검을 벼리겠다.','무른 쇠로다! 다시 달구어 오너라!'],
+xsw:['주군께서 돌아오실 때까지, 누구도 이 문을 지날 수 없다.','백 년이 지났다. 기다림을 끝내도 좋다.','눈이… 녹는구나. 주군, 봄이 왔습니다….','그대의 충절은 얼지 않을 것이다.','너도 얼음 속에서 함께 기다리거라.'],
+xtr:['낙엽 한 장 허락하지 않으리라. 이 숲의 가을은 끝나지 않는다.','잎이 져야 새싹이 돋는다.','그렇구나… 놓아야… 봄이 오는 것을….','만 년을 버텼으니, 이제 쉬어도 된다.','거름이 되어라. 숲은 너를 잊지 않으마.'],
+xax:['백 번을 이겼다. 그 끝이 이 쇠사슬이었지. 너는 몇 번째냐!','백한 번째. 그리고 마지막이다.','하하! 드디어… 졌다! 이리도 후련할 줄이야….','장군, 이제 아무도 그대를 가두지 못한다.','아직 멀었다! 나를 이겨 줄 자는 어디 있느냐!'],
+xbd:['먹구름이 묻는다. 벼락을 견딘 적이 있느냐?','견딘 적은 없다. 베어 본 적은 있지.','천둥이… 멎었네. 이렇게 조용한 하늘은… 처음이야.','하늘도 가끔은 쉬어야 한다.','목소리만으로도 쓰러지는구나.'],
+xbg:['왕의 잠을 깨우지 마라. 한 발만 더 오면 문다.','무덤은 모래가 되었다. 지킬 왕은 이제 없다.','폐하… 저도 이제… 곁에 눕겠습니다….','끝까지 지켰다. 그것으로 충분하다.','돌아가라. 왕께서 주무신다.'],
+xcr:['별 맛을 아느냐? 하나 더 떨어뜨려 줄 테니 받아 먹어 봐라!','훔친 별이다. 토해 내게 해 주지.','우키… 배부르게 놀았다. 별은… 제자리에 걸어 다오….','밤하늘에서 다시 보자, 도둑 원숭이.','깔깔! 별 하나에 나가떨어졌구나!'],
+xdr:['지옥도 나를 태우지 못했다. 네 불꽃은 얼마나 뜨거우냐?','뜨거움은 창끝에서 보여 주마.','불이… 꺼져 간다. 처음으로… 시원하구나….','지옥불은 여기서 끝난다.','재도 남기지 마라. 바람이 귀찮아한다.'],
+xem:['하늘은 셋으로 부서졌고, 나는 그것을 이으려 했다. 너도 하늘을 베러 왔느냐?','아니. 그대가 놓지 못한 칼을 거두러 왔다.','부러진 것은… 하늘이 아니라 나였군. 남은 하늘을… 부탁한다.','세 개의 왕좌는 내가 짊어지겠다.','아직 이르다. 하늘은 그런 칼에 열리지 않는다.']};
+RB2.SAY=W;let cur=null;const nm=k=>RAID.find(d=>d.k===k),box=()=>{let e=$('rsay');if(!e){e=document.createElement('div');e.id='rsay';e.setAttribute('aria-live','polite');$('hud').append(e);e.onclick=()=>cur&&step()}return e},off=()=>{const e=$('rsay');e&&e.remove();cur=null};
+const step=()=>{const c=cur;if(!c)return;if(++c.i>=c.l.length){off();c.end();return}const[me,t]=c.l[c.i],D=c.D,e=box();c.t=0;c.d=M.max(2,1+t.length*.062);e.className=(me?'me':'')+(c.full?' fu':'');e.style.setProperty('--c',me?'#ffd98a':HX(D.c));e.innerHTML=`${me?'':`<img alt="" src="${RB2.img&&RB2.img(D.k)||`rb_${D.k}.webp`}">`}<p><b></b><span></span><i>눌러서 넘기기 ▸</i></p>`;e.querySelector('b').textContent=me?S.name:D.n;e.querySelector('span').textContent=t},M=Math,HX=n=>'#'+n.toString(16).padStart(6,'0');
+const start=(D,l,full,end)=>{off();cur={D,l,full,end,i:-1,t:0,d:0,tk:RD.tk};step()},quick=()=>RD.help||RB2.LP.on||RD.b&&RD.b.others.size>0;
+RB2.sayWin=(D,go)=>{const w=W[D.k];if(!w||quick())return 0;const tk=RD.tk;later(()=>{if(RD.on&&RD.tk===tk)start(D,[[0,w[2]],[1,w[3]]],0,go)},.8);return 1};
+RB2.sayFail=D=>{off();const w=W[D.k];return w?`<q class="rsq">${w[4]}</q>`:''};
+let seen=-1;const t0=tick;tick=dt=>{const r=t0(dt);if(!started)return r;const b=RD.on&&RD.b;if(cur&&(!RD.on||cur.tk!==RD.tk))off();
+ if(b&&b.st==='in'&&seen!==RD.tk){if(!b.o)RB2.ET=0;else{seen=RD.tk;const w=W[b.k];if(w&&!quick()){RB2.ET=1e9;b.sy=1}}}
+ if(b&&b.st==='in'&&b.sy===1&&b.it>2.9){b.sy=2;start(RD.D,[[0,W[b.k][0]],[1,W[b.k][1]]],1,()=>{RB2.ET=0;RD.t0=M.max(RD.t0,Date.now())})}
+ if(cur&&(cur.t+=dt)>cur.d)step();return r};
+const s=document.createElement('style');s.textContent=`#hud:has(#rsay) #rdc :is(.nm,.rfa,.rft){visibility:hidden}#rsay{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:0 16px calc(13vh + env(safe-area-inset-bottom));cursor:pointer;pointer-events:auto;animation:rsI .28s ease-out both}#rsay.fu{top:0}@keyframes rsI{from{opacity:0;transform:translateY(12px)}}
+#rsay img{flex:none;width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--c),0 0 20px var(--c)}#rsay p{position:relative;box-sizing:border-box;width:min(620px,100%);margin:0;padding:13px 18px 26px;border-radius:16px 5px;background:#070a13e8;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,#0000),0 6px 26px #000a}
+#rsay b{display:block;font:900 17px/1.3 var(--se);color:color-mix(in srgb,var(--c) 55%,#fff)}#rsay span{display:block;margin-top:5px;font:700 18px/1.5 var(--go);color:#fff6e4;word-break:keep-all}#rsay i{position:absolute;right:14px;bottom:7px;font:600 12px/1 var(--go);color:#b9b3a4}#rsay.me p{border-radius:5px 16px;text-align:right}
+.rsq{display:block;margin:0 0 8px;font:700 16px/1.45 var(--se);color:#ffe2b0;quotes:'「' '」'}@media(max-height:560px){#rsay{padding-bottom:12vh}#rsay img{width:66px;height:66px}#rsay p{padding:8px 14px 20px}#rsay span{font-size:16px}}@media(prefers-reduced-motion:reduce){#rsay{animation:none}}`;document.head.append(s)}

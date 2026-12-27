@@ -11,7 +11,7 @@ sgF=(D,L)=>{const b=NAT[SG.k],a=b.a+Math.PI,s=Math.sin(a),c=Math.cos(a);return[b
 sgDL=(x,z)=>{const b=NAT[SG.k],a=b.a+Math.PI,s=Math.sin(a),c=Math.cos(a),X=x-b.x,Z=z-b.z;return[X*s+Z*c,X*c-Z*s,Math.hypot(X,Z)]},
 sgRr=(x,z)=>{const b=NAT[SG.k];return Math.hypot(x-b.x,z-b.z)},sgLt=(f,s)=>{const r=SG.run;later(()=>{SG.on&&SG.run===r&&f()},s)},SGM=()=>Q<.8||W<700;
 /* ── 세기: 레벨 기준과 실제 능력을 섞어, 어느 레벨에서나 비슷한 시간이 걸리되 좋은 장비가 유리함 ── */
-function sgTune(){const X=st.atk*(1+st.crit*(st.cd-1))*(1+st.as),Rx=100+14.5*S.lv,Rh=500+75*S.lv;SG.B=Math.max(X/3,Math.min(X*2.2,Math.pow(X,.68)*Math.pow(Rx,.32)))*(S.cls===0?1.2:1.3);SG.hm=clamp(Math.pow(Rh/st.hp,.35),.55,1.6)*(S.cls===0?.85:1.4)}
+function sgTune(){const X=st.atk*(1+st.crit*(st.cd-1))*(1+st.as),Rx=100+14.5*S.lv,Rh=500+75*S.lv;SG.B=Math.min(X*2.2,Math.pow(X,.68)*Math.pow(Rx,.32))*(S.cls===0?1.2:1.3);SG.hm=clamp(Math.pow(Rh/st.hp,.35),.55,1.6)*(S.cls===0?.85:1.4)}
 const sgD=f=>{const D=f*st.hp*SG.hm*(S.lv<20?.85:1);return Math.min(D/(S.lv>50?.35:.15),D+st.def*.5)};
 /* ── 장창·언월도·군기 ── */
 let sgSp=0;const SGW={};

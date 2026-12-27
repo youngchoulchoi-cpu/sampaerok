@@ -45,7 +45,8 @@ for(const d of D_)RB2.MK[d.k]=()=>make(d);
 {const f0=RB2.free;RB2.free=o=>o&&o.xr?XBM.free(o.xo):f0(o)}
 /* ── 내 힘에 맞춘 단단함: 환생과 신화 장비로 기준보다 훨씬 강한 사람에게는 우두머리도 그만큼 버팀 (남에게는 영향 없음) ── */
 const pw=L=>st.atk*(1+M.min(.9,st.crit)*(st.cd-1))*(1+st.as*.7)*(rbN()>=2&&JB()===2?1.12:1)/(RB2.tb('A',L)*1.75);
-RB2.pf=b=>{const D=X3.get(b.k);if(!D)return 1;const L=M.max(S.lv,D.lv),r=pw(L);return b.pf=M.max(b.pf||1,r>1?M.pow(r,.94+.08*M.min(1,M.log10(r)/3)):1)};
+/* 힘이 r배면 우두머리는 r^0.5배만 단단해짐: 공격력이 오르면 언제나 더 빨리 잡힘 (예전 0.94~1.02는 공격력이 상쇄되어 무시됐음) */RB2.PFX=.5;
+RB2.pf=b=>{const D=X3.get(b.k);if(!D)return 1;const L=M.max(S.lv,D.lv),r=pw(L);return b.pf=M.max(b.pf||1,r>1?M.pow(r,RB2.PFX):1)};
 RB2.ph=(k,L,v)=>{if(!RD.D||!RD.D.x3)return v;const my=k==='H'?st.hp:st.def;return my>v?v*M.pow(my/v,k==='H'?.96:1):v};
 {const u0=bossUI;let t=0;bossUI=dt=>{u0(dt);if(RD.on&&RD.D&&RD.D.x3&&(t-=dt)<0){t=2;const b=RD.b,p=b&&b.pf;if(b&&!b.dead&&RB2.pf(b)>(p||1)*1.02)bossScale()}}}
 /* ── 부수는 물건 ── */
