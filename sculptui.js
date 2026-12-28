@@ -99,3 +99,19 @@ globalThis.TWS=(()=>{const K='sp_tw',MAX=3,LIM=18e5,rd=()=>{try{const o=JSON.par
  let n=0;const t=setInterval(()=>{if(++n>1200)return clearInterval(t);if(typeof started==='undefined'||!started||!S||!P.m||!P.m.bones||P.dead)return;clearInterval(t);setTimeout(ask,1200)},500);
  const s=document.createElement('style');s.textContent=`.tws{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05070db0;padding:20px}.tws>div{width:min(420px,100%);padding:22px 20px 18px;text-align:center;color:#f3ead6;background:linear-gradient(#1d2036,#0d0f1c);border:1px solid #b08a45;box-shadow:0 12px 40px #000a}.tws b{font:900 24px var(--se);color:#ffe2a0}.tws p{margin:10px 0 16px;font-size:16px;line-height:1.6}.tws .row{display:flex;gap:10px}.tws button{flex:1;min-height:48px;font:900 16px var(--se);color:#e9edff;background:linear-gradient(#2b3150,#171a2e);border:1px solid #5f678f}.tws button.p{color:#2a1a00;background:linear-gradient(#ffe9a0,#d8a23c);border-color:#fff0b8}`;document.head.append(s);
  return{rd,wr,ask,put,keep:keep_,ease}})();
+
+/* 다른 앱·다른 탭을 봐도 브라우저가 게임을 재우지 않게 함. 소리를 재생 중인 탭은 절전에서 빠지고, 휴대폰도 미디어 재생 중에는 살려 둠.
+   귀에 들리지 않는 낮은 소리(50Hz, 약 -61dB)를 틀어 둠. 완전한 무음은 재생으로 치지 않는 브라우저가 있어 0 으로 두지 말 것.
+   재생은 손가락·클릭 신호 안에서 시작해야 하므로 숨을 때가 아니라 놀이 중에 미리 틀어 둠. 설정의 '다른 앱에서도 계속'(OPTV.bg)으로 끔 */
+const BGK={el:null,stop:0,rel:null};
+{const mk=()=>{const r=8000,n=r*12,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.round(Math.sin(i/r*Math.PI*100)*40),true);
+  const e=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));e.loop=true;e.playsInline=true;return e};
+ const lock=()=>{if(BGK.rel||!navigator.locks)return;BGK.rel=()=>{};navigator.locks.request('pc_bg_'+Math.random(),()=>new Promise(r=>BGK.rel=r)).catch(()=>{})};
+ const info=()=>{const m=navigator.mediaSession;if(!m)return;try{m.metadata=new MediaMetadata({title:'파천: 세 개의 왕좌',artist:'전장에 남아 있습니다',artwork:[{src:'icon.png',sizes:'512x512',type:'image/png'}]});
+  m.setActionHandler('pause',()=>{BGK.stop=1;run()});m.setActionHandler('play',()=>{BGK.stop=0;run()})}catch{}};
+ const run=BGK.run=()=>{const on=started&&OPTV.bg&&!BGK.stop;if(!on){if(BGK.el&&!BGK.el.paused)BGK.el.pause();if(BGK.rel){BGK.rel();BGK.rel=null}return}
+  lock();if(!BGK.el){BGK.el=mk();info()}if(BGK.el.paused)BGK.el.play().catch(()=>{})};
+ for(const n of['pointerup','touchend','keydown'])addEventListener(n,run,{passive:true,capture:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)BGK.stop=0;run()});setInterval(run,1000)}
