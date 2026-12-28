@@ -42,10 +42,10 @@
  new MutationObserver(fit).observe(e,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>e.hidden||fit())}
 
 /* 설정: 휴대폰 진동과 화면 흔들림. 기기마다 따로 기억 */
-var OPTV={vb:1,sk:1,bg:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc_opt')||'{}'))}catch{}
- const o=open,a0=advAct,row=()=>`<div class="sec">전투 진동</div><div class="row"><button data-a="opt" data-k="vb">휴대폰 진동 ${OPTV.vb?'끄기':'켜기'}</button><button data-a="opt" data-k="sk">화면 흔들림 ${OPTV.sk?'끄기':'켜기'}</button><button data-a="opt" data-k="bg">다른 앱에서도 계속 ${OPTV.bg?'끄기':'켜기'}</button></div>`;
+var OPTV={vb:1,sk:1,bg:1,hs:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc_opt')||'{}'))}catch{}
+ const o=open,a0=advAct,row=()=>`<div class="sec">전투 진동</div><div class="row"><button data-a="opt" data-k="vb">휴대폰 진동 ${OPTV.vb?'끄기':'켜기'}</button><button data-a="opt" data-k="sk">화면 흔들림 ${OPTV.sk?'끄기':'켜기'}</button><button data-a="opt" data-k="bg">다른 앱에서도 계속 ${OPTV.bg?'끄기':'켜기'}</button><button data-a="opt" data-k="hs">폰에서 간단한 화면 ${OPTV.hs?'끄기':'켜기'}</button></div>`;
  open=w=>{const r=o(w);if(w==='set'){const d=document.createElement('div');d.innerHTML=row();d.id='optv';$('bd').prepend(d)}return r};
- advAct=(a,k,b)=>{if(a!=='opt')return a0(a,k,b);OPTV[k]=OPTV[k]?0:1;if(!OPTV.vb&&navigator.vibrate)try{navigator.vibrate(0)}catch{}try{localStorage.setItem('pc_opt',JSON.stringify(OPTV))}catch{}toast((k==='bg'?'다른 앱에서도 계속하기':k==='vb'?'휴대폰 진동을':'화면 흔들림을').replace(/기$/,'기를')+(OPTV[k]?' 켰습니다':' 껐습니다'));const e=$('optv');if(e)e.innerHTML=row();return true}}
+ advAct=(a,k,b)=>{if(a!=='opt')return a0(a,k,b);OPTV[k]=OPTV[k]?0:1;if(!OPTV.vb&&navigator.vibrate)try{navigator.vibrate(0)}catch{}try{localStorage.setItem('pc_opt',JSON.stringify(OPTV))}catch{}toast((k==='hs'?'간단한 화면을':k==='bg'?'다른 앱에서도 계속하기':k==='vb'?'휴대폰 진동을':'화면 흔들림을').replace(/기$/,'기를')+(OPTV[k]?' 켰습니다':' 껐습니다'));const e=$('optv');if(e)e.innerHTML=row();if(k==='hs'&&typeof HSM!=='undefined')HSM.run();return true}}
 
 /* 레벨 상승과 보상 고르기: 화면 크기에 맞춰 작게, 함께 뜨면 레벨 상승은 위쪽 작은 표시로 */
 {const s=document.createElement('style');s.textContent=`#lvu{--w:min(216px,42vw,33vh)!important}#lvu.g-big{--w:min(250px,48vw,38vh)!important}#lvu.g-cp{--w:min(126px,27vw,19vh)!important}

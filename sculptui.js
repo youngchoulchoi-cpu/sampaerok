@@ -160,3 +160,33 @@ const PF=(()=>{const M=Math,D=Date.now,QN=1e4,N36=n=>M.round(n).toString(36),I36
  {const on0=onPeers;onPeers=ch=>{on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;o.tU=ptIn(o)&&q.U?rdE(q.U):null;fieldIn(o)}}}
  let us='',ut=0;{const p0=player;player=dt=>{p0(dt);if((ut-=dt)<0){ut=.25;const s=fieldOut()||'';if(s!==us){us=s;dirty=1}}}}
  return{U:()=>us||null,FD,foeOf}})();
+
+/* ── 폰에서 간단한 화면: 싸울 때 쓰는 것(이동·공격·기술·회복약·자동·탈것)과 가방·메뉴만 남기고, 나머지는 메뉴(☰) 맨 위 줄로 옮김.
+   PC·태블릿은 그대로. 설정의 '간단한 화면'(OPTV.hs)으로 끔 ── */
+const HSM=(()=>{const B=document.body,more=$('more'),q=document.createElement('div');q.className='hsq';
+ const L=[['m-fun','활동'],['m-skill','기술'],['m-cube','천기함'],['m-mount','탈것'],['view','시점'],['pkm','전쟁']];
+ const phone=()=>matchMedia('(pointer:coarse)').matches&&(innerWidth<700||innerHeight<=560),on=()=>!!OPTV.hs&&phone();
+ // 숨긴 단추를 대신 눌러 줌
+ const draw=()=>{q.innerHTML=L.map(([i,n])=>{const e=$(i),v=i==='view'?e&&e.children[1]:e;if(!v||v.disabled)return'';const g=v.querySelector('img,svg');return`<button type="button" data-h="${i}" class="${v.classList.contains('dot')?'hd':''}"><i>${g?g.outerHTML:i==='pkm'?'⚔':''}</i><b>${i==='pkm'?S.pm?'무차별 끔':'무차별':n}</b></button>`}).join('')};
+ q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.h,v=i==='view'?$('view').children[1]:$(i);setTimeout(()=>v&&(i==='view'?v.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})):v.click()),0)});
+ more.prepend(q);new MutationObserver(()=>{if(!more.hidden&&on())draw()}).observe(more,{attributes:true,attributeFilter:['hidden']});
+ const run=()=>{const o=on();if(B.classList.contains('hs')!==o){B.classList.toggle('hs',o);dispatchEvent(new Event('resize'))}if(!o||!started||!S)return;if(!q.childElementCount)draw(); // 메뉴 크기를 미리 잡아 두어야 열 때 자리가 맞음
+  B.classList.toggle('hs-war',quest()[0]==='war'||Math.hypot(P.x,P.z)<45);B.classList.toggle('hs-pk',!!S.pm);B.classList.toggle('hs-v',!$('vpop').hidden);const m=$('m-fun');$('more-b').classList.toggle('dot',!!m&&m.classList.contains('dot'))};
+ // 채팅은 메뉴에서 열 때만 보이고, 바깥을 누르거나 접으면 닫힘
+ const o0=open;open=w=>{if(w==='chat'&&on())B.classList.add('hs-c');return o0(w)};addEventListener('pointerdown',e=>{if(B.classList.contains('hs-c')&&(!e.target.closest('#cht')||e.target.closest('#cht .mn')))setTimeout(()=>B.classList.remove('hs-c'),e.target.closest('#cht')?350:0)},true);
+ addEventListener('resize',run);setInterval(run,500);
+ const s=document.createElement('style');s.textContent=`.hsq{display:none}
+body.hs #menu>button:not(#more-b):not(#m-bag),body.hs #wxc,body.hs #net,body.hs #qre,body.hs #view,body.hs:not(.hs-c) #cht,body.hs:not(.hs-war) #war,body.hs:not(.hs-pk) #pkm,body.hs #act .sk.lk{display:none!important}
+body.hs{--q0:104px}body.hs #me{transform:scale(.78)!important;transform-origin:0 0}body.hs #mini{transform:scale(.78);transform-origin:100% 0}
+body.hs #quest{transform:scale(.88);transform-origin:0 0}
+body.hs #hud.hc{bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}
+body.hs #stick{transform:scale(.86)!important;transform-origin:0 100%!important}body.hs #act{transform:scale(.88)!important;transform-origin:100% 100%!important}
+body.hs #menu{grid-template-columns:42px 42px!important;gap:6px!important;top:92px!important}body.hs #menu>button{width:42px!important;height:42px!important}
+@media(orientation:portrait){body.hs #more{grid-template-columns:repeat(4,1fr)!important;gap:7px!important}}
+@media(max-height:560px) and (min-width:560px){body.hs #hud #mnt{right:218px!important;bottom:18px!important}body.hs #menu{top:10px!important;right:94px!important}
+body.hs:not(.hs-c) #log{display:flex!important;left:150px!important;right:auto!important;top:auto!important;bottom:18px!important;width:230px!important}body.hs #log p:not(.c){display:none}}
+@media(orientation:portrait){body.hs #rinfo{max-width:calc(100vw - 107px);padding-right:12px}}
+body.hs #log{max-height:38px;overflow:hidden;opacity:.9;display:flex;flex-direction:column;justify-content:flex-end}
+body.hs #more .hsq{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px 2px;padding:0 0 8px;border-bottom:1px solid #d8a85055}
+.hsq button{all:unset;position:relative;display:grid;justify-items:center;gap:3px;min-height:54px;cursor:pointer}.hsq i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0e1830;box-shadow:0 0 0 1.5px #c9964c;color:#ffe9b8;font:900 20px/1 var(--go);font-style:normal}.hsq i img,.hsq i svg{width:26px!important;height:26px!important;position:static!important}.hsq b{font:800 12px/1.2 var(--go);letter-spacing:-.3px;color:#f3e6c8;white-space:nowrap}.hsq .hd::after{content:'';position:absolute;top:-2px;right:calc(50% - 22px);width:11px;height:11px;border-radius:50%;background:#e8402c;border:2px solid #ffe2a0}`;
+ document.head.append(s);run();return{run,on}})();
