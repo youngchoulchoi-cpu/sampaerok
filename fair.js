@@ -3,7 +3,7 @@
    보스 레이드 · 구천탑 · 공성전 · 결투는 저마다의 규칙이 있으므로 건드리지 않음 */
 const FAIR={one:.16,big:.28,sec:.45,pk:.09,pkBig:.14,pkSec:.26,log:[]};
 {const M=Math;let t0=-9,sum=0,p0=-9,ps=0;const free=()=>!started||!S||!st||RD.on||TW.on||PV.on||typeof SG!=='undefined'&&SG.on;
- const h0=hurt;hurt=(d,f)=>{if(free()||P.dead)return h0(d,f);const H=st.hp,k=S.lv>50?.35:.15;if(now-t0>1){t0=now;sum=0}
+ const h0=hurt;hurt=(d,f)=>{if(free()||P.dead||FAIR.off)return h0(d,f);const H=st.hp,k=S.lv>50?.35:.15;if(now-t0>1){t0=now;sum=0}
   let c;if(f){if(now-p0>1){p0=now;ps=0}c=M.min(H*FAIR.pkBig,M.max(0,H*FAIR.pkSec-ps),d-st.def*.5>H*.5?H*FAIR.pkBig:H*FAIR.pk);c=M.min(c,M.max(0,H*FAIR.sec-sum));if(c<1)return;d=M.min(d,c+st.def*.5)}
   else{const r=M.max(d*k,d-st.def*.5);c=M.min(r>H*.45?H*FAIR.big:H*FAIR.one*(r>H*.16?1.25:1),M.max(H*.01,H*FAIR.sec-sum));d=M.min(d,c/k,c+st.def*.5)}
   const a=P.hp;h0(d,f);const l=M.max(0,a-P.hp);sum+=l;if(f)ps+=l;FAIR.log.push([+now.toFixed(1),f?'유저':'적',M.round(l/H*1000)/10]);if(FAIR.log.length>40)FAIR.log.shift()}}

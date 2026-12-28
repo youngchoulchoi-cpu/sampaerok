@@ -120,7 +120,7 @@ function pvRead(v,old){v=v&&typeof v==='object'?v:{};const I=(x,a,b,d=0)=>Math.f
  o.at=old&&old.b===o.b?old.at:pvNow();return o}
 const pvpBusy=q=>!!(q.pv&&(q.pv.z||q.pv.m&&q.pv.m.p>1&&q.pv.m.p<5&&pvNow()-q.pv.at<12000)),pvpFoe=q=>q.peer===PV.opp&&PV.st==='fight'&&q.hp>0;
 /* 받은 접속 정보: 원래 처리 앞에서 대결 피해를 가로채고, 뒤에서 자리와 상태를 정리 */
-{const on0=onPeers;onPeers=ch=>{if(!started||!ch||!ch.peers)return on0(ch);const me=MYP(),late=[];for(const p of ch.peers){const q=p.presence,o=peers.get(p.peer);if(p.sameTab||p.kind!=='viewer'||!q||typeof q.n!=='string'||!NAT[q.t])continue;const nv=pvRead(q.V,o&&o.pv);late.push([p,q,nv]);if(!o)continue;const g=q.g&&typeof q.g==='object'?nn(q.g[me],0,1e9):0;
+{const on0=onPeers;onPeers=ch=>{if(!started||!ch||!ch.peers)return on0(ch);const me=MYP(),late=[];for(const p of ch.peers){const q=p.presence,o=peers.get(p.peer);if(p.sameTab||p.kind!=='viewer'||!q||typeof q.n!=='string'||!NAT[q.t])continue;const nv=pvRead(q.V,o&&o.pv);late.push([p,q,nv]);if(!o)continue;const g=q.g&&typeof q.g==='object'?nn(q.g[me],0,1e15):0;
    if(PV.on){if(p.peer===PV.opp&&g>(o.hit||0)&&PV.st==='fight')pvTake(g-(o.hit||0),p.peer);o.hit=g}else if(nv.m&&nv.m.p>1&&nv.m.p<5||P.x>760)o.hit=g;
    if(q.y&&typeof q.y==='object'&&q.y.n!==o.kx)late[late.length-1][3]={k:q.y.p,mine:q.y.p===me&&o.lastHit&&now-o.lastHit<12,b:o.pv?o.pv.k:0}}
   on0(ch);for(const[p,q,nv,kl]of late){const o=peers.get(p.peer);if(!o)continue;o.pv=nv;if(nn(q.x,-XW.MW,1e4)>760){const mine=PV.on&&PV.kind==='a'&&p.peer===PV.opp;o.tx=mine?clamp(nn(q.x,0,AX+AR,AX),AX-AR-1,AX+AR+1):4000;o.tz=mine?nn(q.z,-AR-1,AR+1):0;if(!mine){o.x=4000;o.z=0}}if(kl){const k=pvName(kl.k);if(k)pvFeed(k[0],k[1],o.name,o.nat);if(kl.mine)pvKill(o,kl.b)}pvReq(o)}}}

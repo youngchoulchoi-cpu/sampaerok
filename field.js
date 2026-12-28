@@ -5,7 +5,10 @@ const pwLv=(l,r)=>(l+8)*rbMul(r),pkLv=q=>(q.lv>=5||q.rb>0)&&(S.lv>=5||S.rb>0),ho
 function pkOk(q){return pkLv(q)&&!ptIn(q)&&(q.nat!==S.nat||!!S.pm||hosOn(q))}
 // 상대가 보낸 피해를 받을지: 적국이거나, 상대나 내가 무차별이거나, 내가 먼저 때린 상대
 function pkTake(o){return pkLv(o)&&!ptIn(o)&&(o.nat!==S.nat||!!(o.pv&&o.pv.pm)||!!S.pm||(P.atkd[o.peer]||0)>now)}
-function pkHurt(o,d,id){if(P.dead)return;const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);d=defCut(d);const c=Math.min(d,P.cap,st.hp*.14);if(c<1)return;P.cap=Math.max(0,P.cap-c);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;hurt(c+st.def*.5,id)}
+/* 힘 차이가 뚜렷하면 상한을 풂: 상대의 강한 한 방(공격력 x 0.55 x 2.5)이 내 방어를 뚫고 남긴 피해가 최대 체력의 25%를 넘으면 그만큼 그대로, 100%를 넘으면 한 방에 쓰러짐.
+   모아서 온 피해가 한 방으로 여겨지지 않게 상대가 보낸 공격력(A)으로 잼 */
+const pkBig=(o,d)=>{const q=defCut(Math.min(d,(o.atk||0)*1.375))/st.hp;return q>.25?Math.min(1,.14+(q-.25)*1.15)*st.hp:0};
+function pkHurt(o,d,id){if(P.dead)return;const big=pkBig(o,d);const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);d=defCut(d);const c=Math.max(big,Math.min(d,P.cap,st.hp*.14));if(c<1)return;P.cap=Math.max(0,P.cap-c);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;const s_=st,ev=s_.ev;s_.ev=Math.min(ev,.25);FAIR.off=big>0;try{hurt(Math.ceil(c)+st.def*.5,id)}finally{FAIR.off=false;s_.ev=ev}}
 function pkGo(o){if(P.dead)return;const f=tgt!==o;tgt=o;P.chase=1;P.hunt=o.peer;path=[];dest=null;if(f)SFX.ui()}
 function pkForce(o){$('pvs').hidden=true;if(!S.pm&&o.nat===S.nat&&!hosOn(o))pkSet(1);pkGo(o)}
 function pkSet(v){S.pm=v?1:0;dirty=1;log(v?'무차별: 파티원을 뺀 모두를 공격합니다. 싸울 뜻이 없는 같은 나라 유저를 쓰러뜨리면 전공을 잃고 이름이 붉어집니다.':'전쟁: 적국만 공격합니다.');pkBtn();save()}
@@ -14,7 +17,7 @@ const pkList=()=>[...peers.values()].filter(o=>o.m&&o.x<500&&pkLv(o)&&!ptIn(o)&&
 function pkView(){const p=pvS(),t=PTR[tierOf(p.r)],l=pkList();return`<div class="pvt" style="--c:${t[2]}"><img alt="${t[0]} 문장" src="${tierImg(tierOf(p.r))}"><div><h3>${t[0]}<small>${p.r}점</small></h3><p>필드 처치 <b>${fmt(p.fk||0)}</b> · 쓰러짐 <b>${fmt(p.fd||0)}</b> · 지금 ${p.ks}연속</p><p>들판에서 적을 만나면 신청 없이 바로 싸웁니다.</p></div></div>
  <div class="row"><button data-a="pkm" data-k="0" class="${S.pm?'':'p'}" aria-pressed="${!S.pm}">전쟁<br>적국만 공격</button><button data-a="pkm" data-k="1" class="${S.pm?'p':''}" aria-pressed="${!!S.pm}">무차별<br>모두 공격</button></div>
  <div class="sec">지금 싸울 수 있는 상대</div>${l.length?l.map(q=>`<div class="li" style="border-left-color:${NAT[q.nat].css}"><span><b style="color:${NAT[q.nat].css}">${esc(q.n)}</b>${q.npc?' (NPC)':''}<small>${q.lv}레벨 · 체력 ${Math.round(q.hp*100)}% · ${Math.round(q.d)}m${q.safe?' · 본성 안':''}</small></span><div class="row" style="flex:none;margin:0;width:88px"><button data-a="pkg" data-k="${esc(q.k)}" ${q.safe?'disabled':'class="p"'}>추격</button></div></div>`).join(''):'<p class="stat">지금은 상대가 없습니다. 사냥하다 보면 적국의 고수(NPC)가 찾아오고, 다른 유저가 접속하면 여기에 바로 나타납니다.</p>'}
- <div class="sec">규칙</div><p class="stat">5레벨부터 싸울 수 있고, 자기 나라 본성 안은 안전합니다. 레벨이 높은 쪽의 피해는 줄어들어 누구나 겨뤄 볼 만합니다. 이기면 점수와 전공, 경험치를 얻습니다. 져도 장비와 경험치는 잃지 않고 점수만 조금 내려갑니다.</p>`}
+ <div class="sec">규칙</div><p class="stat">5레벨부터 싸울 수 있고, 자기 나라 본성 안은 안전합니다. 힘이 비슷하면 한 번에 큰 피해를 입지 않지만, 공격력 차이가 아주 크면 한 방에 쓰러질 수 있습니다. 싸우는 동안에는 체력 회복이 크게 줄고 회피는 25%까지만 됩니다. 이기면 점수와 전공, 경험치를 얻습니다. 져도 장비와 경험치는 잃지 않고 점수만 조금 내려갑니다.</p>`}
 /* ── 점수: 이긴 쪽과 진 쪽이 각자 자기 몫을 계산. 같은 상대는 하루 5번까지 ── */
 function pkScore(o,win){const p=pvS(),id=o.name+o.nat,c=p.day.o[id]=(p.day.o[id]||0)+1,E=1/(1+Math.pow(10,(clamp(o.pv?o.pv.r:1000,p.r-600,p.r+600)-p.r)/400));let d=win?Math.max(1,Math.round(22*(1-E))):-Math.max(1,Math.round(11*E));if(c>5)d=0;p.r=clamp(p.r+d,0,3000);p.best=Math.max(p.best||0,p.r);win?p.fk=(p.fk||0)+1:p.fd=(p.fd||0)+1;return d}
 /* ── 고수(NPC)의 판단: 다가서고, 옆으로 돌고, 큰 기술을 보면 구르고, 예고된 기술을 씀 ── */

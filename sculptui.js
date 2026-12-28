@@ -190,3 +190,9 @@ body.hs #log{max-height:38px;overflow:hidden;opacity:.9;display:flex;flex-direct
 body.hs #more .hsq{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px 2px;padding:0 0 8px;border-bottom:1px solid #d8a85055}
 .hsq button{all:unset;position:relative;display:grid;justify-items:center;gap:3px;min-height:54px;cursor:pointer}.hsq i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0e1830;box-shadow:0 0 0 1.5px #c9964c;color:#ffe9b8;font:900 20px/1 var(--go);font-style:normal}.hsq i img,.hsq i svg{width:26px!important;height:26px!important;position:static!important}.hsq b{font:800 12px/1.2 var(--go);letter-spacing:-.3px;color:#f3e6c8;white-space:nowrap}.hsq .hd::after{content:'';position:absolute;top:-2px;right:calc(50% - 22px);width:11px;height:11px;border-radius:50%;background:#e8402c;border:2px solid #ffe2a0}`;
  document.head.append(s);run();return{run,on}})();
+
+/* ── 유저와 싸우는 동안의 회복 제한: 흡수·재생·물약을 모두 합쳐 1초에 최대 체력의 2%, 모아 둔 몫은 8%까지.
+   받는 피해에는 상한이 있는데 회복에는 없어, 키운 캐릭터끼리는 때려도 체력이 줄지 않았음. 비무장(대기열)은 자체 규칙이 있어 제외 ── */
+{const ON=()=>started&&S&&!P.dead&&!RD.on&&!TW.on&&(PV.on?PV.kind==='d'&&PV.st==='fight':now-(P.laT||-99)<5&&!inBase(P.x,P.z,S.nat));let hp=0,on=0,bg=0,t=0;
+ const fit=()=>{const o=ON();if(!o){on=0;return}if(!on){on=1;hp=P.hp;bg=0;t=now;return}bg=Math.min(.08,bg+Math.max(0,now-t)*.02);t=now;const g=P.hp-hp;if(g>0){const k=Math.min(g,bg*st.hp);bg-=k/st.hp;P.hp=hp+k}hp=P.hp};
+ const h0=hurt,p0=player;hurt=(...a)=>{fit();const r=h0(...a);hp=P.hp;return r};player=dt=>{p0(dt);fit()}}
