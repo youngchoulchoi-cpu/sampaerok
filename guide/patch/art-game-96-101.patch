@@ -1,0 +1,339 @@
+diff --git a/fair.js b/fair.js
+index 99a3dc5..81c6a42 100644
+--- a/fair.js
++++ b/fair.js
+@@ -1,10 +1,10 @@
+ /* 맞는 피해의 상한: 들판에서 한 방에 체력이 사라지지 않게 함.
+    다른 유저의 공격은 한 번에 최대 체력의 9~14%, 1초에 26%까지 (아무리 강한 상대라도 혼자서는 4초 넘게 버팀). 적과 필드 보스는 한 번에 16~28%, 1초에 45%까지.
+    보스 레이드 · 구천탑 · 공성전 · 결투는 저마다의 규칙이 있으므로 건드리지 않음 */
+-const FAIR={one:.16,big:.28,sec:.45,pk:.09,pkBig:.14,pkSec:.26,log:[]};
++const FAIR={one:.16,big:.28,sec:.45,pk:.09,pkBig:.14,pkSec:.26,k:1,log:[]};
+ {const M=Math;let t0=-9,sum=0,p0=-9,ps=0;const free=()=>!started||!S||!st||RD.on||TW.on||PV.on||typeof SG!=='undefined'&&SG.on;
+- const h0=hurt;hurt=(d,f)=>{if(free()||P.dead)return h0(d,f);const H=st.hp,k=S.lv>50?.35:.15;if(now-t0>1){t0=now;sum=0}
+-  let c;if(f){if(now-p0>1){p0=now;ps=0}c=M.min(H*FAIR.pkBig,M.max(0,H*FAIR.pkSec-ps),d-st.def*.5>H*.5?H*FAIR.pkBig:H*FAIR.pk);c=M.min(c,M.max(0,H*FAIR.sec-sum));if(c<1)return;d=M.min(d,c+st.def*.5)}
++ const h0=hurt;hurt=(d,f)=>{if(free()||P.dead||FAIR.off)return h0(d,f);const H=st.hp,k=S.lv>50?.35:.15;if(now-t0>1){t0=now;sum=0}
++  let c;if(f){if(now-p0>1){p0=now;ps=0}const k_=FAIR.k;c=M.min(H*FAIR.pkBig*k_,M.max(0,H*FAIR.pkSec*k_-ps),(d-st.def*.5>H*.5?H*FAIR.pkBig:H*FAIR.pk)*k_);c=M.min(c,M.max(0,H*FAIR.sec*k_-sum));if(c<1)return;d=M.min(d,c+st.def*.5)}
+   else{const r=M.max(d*k,d-st.def*.5);c=M.min(r>H*.45?H*FAIR.big:H*FAIR.one*(r>H*.16?1.25:1),M.max(H*.01,H*FAIR.sec-sum));d=M.min(d,c/k,c+st.def*.5)}
+   const a=P.hp;h0(d,f);const l=M.max(0,a-P.hp);sum+=l;if(f)ps+=l;FAIR.log.push([+now.toFixed(1),f?'유저':'적',M.round(l/H*1000)/10]);if(FAIR.log.length>40)FAIR.log.shift()}}
+ /* 능력치를 다시 셈할 때 현재 체력·기력이 새지 않게 함.
+diff --git a/field.js b/field.js
+index 472209d..3af4efe 100644
+--- a/field.js
++++ b/field.js
+@@ -5,7 +5,11 @@ const pwLv=(l,r)=>(l+8)*rbMul(r),pkLv=q=>(q.lv>=5||q.rb>0)&&(S.lv>=5||S.rb>0),ho
+ function pkOk(q){return pkLv(q)&&!ptIn(q)&&(q.nat!==S.nat||!!S.pm||hosOn(q))}
+ // 상대가 보낸 피해를 받을지: 적국이거나, 상대나 내가 무차별이거나, 내가 먼저 때린 상대
+ function pkTake(o){return pkLv(o)&&!ptIn(o)&&(o.nat!==S.nat||!!(o.pv&&o.pv.pm)||!!S.pm||(P.atkd[o.peer]||0)>now)}
+-function pkHurt(o,d,id){if(P.dead)return;const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);d=defCut(d);const c=Math.min(d,P.cap,st.hp*.14);if(c<1)return;P.cap=Math.max(0,P.cap-c);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;hurt(c+st.def*.5,id)}
++/* 힘 차이가 뚜렷하면 상한을 풂: 상대의 강한 한 방(공격력 x 0.55 x 2.5)이 내 방어를 뚫고 남긴 피해가 최대 체력의 25%를 넘으면 그만큼 그대로, 100%를 넘으면 한 방에 쓰러짐.
++   모아서 온 피해가 한 방으로 여겨지지 않게 상대가 보낸 공격력(A)으로 잼 */
++const pkBig=(o,d)=>{const q=defCut(Math.min(d,(o.atk||0)*1.375))/st.hp;return q>.25?Math.min(1,.14+(q-.25)*1.15)*st.hp:0};
++function pkHurt(o,d,id){if(P.dead)return;const big=pkBig(o,d),k=o.atk>0&&st.atk>0?clamp(o.atk/st.atk,1,8):1; // 공격력이 몇 배 높으면 상한도 그만큼 늘어남
++ const R_=pwLv(o.lv,o.rb)/pwLv(S.lv,S.rb);d*=clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4);d=defCut(d);const c=Math.max(big,Math.min(d,P.cap*k,st.hp*.14*k));if(c<1)return;P.cap=Math.max(0,P.cap-c/k);if(!hosOn(o)&&!((P.atkd[id]||0)>now)){toast(`${o.name} 님의 공격`);SFX.horn();vib(60,40)}P.hos[id]=now+60;P.la=id;P.laT=now;if(gone(tgt)||!tgt.peer&&auto)tgt=o;const s_=st,ev=s_.ev;s_.ev=Math.min(ev,.25);FAIR.off=big>0;FAIR.k=k;try{hurt(Math.ceil(c)+st.def*.5,id)}finally{FAIR.off=false;FAIR.k=1;s_.ev=ev}}
+ function pkGo(o){if(P.dead)return;const f=tgt!==o;tgt=o;P.chase=1;P.hunt=o.peer;path=[];dest=null;if(f)SFX.ui()}
+ function pkForce(o){$('pvs').hidden=true;if(!S.pm&&o.nat===S.nat&&!hosOn(o))pkSet(1);pkGo(o)}
+ function pkSet(v){S.pm=v?1:0;dirty=1;log(v?'무차별: 파티원을 뺀 모두를 공격합니다. 싸울 뜻이 없는 같은 나라 유저를 쓰러뜨리면 전공을 잃고 이름이 붉어집니다.':'전쟁: 적국만 공격합니다.');pkBtn();save()}
+@@ -14,7 +18,7 @@ const pkList=()=>[...peers.values()].filter(o=>o.m&&o.x<500&&pkLv(o)&&!ptIn(o)&&
+ function pkView(){const p=pvS(),t=PTR[tierOf(p.r)],l=pkList();return`<div class="pvt" style="--c:${t[2]}"><img alt="${t[0]} 문장" src="${tierImg(tierOf(p.r))}"><div><h3>${t[0]}<small>${p.r}점</small></h3><p>필드 처치 <b>${fmt(p.fk||0)}</b> · 쓰러짐 <b>${fmt(p.fd||0)}</b> · 지금 ${p.ks}연속</p><p>들판에서 적을 만나면 신청 없이 바로 싸웁니다.</p></div></div>
+  <div class="row"><button data-a="pkm" data-k="0" class="${S.pm?'':'p'}" aria-pressed="${!S.pm}">전쟁<br>적국만 공격</button><button data-a="pkm" data-k="1" class="${S.pm?'p':''}" aria-pressed="${!!S.pm}">무차별<br>모두 공격</button></div>
+  <div class="sec">지금 싸울 수 있는 상대</div>${l.length?l.map(q=>`<div class="li" style="border-left-color:${NAT[q.nat].css}"><span><b style="color:${NAT[q.nat].css}">${esc(q.n)}</b>${q.npc?' (NPC)':''}<small>${q.lv}레벨 · 체력 ${Math.round(q.hp*100)}% · ${Math.round(q.d)}m${q.safe?' · 본성 안':''}</small></span><div class="row" style="flex:none;margin:0;width:88px"><button data-a="pkg" data-k="${esc(q.k)}" ${q.safe?'disabled':'class="p"'}>추격</button></div></div>`).join(''):'<p class="stat">지금은 상대가 없습니다. 사냥하다 보면 적국의 고수(NPC)가 찾아오고, 다른 유저가 접속하면 여기에 바로 나타납니다.</p>'}
+- <div class="sec">규칙</div><p class="stat">5레벨부터 싸울 수 있고, 자기 나라 본성 안은 안전합니다. 레벨이 높은 쪽의 피해는 줄어들어 누구나 겨뤄 볼 만합니다. 이기면 점수와 전공, 경험치를 얻습니다. 져도 장비와 경험치는 잃지 않고 점수만 조금 내려갑니다.</p>`}
++ <div class="sec">규칙</div><p class="stat">5레벨부터 싸울 수 있고, 자기 나라 본성 안은 안전합니다. 힘이 비슷하면 한 번에 큰 피해를 입지 않지만, 공격력 차이가 아주 크면 한 방에 쓰러질 수 있습니다. 싸우는 동안에는 체력 회복이 크게 줄고 회피는 25%까지만 됩니다. 이기면 점수와 전공, 경험치를 얻습니다. 져도 장비와 경험치는 잃지 않고 점수만 조금 내려갑니다.</p>`}
+ /* ── 점수: 이긴 쪽과 진 쪽이 각자 자기 몫을 계산. 같은 상대는 하루 5번까지 ── */
+ function pkScore(o,win){const p=pvS(),id=o.name+o.nat,c=p.day.o[id]=(p.day.o[id]||0)+1,E=1/(1+Math.pow(10,(clamp(o.pv?o.pv.r:1000,p.r-600,p.r+600)-p.r)/400));let d=win?Math.max(1,Math.round(22*(1-E))):-Math.max(1,Math.round(11*E));if(c>5)d=0;p.r=clamp(p.r+d,0,3000);p.best=Math.max(p.best||0,p.r);win?p.fk=(p.fk||0)+1:p.fd=(p.fd||0)+1;return d}
+ /* ── 고수(NPC)의 판단: 다가서고, 옆으로 돌고, 큰 기술을 보면 구르고, 예고된 기술을 씀 ── */
+@@ -52,7 +56,7 @@ function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=d
+  $('rvv').onclick=()=>{if(!P.dead||!P.pvd||RD.on||PV.on)return;if((S.rvT||0)>Date.now()){return}S.rvT=Date.now()+45000;P.dead=0;P.hp=st.hp*.6;P.mp=st.mp;P.inv=3;P.pvd=0;if(P.m){P.m.dead=0;resetAnim(P.m)}pillar(P.x,P.z,1.4,9,0xffd070,1.2);wave(P.x,P.z,5,0xffd070,.5);SFX.heal();dirty=1;$('rvv').hidden=true};
+  let ft=0,fk='';const ui=dt=>{if((ft-=dt)>0)return;ft=.12;P.cap=Math.min(st.hp*.45,P.cap+st.hp*.026);const e=$('fpv'),h=P.hunt&&peers.get(P.hunt);
+   let o=tgt&&(tgt.peer||tgt.rv)&&!gone(tgt)?tgt:P.la&&now-(P.laT||-99)<6?peers.get(P.la):null;if(o&&!o.peer&&!o.rv)o=null;const show=o&&!P.dead&&!sheet;
+-  if(!show){if(!e.hidden){e.hidden=true;fk=''}}else{const d=Math.round(Math.hypot(o.x-P.x,o.z-P.z)),hp=o.peer?o.hp:o.hp/o.mx,t=o.pv?PTR[tierOf(o.pv.r)][0]+' · ':o.rv?'NPC · ':'',k=[o.name||o.n,d,Math.round(hp*200)].join();if(k!==fk){fk=k;e.innerHTML=`<b><span style="color:${o.pv&&o.pv.red?'#ff5a4a':NAT[o.nat].css}">${esc(o.name||o.n)}</span><em>${t}${o.lv}레벨 · ${d}m</em></b><u><i style="width:${clamp(hp,0,1)*100}%"></i></u>`}e.hidden=false}
++  if(!show){if(!e.hidden){e.hidden=true;fk=''}}else{const d=Math.round(Math.hypot(o.x-P.x,o.z-P.z)),hp=o.peer?o.hp:o.hp/o.mx,t=o.pv?PTR[tierOf(o.pv.r)][0]+' · ':o.rv?'NPC · ':'',k=[o.name||o.n,d,Math.round(hp*200),o.shd||0].join();if(k!==fk){fk=k;e.innerHTML=`<b><span style="color:${o.pv&&o.pv.red?'#ff5a4a':NAT[o.nat].css}">${esc(o.name||o.n)}</span><em>${t}${o.lv}레벨 · ${d}m</em></b>${o.shd>0?`<small style="display:block;font:800 13px/1.4 var(--go);color:#ffe08a">보호막 ${Math.max(1,Math.round(o.shd*100))}% · 먼저 깨야 체력이 줄어듭니다</small>`:''}<u><i style="width:${clamp(hp,0,1)*100}%"></i></u>`}e.hidden=false}
+   const r=$('rvv'),w=(S.rvT||0)-Date.now();if(P.dead&&P.pvd&&!RD.on&&!PV.on){r.hidden=false;r.disabled=w>0;r.textContent=w>0?`제자리 부활 ${Math.ceil(w/1000)}초 뒤 가능`:'제자리에서 부활'}else r.hidden=true;
+   // 추격: 상대가 멀면 길을 다시 찾고, 가까우면 바로 공격
+   if(h&&!P.dead&&!RD.on&&!PV.on){if(jx||jy||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD)P.hunt='';else if(!foePeer(h)){if(h.hp<=0||inBase(h.x,h.z,h.nat))P.hunt=''}else{const d=Math.hypot(h.x-P.x,h.z-P.z);if(d<24){if(tgt!==h){tgt=h;path=[]}P.chase=1}else if(now-(P.hT||-9)>1.5){P.hT=now;route(h.x,h.z,8)}}}else if(!h)P.hunt=''};
+@@ -75,7 +79,7 @@ function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=d
+ /* 자리를 비워 멈춘 상대(휴대폰 화면 꺼짐, 다른 앱 사용): 피해에 응답이 없으면 내 화면에서 직접 쓰러뜨림 */
+ const ghMx=o=>(CLS[o.job||o.cls].hp+o.lv*30)*1.9*rbMul(o.rb);
+ function ghHit(o,d,a){const R_=pwLv(S.lv,S.rb)/pwLv(o.lv,o.rb);if(!o.g0){o.g0=now;o.gd=0;o.ga=a}o.gd+=d*clamp(Math.pow(1/R_,R_>1?.35:.75),.05,4)/ghMx(o)}
+-{const on0=onPeers,p0=player,ov0=overlay;let t=0;const clr=o=>{o.g0=0;o.gd=0;o.fz=0;o.gk=0};
++{const on0=onPeers,p0=player,ov0=overlay;let t=0;const clr=o=>{o.gw=0;o.gl=0;o.g0=0;o.gd=0;o.fz=0;o.gk=0};
+  onPeers=ch=>{const keep=new Map();for(const[k,o]of peers)keep.set(k,o.sg);on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;const sg=[q.x,q.z,q.r,q.a,q.h].join();o.rh=o.hp;if(keep.get(p.peer)!==undefined&&keep.get(p.peer)!==sg)clr(o);o.sg=sg;if(o.fz)o.hp=o.gk?0:Math.max(0,o.rh-o.gd)}};
+- player=dt=>{p0(dt);if((t-=dt)>0||!S)return;t=.15;for(const o of peers.values()){if(!o.g0)continue;if(o.gk){if(now-o.gk>14){clr(o);o.hp=o.rh||1}continue}if(!(P.atkd[o.peer]>now+54)){clr(o);o.hp=o.rh===undefined?o.hp:o.rh;continue}if(!o.fz&&now-o.g0>2.4&&!PV.on)o.fz=1;if(!o.fz)continue;o.hp=Math.max(0,(o.rh===undefined?1:o.rh)-o.gd);if(o.hp>0)continue;o.gk=now;if(P.pk)P.pk[o.peer]=o.ga;dirty=1;const n=pvS().day.o[o.name+o.nat]||0;SFX.kill(5);pillar(o.x,o.z,1.5,9,0xff3a20,1);log(`자리를 비운 ${o.name} 님을 쓰러뜨렸습니다.`);if(n<5){S.pk++;gain(80*o.lv,40*o.lv);qhit('pk')}pvKill(o,o.pv?o.pv.k:0);if(tgt===o)tgt=null}};
++ player=dt=>{p0(dt);if((t-=dt)>0||!S)return;t=.15;for(const o of peers.values()){if(!o.g0)continue;if(!o.gk&&o.rh<=0){clr(o);continue} /* 정말 쓰러진 사람을 '자리 비움'으로 또 세지 않음 */if(o.gk){if(now-o.gk>14){clr(o);o.hp=o.rh||1}continue}if(!(P.atkd[o.peer]>now+54)){clr(o);o.hp=o.rh===undefined?o.hp:o.rh;continue}o.gw=(o.gw||0)+Math.min(.3,now-(o.gl||now));o.gl=now;if(!o.fz&&o.gw>2.4&&!PV.on)o.fz=1; /* 내 기기가 멈칫한 시간은 빼고 셈: 멀쩡한 상대를 자리 비움으로 보지 않게 */if(!o.fz)continue;o.hp=Math.max(0,(o.rh===undefined?1:o.rh)-o.gd);if(o.hp>0)continue;o.gk=now;if(P.pk)P.pk[o.peer]=o.ga;dirty=1;const n=pvS().day.o[o.name+o.nat]||0;SFX.kill(5);pillar(o.x,o.z,1.5,9,0xff3a20,1);log(`자리를 비운 ${o.name} 님을 쓰러뜨렸습니다.`);if(n<5){S.pk++;gain(80*o.lv,40*o.lv);qhit('pk')}pvKill(o,o.pv?o.pv.k:0);if(tgt===o)tgt=null}};
+  overlay=dt=>{ov0(dt);if(!started||PV.on)return;for(const q of peers.values())if(q.fz&&!q.gk&&Math.hypot(q.x-P.x,q.z-P.z)<40){const p=proj(q.x,hgt(q.x,q.z)+2.1+(q.mt?.8:0),q.z);if(p)text('자리 비움',p[0],p[1]-23,13,'#c8d0de')}}}
+diff --git a/hudfit.js b/hudfit.js
+index c4ceeef..3e9e216 100644
+--- a/hudfit.js
++++ b/hudfit.js
+@@ -42,10 +42,10 @@
+  new MutationObserver(fit).observe(e,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',()=>e.hidden||fit())}
+ 
+ /* 설정: 휴대폰 진동과 화면 흔들림. 기기마다 따로 기억 */
+-var OPTV={vb:1,sk:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc_opt')||'{}'))}catch{}
+- const o=open,a0=advAct,row=()=>`<div class="sec">전투 진동</div><div class="row"><button data-a="opt" data-k="vb">휴대폰 진동 ${OPTV.vb?'끄기':'켜기'}</button><button data-a="opt" data-k="sk">화면 흔들림 ${OPTV.sk?'끄기':'켜기'}</button></div>`;
++var OPTV={vb:1,sk:1,bg:1,hs:1};{try{Object.assign(OPTV,JSON.parse(localStorage.getItem('pc_opt')||'{}'))}catch{}
++ const o=open,a0=advAct,row=()=>`<div class="sec">전투 진동</div><div class="row"><button data-a="opt" data-k="vb">휴대폰 진동 ${OPTV.vb?'끄기':'켜기'}</button><button data-a="opt" data-k="sk">화면 흔들림 ${OPTV.sk?'끄기':'켜기'}</button><button data-a="opt" data-k="bg">다른 앱에서도 계속 ${OPTV.bg?'끄기':'켜기'}</button><button data-a="opt" data-k="hs">폰에서 간단한 화면 ${OPTV.hs?'끄기':'켜기'}</button></div>`;
+  open=w=>{const r=o(w);if(w==='set'){const d=document.createElement('div');d.innerHTML=row();d.id='optv';$('bd').prepend(d)}return r};
+- advAct=(a,k,b)=>{if(a!=='opt')return a0(a,k,b);OPTV[k]=OPTV[k]?0:1;if(!OPTV.vb&&navigator.vibrate)try{navigator.vibrate(0)}catch{}try{localStorage.setItem('pc_opt',JSON.stringify(OPTV))}catch{}toast((k==='vb'?'휴대폰 진동':'화면 흔들림')+(OPTV[k]?'을 켰습니다':'을 껐습니다'));const e=$('optv');if(e)e.innerHTML=row();return true}}
++ advAct=(a,k,b)=>{if(a!=='opt')return a0(a,k,b);OPTV[k]=OPTV[k]?0:1;if(!OPTV.vb&&navigator.vibrate)try{navigator.vibrate(0)}catch{}try{localStorage.setItem('pc_opt',JSON.stringify(OPTV))}catch{}toast((k==='hs'?'간단한 화면을':k==='bg'?'다른 앱에서도 계속하기':k==='vb'?'휴대폰 진동을':'화면 흔들림을').replace(/기$/,'기를')+(OPTV[k]?' 켰습니다':' 껐습니다'));const e=$('optv');if(e)e.innerHTML=row();if(k==='hs'&&typeof HSM!=='undefined')HSM.run();return true}}
+ 
+ /* 레벨 상승과 보상 고르기: 화면 크기에 맞춰 작게, 함께 뜨면 레벨 상승은 위쪽 작은 표시로 */
+ {const s=document.createElement('style');s.textContent=`#lvu{--w:min(216px,42vw,33vh)!important}#lvu.g-big{--w:min(250px,48vw,38vh)!important}#lvu.g-cp{--w:min(126px,27vw,19vh)!important}
+diff --git a/main.js b/main.js
+index 1cbe7a1..2746895 100644
+--- a/main.js
++++ b/main.js
+@@ -52,7 +52,8 @@ function hitBy(u){const c=u.opt.cls;if(!u.o)return;if(c===0){strike(u.o,'sword',
+ /* ───────── 전투 ───────── */
+ const foePeer=q=>PV.on?pvpFoe(q):!pvpBusy(q)&&!RD.on&&!q.raid&&pkOk(q)&&(sgOpen(q)||!inBase(q.x,q.z,q.nat)&&!inBase(P.x,P.z,S.nat))&&q.hp>0;
+ const side_=(x,z)=>{if(x>500)return 'r';const d=Math.hypot(x,z);if(d<30.5)return 'f';if(d<40)return 'b';if(d>189)return 'x';for(const k of NK)if(Math.hypot(x-NAT[k].x,z-NAT[k].z)<23.500)return k;return 'o'},reach=m=>side_(m.x,m.z)===side_(P.x,P.z);
+-const td=m=>Math.hypot(m.x-P.x,m.z-P.z)-(m.boss?m.scale*.55:.35),gone=m=>!m||m.dead||(m.peer&&!peers.has(m.peer));
++const td=m=>Math.hypot(m.x-P.x,m.z-P.z)-(m.boss?m.scale*.55:.35),gone=m=>!m||m.dead||(m.peer&&(!peers.has(m.peer)||m.hp<=0)); // 쓰러진 유저도 대상에서 뺌
++
+ function near(r=22){let b=null,d=r;for(const m of units)if(!m.dead&&(reach(m)||td(m)<3.5)){const k=td(m)-(m.agr?7:0)-(quest()[0]==='pk'&&m.npc?5:0);if(k<d)d=k,b=m}for(const q of peers.values())if(foePeer(q)&&td(q)<Math.min(d,14))d=td(q),b=q;for(const q of BS)if(!q.dead&&!q.shield&&td(q)<r&&(!b||quest()[0]==='b'||RD.on))b=q;return b}
+ const all=()=>[...units.filter(u=>!u.dead),...BS.filter(q=>!q.dead),...[...peers.values()].filter(foePeer)];
+ // 유저의 공격을 방어력으로 깎음: 방어력이 높을수록 많이 막고, 아주 센 공격은 덜 막힘. (hurt 가 빼는 몫은 부르는 쪽에서 미리 더해 둠)
+@@ -60,7 +61,7 @@ const defCut=d=>d<=0?0:d*d/(d+6*Math.max(0,st.def));
+ function hurt(d,from){if(P.dead||!started)return;if(P.inv>0){if(now-(P.rlT||-9)<.64)perfect();else num(P.x,hgt(P.x,P.z)+2,P.z,'회피','#9fe8ff',17);return}if(Math.random()<st.ev+(P.sp>1?.05:0)){evade();return}gauge(1.2);d=Math.max(1,Math.round((from?d-st.def*.5:Math.max(d*(S.lv>50?.35:.15),d-st.def*.5))*(P.buff>0&&S.cls===0?.5:1)));P.hp-=d;heat=1;num(P.x,hgt(P.x,P.z)+2,P.z,'-'+fmt(d),'#ff6a50',18);gotHit(d,from);if(P.hp<=0){P.hp=0;P.dead=4;auto=RD.on&&auto;if(RD.on)RD.deaths++;tgt=null;path=[];dest=null;P.m&&(P.m.dead=1);SFX.die();if(from){P.kx={p:from,n:(P.kx?P.kx.n:0)+1};log(`${peers.has(from)?peers.get(from).name+' 님':'적'}의 공격에 쓰러졌습니다.`)}toast('전사했습니다');log('잠시 후 본성에서 부활합니다. 장비와 경험치는 잃지 않습니다.');dirty=1}}
+ function deal(m,mul,o={}){if(m.wall){wallDeal(m,mul,o);return}if(gone(m))return;if(m.shield){num(m.x,hgt(m.x,m.z)+4,m.z,'보호막','#9fc8ff',17);return}const fr=react(m,mul,o);if(fr)mul*=fr;const cr=(P.crN>0&&!o.tick?(P.crN--,1):0)||Math.random()<st.crit+(o.cr||0),d=Math.max(1,Math.round(st.atk*mul*(cr?st.cd:1)*(m.fx&&m.fx.shock>0?1.2:1)*(P.buff>0?(S.cls===2?1.15:1.3):1)*rnd(.9,1.1))),y=hgt(m.x,m.z)+(m.boss?3:1.15);
+  heat=1;SFX.hit(cr,mul>3,m,o);gauge(o.tick?.5:1.9);if(st.ls&&P.hp<st.hp&&!P.dead){const h=d*st.ls;P.hp=Math.min(st.hp,P.hp+h);P.lsA=(P.lsA||0)+h;if(now-(P.lsT||0)>.7&&P.lsA>=1){P.lsT=now;num(P.x,hgt(P.x,P.z)+2.2,P.z,'+'+fmt(P.lsA),'#ff8fa0',15);part(m.x,hgt(m.x,m.z)+1.2,m.z,(P.x-m.x)*1.6,.6,(P.z-m.z)*1.6,.6,.3,0xff3050,0,.3);P.lsA=0}}num(m.x,y+(m.boss?3:1),m.z,fmt(d),cr?'#ffd24a':'#ffffff',cr?30:20,cr);impact(m,y,d,cr,mul,o);
+- if(o.s)afflict(m,o.s);if(m.boss){m.mine+=d/bF(m);dirty=1;return}if(m.peer){P.pk=P.pk||{};P.pk[m.peer]=(P.pk[m.peer]||0)+Math.round(d*.55);m.lastHit=now;dirty=1;return}
++ if(o.s)afflict(m,o.s);if(m.boss){m.mine+=d/bF(m);dirty=1;return}if(m.peer){P.pk=P.pk||{};const v_=(P.pk[m.peer]||0)+Math.round(d*.55);delete P.pk[m.peer];P.pk[m.peer]=v_; /* 방금 때린 상대를 맨 뒤로: 보내는 목록이 마지막 6명이라, 일곱 명과 싸운 뒤 처음 상대에게 피해가 안 가던 문제 */m.lastHit=now;dirty=1;return}
+  m.hp-=d;m.agr=1;const a=Math.atan2(m.x-P.x,m.z-P.z);m.px=Math.sin(a);m.pz=Math.cos(a);m.push=cr||mul>2?1:.4;m.stun=cr||mul>2?.45:.12;if(m.o&&!m.o.lock)strike(m.o,'hit',1.2);if(m.hp<=0)slay(m,cr)}
+ function slay(m,cr){launch(m,cr);m.dead=.001;m.hp=0;if(m.o){m.o.dead=1}if(tgt===m)tgt=null;S.kills++;streak=now-killT<6?streak+1:1;killT=now;SFX.kill(streak,m);hold(cr?.13:.07,1);vib(cr?[30,20,50]:22,40);gauge(4);const c=$('combo');if(streak>1){c.innerHTML=`${streak}<small>연속 처치</small><u></u>`;c.classList.add('on')}const y=hgt(m.x,m.z);burst(m.x,y+1,m.z,[0xff4020,0xffb050],24,8,.26,.7);for(let i=0;i<8;i++)later(()=>part(m.x+rnd(-.4,.4),y+.6,m.z+rnd(-.4,.4),(P.x-m.x)*1.4,rnd(1,2.500),(P.z-m.z)*1.4,.75,.3,0xffd070,0,.4),.25+i*.02);
+  m.fx=null;const lo=clamp(1-(S.lv-m.lv-Math.max(6,S.lv*.13))*.1,.15,1)*(1+Math.min(.5,streak*.03));gain(Math.round(m.xp*lo),Math.round(m.g*rnd(.8,1.3)));if(Math.random()<(m.npc?.3:.24))addItem(mkItem(m.lv));if(Math.random()<.13){S.pot++;log('회복약 1개를 얻었습니다.')}if(m.raid){return}if(m.npc){S.pk++;S.honor+=2;num(P.x,y+2.6,P.z,'전공 +2',NAT[S.nat].css,15);qhit('pk')}else qhit('k',m.kind)}
+@@ -186,16 +187,16 @@ const yawTo=(a,k)=>{if(pt.size||!camAuto())return;if(CM==='front')a+=Math.PI;els
+ function home(){const b=NAT[S.nat],a=b.a+Math.PI;P.x=b.x+Math.sin(a)*9;P.z=b.z+Math.cos(a)*9;P.r=a;yaw=a+Math.PI;cp.set(P.x,0,P.z)}
+ /* ───────── 온라인 ───────── */
+ let room=null,db=null,uid=null,cloud=false,dirty=0,lastS=0;const f2=v=>Math.round(v*100)/100,nn=(v,a,b,d=0)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
+-function pushP(){if(!room||!S||now-lastS<.1)return;const mv=P.sp>0||P.ls>0,hr=Math.round(P.hp/st.hp*100);if(hr!==P.hs_&&(P.hp<=0||P.hs_===0||Math.abs(hr-P.hs_)>=2||P.hs_===undefined||now-lastS>.5))dirty=1;if(!dirty&&!mv&&now-lastS<4)return;P.hs_=hr;P.ls=P.sp;dirty=0;lastS=now;const e=look();const pk={};if(P.pk)Object.keys(P.pk).slice(-6).forEach(k=>pk[k]=P.pk[k]);room.presence({x:f2(P.x),z:f2(P.z),r:f2(P.mt?P.r:fR()),s:f2(P.sp),n:S.name,t:S.nat,c:S.cls,l:S.lv,h:f2(P.hp/st.hp),q:[e.w,e.a,e.h,e.c,e.e,e.f,e.k,e.b,e.z,e.tw|0,e.ta|0,e.th|0,e.tk|0,e.ts|0,e.gs|0],a:(P.acts||0)+(P.rfa||0),k:P.ak||1,v:typeof FLY==='undefined'?P.mt||0:FLY.v(),b:BS.filter(b=>b.mine>0&&!b.raid).slice(0,4).map(b=>[b.id,b.ep,Math.round(b.mine)]),R:RD.on?[RD.lv,RD.run,RD.t0,Math.round(RD.b?RD.b.mine:0)]:null,m:P.say||null,W:wallState(),j:S.job||0,i:0,u:P.bo||null,e:S.rb||0,G:ptState(),V:pvpState(),g:pk,F:fnState(),L:S.ap||null,y:P.kx||null,o:P.capT&&war.own===S.nat?[war.ep,P.capT]:null}).catch(()=>{})}
++function pushP(){if(!room||!S||now-lastS<.1)return;const mv=P.sp>0||P.ls>0,hr=Math.round(P.hp/st.hp*100);if(hr!==P.hs_&&(P.hp<=0||P.hs_===0||Math.abs(hr-P.hs_)>=2||P.hs_===undefined||now-lastS>.5))dirty=1;if(!dirty&&!mv&&now-lastS<4)return;P.hs_=hr;P.ls=P.sp;dirty=0;lastS=now;const e=look();const pk={};if(P.pk)Object.keys(P.pk).slice(-6).forEach(k=>pk[k]=P.pk[k]);room.presence({x:f2(P.x),z:f2(P.z),r:f2(P.mt?P.r:fR()),s:f2(P.sp),n:S.name,t:S.nat,c:S.cls,l:S.lv,h:P.hp>0?Math.max(.01,f2(P.hp/st.hp)):0,q:[e.w,e.a,e.h,e.c,e.e,e.f,e.k,e.b,e.z,e.tw|0,e.ta|0,e.th|0,e.tk|0,e.ts|0,e.gs|0],a:(P.acts||0)+(P.rfa||0),k:P.ak||1,v:typeof FLY==='undefined'?P.mt||0:FLY.v(),b:BS.filter(b=>b.mine>0&&!b.raid).slice(0,4).map(b=>[b.id,b.ep,Math.round(b.mine)]),R:RD.on?[RD.lv,RD.run,RD.t0,Math.round(RD.b?RD.b.mine:0)]:null,U:typeof PF==='undefined'?null:PF.U(),m:P.say||null,W:wallState(),j:S.job||0,i:0,u:P.bo||null,e:S.rb||0,G:ptState(),V:pvpState(),g:pk,A:Math.round(st.atk)||0,D:P.sh>0?Math.max(.01,f2(P.sh/st.hp)):0,F:fnState(),L:S.ap||null,y:P.kx||null,o:P.capT&&war.own===S.nat?[war.ep,P.capT]:null}).catch(()=>{})}
+ function onPeers(ch){const seen=new Set();for(const p of ch.peers){if(p.sameTab||p.kind!=='viewer')continue;const q=p.presence;if(typeof q.n!=='string'||!NAT[q.t]||!started)continue;seen.add(p.peer);const c=Math.floor(nn(q.c,0,2)),eq=(Array.isArray(q.q)?q.q:[]).map((v,i)=>i>8?LG.chk(v):Math.floor(nn(v,-1,i===4||i===5?15:4,-1))),jb=jobOf(q.j,c),lk=Array.isArray(q.L)&&q.L.length<40?q.L:null,key=[q.t,c,jb,lk?lk.join('.'):''].join(),ek=eq.join();let o=peers.get(p.peer);
+-  if(!o){o={peer:p.peer,x:nn(q.x,-XW.MW,RX+40),z:nn(q.z,-XW.MW,XW.MW),r:0,say:q.m&&q.m.n,a:q.a,s0:0,hit:q.g&&nn(q.g[MYP()],0,1e9),kx:q.y&&q.y.n};peers.set(p.peer,o);log(`${NAT[q.t].n}의 ${q.n.slice(0,10)} 님이 접속했습니다.`)}
++  if(!o){o={peer:p.peer,x:nn(q.x,-XW.MW,RX+40),z:nn(q.z,-XW.MW,XW.MW),r:0,say:q.m&&q.m.n,a:q.a,s0:0,hit:q.g&&nn(q.g[MYP()],0,1e15),kx:q.y&&q.y.n};peers.set(p.peer,o);log(`${NAT[q.t].n}의 ${q.n.slice(0,10)} 님이 접속했습니다.`)}
+   if(o.key!==key){o.key=key;o.ek=ek;o.m&&sc.remove(o.m.g);o.m=null;makeChar({n:q.t,cls:c,job:jb,ap:lk,eq:{w:eq[0],a:eq[1],h:eq[2],c:eq[3],e:eq[4]||0,f:eq[5]||0,k:eq[6],b:eq[7],z:eq[8],...LG.eq(eq)}}).then(m=>{if(peers.get(p.peer)!==o||o.key!==key)return;m.war=1;o.m=m;sc.add(m.g);const g=o.ek.split(',').map(Number);dress(m,{w:g[0],a:g[1],h:g[2],c:g[3],e:g[4]||0,f:g[5]||0,k:g[6],b:g[7],z:g[8],...LG.eq(g)})})}else if(o.ek!==ek){o.ek=ek;o.m&&dress(o.m,{w:eq[0],a:eq[1],h:eq[2],c:eq[3],e:eq[4]||0,f:eq[5]||0,k:eq[6],b:eq[7],z:eq[8],...LG.eq(eq)})}
+-  Object.assign(o,{tx:nn(q.x,-XW.MW,RX+40),tz:nn(q.z,-XW.MW,XW.MW),tr:nn(q.r,-99,99),s:nn(q.s,0,14),name:q.n.slice(0,10),nat:q.t,cls:c,job:jb,lv:Math.floor(nn(q.l,1,MAXLV,1)),hp:nn(q.h,0,1,1)});
++  Object.assign(o,{tx:nn(q.x,-XW.MW,RX+40),tz:nn(q.z,-XW.MW,XW.MW),tr:nn(q.r,-99,99),s:nn(q.s,0,14),name:q.n.slice(0,10),nat:q.t,cls:c,job:jb,lv:Math.floor(nn(q.l,1,MAXLV,1)),atk:nn(q.A,0,1e12),shd:nn(q.D,0,9),hp:nn(q.h,0,1,1)});
+   if(q.a!==o.a){o.a=q.a;if(o.m&&Math.hypot(o.x-P.x,o.z-P.z)<45){const k=nn(q.k,1,3,1),R_=typeof RIDEF==='undefined'?o.r:RIDEF.peer(o,q,k);motion(o.m,c,k);const y=hgt(o.x,o.z)+(o.rfy||0);if(c===0){SFX.swing(.7);later(()=>slash(o.x,y+1.15,o.z,k>1?3.2:2.2,R_,.2,NAT[o.nat].c,.26),.15)}else{const a=V(o.x,y+1.4,o.z),r=R_;SFX[c===1?'arrow':'fire'](.6);shot(a,()=>V(o.x+Math.sin(r)*10,y+1,o.z+Math.cos(r)*10),NAT[o.nat].c,{arrow:c===1,n:3},()=>burst(o.x+Math.sin(r)*10,y+1,o.z+Math.cos(r)*10,NAT[o.nat].c,10,5))}if(k===3){circle(o.x,o.z,3,NAT[o.nat].c,1);SFX.boom(.4)}}}
+   if(q.m&&typeof q.m.t==='string'&&q.m.n!==o.say){o.say=q.m.n;const t=q.m.t.slice(0,60);o.bub=[t,now+6];log(o.name+': '+t,1)}
+   mountPeer(o,q.v);wallPeer(p.peer,q.W);peerBoss(p.peer,o,q);
+   // PK: 상대가 나에게 준 누적 피해를 반영 (한 번에 최대 체력의 35%까지)
+-  const g=q.g&&typeof q.g==='object'?nn(q.g[MYP()],0,1e9):0;if(g>(o.hit||0)){const d=g-(o.hit||0);if(pkTake(o)&&(sgOpen(o)||!inBase(P.x,P.z,S.nat))&&Math.hypot(o.tx-P.x,o.tz-P.z)<30)pkHurt(o,d,p.peer)}o.hit=g;
++  const g=q.g&&typeof q.g==='object'?nn(q.g[MYP()]===undefined?o.hit||0:q.g[MYP()],0,1e15):o.hit||0;if(g>(o.hit||0)){const d=g-(o.hit||0);if(pkTake(o)&&(sgOpen(o)||!inBase(P.x,P.z,S.nat))&&Math.hypot(o.tx-P.x,o.tz-P.z)<30)pkHurt(o,d,p.peer)}o.hit=g;
+   if(q.y&&q.y.n!==o.kx){o.kx=q.y.n;if(q.y.p===MYP()&&o.lastHit&&now-o.lastHit<12){S.pk++;const hn=o.nat!==S.nat?15:0;S.honor+=hn;log(`${o.name} 님을 쓰러뜨렸습니다.${hn?' 전공 +15':''}`);SFX.kill(5);SFX.gong(.8);pillar(o.x,o.z,1.5,9,0xff3a20,1);gain(80*o.lv,40*o.lv);qhit('pk');rank()}}
+   if(Array.isArray(q.o)&&q.o[0]===war.ep&&nn(q.o[1],0,Date.now()+60000)>(war.seen||0)&&q.o[1]>(P.capT||0)){war.seen=q.o[1];if(war.own!==o.nat)capture(o.nat,0)}}
+  peers.forEach((o,k)=>{if(!seen.has(k)){o.m&&sc.remove(o.m.g);o.m&&dropTrail(o.m);peers.delete(k)}});$('net').textContent=peers.size?`${peers.size+1}명 접속 중`:'혼자 접속 중'}
+@@ -248,6 +249,10 @@ const SHH={on:0,n:0};
+ const GV2={r0:ratio,lo:0,ok:0,up:0,skip:0};const gov2=fps=>{if(!started||document.hidden){GV2.skip=3;return}const k=(RD.on?1:0)+(typeof SG!=='undefined'&&SG.on?2:0)+(PV.on?4:0);if(k!==GV2.k){GV2.k=k;GV2.skip=4}if(GV2.skip>0){GV2.skip--;GV2.lo=GV2.ok=0;return}
+  const set=()=>{ratio=Math.min(GV2.r0,[9,1.25,1.1,1,.85][slow]);SHH.on=slow>1?1:0;BL.ok=slow<3;GV2.lo=GV2.ok=0;GV2.skip=2;size()};
+  if(fps<32&&slow<4){GV2.ok=0;if(++GV2.lo>1){slow++;set()}}else if(fps<46&&slow<2){GV2.ok=0;GV2.lo+=.5;if(GV2.lo>1.6){slow++;set()}}else{GV2.lo=0;if(slow&&fps>(slow>2?46:54)&&GV2.up<4){if(++GV2.ok>5){slow--;GV2.up++;set()}}else GV2.ok=0}};
+-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(raw<=0)return;if(started&&!document.hidden&&raw<.5)govern(raw);setMusic(!started?'town':RD.on||PV.on||BS.some(b=>!b.dead&&Math.hypot(b.x-P.x,b.z-P.z)<26)||Math.hypot(P.x,P.z)<31&&units.some(u=>u.fort&&u.agr&&!u.dead)?'war':inBase(P.x,P.z,S.nat)?'town':'hunt');music();if(slowT>0){slowT-=raw;tick(Math.min(raw,.05)*.4)}else if(stop>0){stop=Math.min(stop,.09)-raw;tick(Math.min(raw,.05)*.18)}else tick(Math.min(raw,.05));if(started){faceTick();padTick(Math.min(raw,.05))}render();fr++;ft+=raw;if(ft>2){const fps=fr/ft;fr=ft=0;gov2(fps)}}
++/* 최소화·다른 탭·다른 앱에서도 전투가 멈추지 않게: 화면 갱신(rAF)이 끊기면 Worker 타이머가 계산만 이어받는다(그리기는 생략).
++   브라우저가 타이머를 늦춰도 밀린 시간을 50ms 씩 나눠 따라잡는다(최대 2초). rAF 가 다시 이어지면 즉시 원래 방식으로 돌아간다 */
++let rafAt=0,rafOk=1,bgRun=0;function frame(t){requestAnimationFrame(frame);const n=performance.now();rafOk=n-rafAt<200;rafAt=n;if(rafOk||n-last>25)loop(Math.max(t,last+.1))}
++try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'],{type:'text/javascript'})));w.onmessage=()=>{const t=performance.now();if(!rafAt||rafOk&&t-rafAt<200)return;rafOk=0;if(t-last<25)return;if(t-last>2000)last=t-2000;bgRun=1;try{while(t-last>1)loop(Math.min(t,last+50))}finally{bgRun=0}}}catch(e){console.warn('bg',e)}
++function loop(t){const raw=(t-last)/1000;last=t;if(raw<=0)return;if(started&&!bgRun&&!document.hidden&&raw<.5)govern(raw);setMusic(!started?'town':RD.on||PV.on||BS.some(b=>!b.dead&&Math.hypot(b.x-P.x,b.z-P.z)<26)||Math.hypot(P.x,P.z)<31&&units.some(u=>u.fort&&u.agr&&!u.dead)?'war':inBase(P.x,P.z,S.nat)?'town':'hunt');music();if(slowT>0){slowT-=raw;tick(Math.min(raw,.05)*.4)}else if(stop>0){stop=Math.min(stop,.09)-raw;tick(Math.min(raw,.05)*.18)}else tick(Math.min(raw,.05));if(started){faceTick();padTick(Math.min(raw,.05))}if(bgRun)return;render();fr++;ft+=raw;if(ft>2){const fps=fr/ft;fr=ft=0;gov2(fps)}}
+ async function init(){sc.add(sky,sun,sun.target,rim,pts,...lights);const bar=k=>$('go').firstChild.style.transform=`scaleX(${k})`;size();const pr=setInterval(()=>bar(clamp(loaded/64,0,1)),120);if(typeof BOOT!=='undefined')BOOT.pre();setupLight();await new Promise(r=>setTimeout(r));buildWorld();await new Promise(r=>setTimeout(r));const o=online().catch(()=>{});await loadAnim();await Promise.race([o,new Promise(r=>setTimeout(r,6000))]);const n=local?[local.nat,local.cls]:[pn,pc];await loadG((n[1]?'f':'m')+n[0]);await show();if(typeof BOOT!=='undefined')await BOOT.scene();clearInterval(pr);
+- const hot=window.claude&&claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({play:started,s:S,rs:upSnap()}));requestAnimationFrame(loop);readyOK=true;ready();if(typeof BOOT!=='undefined')BOOT.post();else{drawMap();menuArt();warmFx()}const d=hot&&hot.data;if(d&&d.play&&good(d.s)){local=d.s;making=false;$('go').lastChild.textContent='전장으로 돌아가기'}}
++ const hot=window.claude&&claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({play:started,s:S,rs:upSnap()}));last=rafAt=performance.now();requestAnimationFrame(frame);readyOK=true;ready();if(typeof BOOT!=='undefined')BOOT.post();else{drawMap();menuArt();warmFx()}const d=hot&&hot.data;if(d&&d.play&&good(d.s)){local=d.s;making=false;$('go').lastChild.textContent='전장으로 돌아가기'}}
+diff --git a/party.js b/party.js
+index 6c9adac..64a52cf 100644
+--- a/party.js
++++ b/party.js
+@@ -17,7 +17,7 @@ function ptPop(h){const e=$('ptq');e.innerHTML=`<div class="hd"><div>${h[0]}</di
+ /* ── 따라가기 ── */
+ function ptFollow(p){PT.fol=PT.fol===p?'':p;const o=peers.get(p);P.fdst=0;if(PT.fol&&o){auto&&huntStop();toast(`${o.name} 님을 따라갑니다`)}else toast('따라가기를 멈췄습니다');ptUI()}
+ const huntStop=()=>{path=[];dest=null;tgt=null};
+-function ptWalk(dt){if(!PT.fol)return;const o=peers.get(PT.fol);if(!o||!ptIn(o)){PT.fol='';ptUI();return}if(P.dead||RD.on||ptBusy()||o.tx>1000)return;const man=Math.hypot(jx,jy)>.15||['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys[k]);if(man){P.fdst=0;return}const d=Math.hypot(o.x-P.x,o.z-P.z),far=d>(auto&&!gone(tgt)?15:6);
++function ptWalk(dt){if(!PT.fol)return;const o=peers.get(PT.fol);if(!o||!ptIn(o)){PT.fol='';ptUI();return}if(P.dead||RD.on||TW.on||ptBusy()||o.tx>500)return;const man=Math.hypot(jx,jy)>.15||['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys[k]);if(man){P.fdst=0;return}const d=Math.hypot(o.x-P.x,o.z-P.z),far=d>(auto&&!gone(tgt)?15:6);
+  if(d>16&&o.mt&&!P.mt&&(S.mounts||[]).length&&typeof mountOn==='function')mountOn();if(far||P.fdst&&d>4){if(d>34){if(!path.length||now-(P.frt||-9)>4){P.frt=now;tgt=null;route(o.x,o.z,4)}}else{path=[];P.stk=0;tgt=null;const a=Math.atan2(P.x-o.x,P.z-o.z);dest=[o.x+Math.sin(a)*3.2,o.z+Math.cos(a)*3.2];if(!walk(...dest))dest=[o.x,o.z]}P.fdst=1}else if(P.fdst){P.fdst=0;dest=null;path=[];if(P.mt&&!o.mt)mountOff()}}
+ /* ── 함수에 이어 붙임 ── */
+ {const on0=onPeers,p0=player,s0=slay,g0=gain,ov0=overlay,h0=huntGo,ap0=autoPick,o0=open,a0=advAct,m0=mini,mv0=mapView;let kill=0,sT=0,uT=0;
+@@ -33,15 +33,15 @@ function ptWalk(dt){if(!PT.fol)return;const o=peers.get(PT.fol);if(!o||!ptIn(o))
+    if(PT.i&&g.i===PT.i&&g.k.includes(me)){const l=ptLead();if(l&&l.o===o)ptLeave('파티장이 파티에서 내보냈습니다.')}}
+   if(PT.i){const now_=new Map(ptMem().map(o=>[o.peer,o.name]));for(const[k,n]of now_)if(!PT.seen.has(k)){log(`${n} 님이 파티에 들어왔습니다.`);SFX.quest()}for(const[k,n]of PT.seen)if(!now_.has(k))log(`${n} 님이 파티를 떠났습니다.`);PT.seen=now_;const l=ptAll();if(l.length>PMAX&&l.findIndex(q=>!q.o)>=PMAX)ptLeave('파티가 가득 차 들어가지 못했습니다.');
+    // 파티장이 레이드에 들어가면 물어봄
+-   const L=ptLead();if(L&&L.o&&L.o.raid&&!RD.on&&!P.dead&&!ptBusy()&&!PT.rq&&PT.rd!==L.o.raid[1]&&RAID[L.o.raid[0]]&&Date.now()-nn(L.o.raid[2],0,Date.now())<200000){PT.rd=L.o.raid[1];PT.rq={rd:L.o.raid[0],till:Date.now()+25000};ptPop([`<b>혈월제단 ${RAID[L.o.raid[0]].n}</b><small>파티장 ${esc(L.o.name)} 님이 레이드에 들어갔습니다.<br>권장 ${RAID[L.o.raid[0]].lv}레벨</small>`,'함께 입장'])}}
++   const L={o:ptMem().find(o=>o.raid&&PT.rd!==o.raid[1]&&RAID[o.raid[0]]&&Date.now()-nn(o.raid[2],0,Date.now())<200000)};if(L.o&&!RD.on&&!TW.on&&!P.dead&&!ptBusy()&&!PT.rq){PT.rd=L.o.raid[1];PT.rq={rd:L.o.raid[0],till:Date.now()+25000};ptPop([`<b>혈월제단 ${RAID[L.o.raid[0]].n}</b><small>파티원 ${esc(L.o.name)} 님이 레이드에 들어갔습니다.<br>권장 ${RAID[L.o.raid[0]].lv}레벨</small>`,'함께 입장'])}}
+   ptUI()};
+  slay=(m,cr)=>{const k=PT.i&&!m.ai&&!m.raid;kill=k?1:0;s0(m,cr);kill=0;if(k&&!m.npc&&m.kind>=0&&m.kind<4){PT.q[m.kind]++;dirty=1}};
+  gain=(x,g)=>{if(kill&&PT.i){const n=ptNear().length;if(n){x=Math.round(x*(1+.08*n));PT.x[0]+=x;PT.x[1]+=g;dirty=1}}return g0(x,g)};
+  player=dt=>{ptWalk(dt);p0(dt);if((sT-=dt)<=0){sT=.5;const T_=Date.now();if(PT.v&&PT.v.till<T_){PT.v=null;dirty=1;log('파티 초대에 응답이 없습니다.');if(!$('pvs').hidden)pvSheet()}if(PT.a&&PT.a.till<T_){PT.a=null;dirty=1}if(PT.rq){if(PT.rq.till<T_)ptAns(0);else $('ptq').lastChild.style.transform=`scaleX(${clamp((PT.rq.till-T_)/18000,0,1)})`}if(PT.i&&T_-PT.lt>20000){PT.lt=T_;ptKeep()}ptUI()}};
+- huntGo=()=>{if(PT.fol)return;h0()};autoPick=()=>{if(!PT.fol)return ap0();const o=peers.get(PT.fol),n=near(16);return n&&o&&Math.hypot(n.x-o.x,n.z-o.z)<17?n:null};
+- overlay=dt=>{ov0(dt);if(!started||!PT.i||ptBusy())return;for(const o of ptMem()){if(RD.on!==!!(o.tx>500))continue;const d=Math.hypot(o.x-P.x,o.z-P.z),y=hgt(o.x,o.z)+2.7+(o.mt?.8:0);let p=proj(o.x,y,o.z);if(p&&p[0]>20&&p[0]<W-20&&p[1]>60&&p[1]<H-60){o2.fillStyle='#5ff0b8';o2.strokeStyle='#04150f';o2.lineWidth=3;o2.beginPath();o2.moveTo(p[0],p[1]);o2.lineTo(p[0]-7,p[1]-11);o2.lineTo(p[0]+7,p[1]-11);o2.closePath();o2.stroke();o2.fill();if(d>50)text(`${o.name} ${Math.round(d)}m`,p[0],p[1]-17,13,'#8affd6')}}};
++ huntGo=()=>{if(PT.fol&&!TW.on)return;h0()};autoPick=()=>{if(!PT.fol||TW.on||RD.on)return ap0();const o=peers.get(PT.fol),n=near(16);return n&&o&&Math.hypot(n.x-o.x,n.z-o.z)<17?n:null};
++ overlay=dt=>{ov0(dt);if(!started||!PT.i||ptBusy())return;for(const o of ptMem()){if(TW.on||RD.on!==!!(o.tx>500))continue;const d=Math.hypot(o.x-P.x,o.z-P.z),y=hgt(o.x,o.z)+2.7+(o.mt?.8:0);let p=proj(o.x,y,o.z);if(p&&p[0]>20&&p[0]<W-20&&p[1]>60&&p[1]<H-60){o2.fillStyle='#5ff0b8';o2.strokeStyle='#04150f';o2.lineWidth=3;o2.beginPath();o2.moveTo(p[0],p[1]);o2.lineTo(p[0]-7,p[1]-11);o2.lineTo(p[0]+7,p[1]-11);o2.closePath();o2.stroke();o2.fill();if(d>50)text(`${o.name} ${Math.round(d)}m`,p[0],p[1]-17,13,'#8affd6')}}};
+  const mk=(c,x,y,s)=>{c.fillStyle='#5ff0b8';c.strokeStyle='#04150f';c.lineWidth=3;c.beginPath();c.moveTo(x,y-s);c.lineTo(x+s,y);c.lineTo(x,y+s);c.lineTo(x-s,y);c.closePath();c.stroke();c.fill()};
+- mini=()=>{m0();if(!PT.i)return;for(const o of ptMem()){if(RD.on!==o.tx>500)continue;let X=(o.x-P.x)*96/42,Y=(o.z-P.z)*96/42;const L=Math.hypot(X,Y);if(L>82){X*=82/L;Y*=82/L}mk(mx,96+X,96+Y,9)}};
++ mini=()=>{m0();if(!PT.i)return;for(const o of ptMem()){if(TW.on||RD.on!==o.tx>500)continue;let X=(o.x-P.x)*96/42,Y=(o.z-P.z)*96/42;const L=Math.hypot(X,Y);if(L>82){X*=82/L;Y*=82/L}mk(mx,96+X,96+Y,9)}};
+  mapView=()=>{const c=mv0(),x=c.getContext('2d');for(const o of ptMem()){if(o.x>500)continue;mk(x,MX(o.x),MX(o.z),11);x.font="800 19px 'Gothic A1',sans-serif";x.textAlign='center';x.lineWidth=5;x.strokeStyle='#04150f';x.strokeText(o.name,MX(o.x),MX(o.z)-18);x.fillStyle='#8affd6';x.fillText(o.name,MX(o.x),MX(o.z)-18)}return c};
+  HEAD.party='파티';open=w=>{if(w==='party'){if(ptBusy())return;const same=sheet==='party';if(!same)sel=null;sheet=w;$('sheet').hidden=false;$('sh').textContent=HEAD.party;const y=$('bd').scrollTop;$('bd').innerHTML=ptView();$('bd').scrollTop=same?y:0;return}o0(w);if(w==='chat'&&sheet==='chat'){const r=document.createElement('div');r.className='row';if(!PT.i)PT.ch=0;r.innerHTML=[['전체',0],['파티',1]].map(([n,k])=>`<button type="button" data-c="${k}" class="${PT.ch===k?'p':''}" ${k&&!PT.i?'disabled':''} aria-pressed="${PT.ch===k}">${n}</button>`).join('');r.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;PT.ch=+b.dataset.c;open('chat')};const f=$('say'),s=f.onsubmit;f.parentNode.insertBefore(r,f);$('msg').placeholder=PT.ch?'파티원에게만 보입니다':'메시지';f.onsubmit=e=>{if(!PT.ch||!PT.i)return s(e);e.preventDefault();const t=$('msg').value.trim().slice(0,60);if(!t)return;$('msg').value='';PT.c={n:Date.now(),t};log(`[파티] ${S.name}: ${t}`,1);P.bub=[t,now+6];dirty=1}}};
+  advAct=(a,k)=>{if(a[0]!=='g'||a[1]!=='p')return a0(a,k);if(a==='gpnew'){ptMake();SFX.quest();toast('파티를 만들었습니다')}else if(a==='gpout'){ptLeave('파티에서 나왔습니다.')}else if(a==='gpopen'){PT.o=PT.o?0:1;dirty=1;log(PT.o?'누구나 들어올 수 있게 모집합니다.':'모집을 닫았습니다.')}else if(a==='gpinv')ptAsk(peers.get(k));else if(a==='gpfol'){ptFollow(k);if(PT.fol){shut();return true}}else if(a==='gpkick'){const o=peers.get(k);if(o&&ptMine()){PT.k=[...PT.k.filter(q=>q!==k),k].slice(-8);dirty=1;log(`${o.name} 님을 파티에서 내보냈습니다.`)}}else if(a==='gpgo'){if(!PT.i||!ptMem().length){const n=ptCnt(k),ok=[...peers.values()].some(o=>o.gp&&o.gp.i===k&&o.gp.o&&o.nat===S.nat);if(!ok)toast('모집이 끝난 파티입니다');else if(n>=PMAX)toast('파티가 가득 찼습니다');else{if(PT.i)ptLeave();ptJoin(k)}}}else if(a==='gpchat'){PT.ch=1;open('chat');return true}open('party');return true}}
+@@ -53,7 +53,7 @@ function ptView(){if(!room)return'<p class="stat">지금은 다른 접속자와
+  else h+='<div class="row"><button class="p" data-a="gpnew">파티 만들기</button></div>';
+  const op=new Map();for(const o of same)if(o.gp&&o.gp.i&&o.gp.i!==PT.i&&o.gp.o)op.set(o.gp.i,o);if(op.size&&!(PT.i&&ptMem().length))h+='<div class="sec">모집 중인 파티</div>'+[...op].map(([i,o])=>row({...o,hp:undefined,name:o.name+' 님의 파티',where:`${ptCnt(i)}/${PMAX}명`},`<button class="on" data-a="gpgo" data-k="${esc(i)}">참가</button>`)).join('');
+  const fr=same.filter(o=>!(o.gp&&o.gp.i)).sort((a,b)=>Math.abs(a.lv-S.lv)-Math.abs(b.lv-S.lv)).slice(0,30);h+=`<div class="sec">초대할 수 있는 ${NAT[S.nat].n} 무사</div>`+(fr.length?fr.map(o=>{const w=PT.v&&PT.v.till>Date.now()&&PT.v.t===o.peer;return row({...o,hp:undefined,where:ptZone(o)},`<button class="on" data-a="gpinv" data-k="${esc(o.peer)}" ${w||PT.i&&ptAll().length>=PMAX?'disabled':''}>${w?'대기 중':'초대'}</button>`)}).join(''):'<p class="stat">지금 접속한 같은 나라 무사가 없습니다.</p>');
+- return h+`<div class="sec">파티의 좋은 점</div><p class="stat">${PR}m 안에 있으면 <b>파티원이 잡은 적의 경험치와 냥 35%</b>를 함께 받고, 사냥 임무 숫자도 같이 오릅니다. 가까운 파티원 1명마다 내 사냥 경험치가 <b>8%</b> 늘어납니다. 레벨 차이가 12를 넘으면 나눠 받는 몫이 크게 줄어듭니다.</p>`}
++ return h+`<div class="sec">파티의 좋은 점</div><p class="stat">${PR}m 안에 있으면 <b>파티원이 잡은 적의 경험치와 냥 35%</b>를 함께 받고, 사냥 임무 숫자도 같이 오릅니다. 가까운 파티원 1명마다 내 사냥 경험치가 <b>8%</b> 늘어납니다. 레벨 차이가 12를 넘으면 나눠 받는 몫이 크게 줄어듭니다.<br>파티원과는 <b>같은 몬스터를 함께</b> 때리고, 누가 <b>혈월제단</b>에 들어가면 나머지에게 함께 갈지 묻습니다.</p>`}
+ /* ── 화면 위 파티 칸 ── */
+ {const s=document.createElement('style');s.textContent=`
+ #pty{left:7px;top:172px;display:flex;gap:5px;pointer-events:none}#pty.b1{top:216px}#pty.b2{top:260px}#pty.b3{top:304px}#pty button{position:relative;width:46px;padding:0;display:grid;justify-items:center;pointer-events:auto;background:none;border:0}#pty img{width:36px;height:36px;border-radius:50%;border:2px solid #5fd8a8;background:#0c1119;box-shadow:0 1px 4px #000}#pty b{width:48px;overflow:hidden;white-space:nowrap;text-align:center;font:800 12px/15px var(--go);color:#dffff2;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 3px #000}#pty u{width:40px;height:6px;margin-top:-4px;z-index:1;background:#1a0606;border:1px solid #000;display:block;text-decoration:none}#pty u i{display:block;height:100%;background:linear-gradient(#8af0a0,#2f9c50)}#pty .lo u i{background:linear-gradient(#ff9a80,#c8301c)}#pty .far img{filter:brightness(.55)}#pty .dead img{filter:grayscale(1) brightness(.5)}#pty .fo img{border-color:#ffd257;box-shadow:0 0 8px #ffb030}
+diff --git a/pvp.js b/pvp.js
+index 1b57e61..fac4b3f 100644
+--- a/pvp.js
++++ b/pvp.js
+@@ -120,7 +120,7 @@ function pvRead(v,old){v=v&&typeof v==='object'?v:{};const I=(x,a,b,d=0)=>Math.f
+  o.at=old&&old.b===o.b?old.at:pvNow();return o}
+ const pvpBusy=q=>!!(q.pv&&(q.pv.z||q.pv.m&&q.pv.m.p>1&&q.pv.m.p<5&&pvNow()-q.pv.at<12000)),pvpFoe=q=>q.peer===PV.opp&&PV.st==='fight'&&q.hp>0;
+ /* 받은 접속 정보: 원래 처리 앞에서 대결 피해를 가로채고, 뒤에서 자리와 상태를 정리 */
+-{const on0=onPeers;onPeers=ch=>{if(!started||!ch||!ch.peers)return on0(ch);const me=MYP(),late=[];for(const p of ch.peers){const q=p.presence,o=peers.get(p.peer);if(p.sameTab||p.kind!=='viewer'||!q||typeof q.n!=='string'||!NAT[q.t])continue;const nv=pvRead(q.V,o&&o.pv);late.push([p,q,nv]);if(!o)continue;const g=q.g&&typeof q.g==='object'?nn(q.g[me],0,1e9):0;
++{const on0=onPeers;onPeers=ch=>{if(!started||!ch||!ch.peers)return on0(ch);const me=MYP(),late=[];for(const p of ch.peers){const q=p.presence,o=peers.get(p.peer);if(p.sameTab||p.kind!=='viewer'||!q||typeof q.n!=='string'||!NAT[q.t])continue;const nv=pvRead(q.V,o&&o.pv);late.push([p,q,nv]);if(!o)continue;const g=q.g&&typeof q.g==='object'?nn(q.g[me]===undefined?o.hit||0:q.g[me],0,1e15):o.hit||0; /* 목록에 내가 없으면 받은 누적을 그대로 둠(0으로 되돌리면 다시 나타날 때 한꺼번에 맞음) */
+    if(PV.on){if(p.peer===PV.opp&&g>(o.hit||0)&&PV.st==='fight')pvTake(g-(o.hit||0),p.peer);o.hit=g}else if(nv.m&&nv.m.p>1&&nv.m.p<5||P.x>760)o.hit=g;
+    if(q.y&&typeof q.y==='object'&&q.y.n!==o.kx)late[late.length-1][3]={k:q.y.p,mine:q.y.p===me&&o.lastHit&&now-o.lastHit<12,b:o.pv?o.pv.k:0}}
+   on0(ch);for(const[p,q,nv,kl]of late){const o=peers.get(p.peer);if(!o)continue;o.pv=nv;if(nn(q.x,-XW.MW,1e4)>760){const mine=PV.on&&PV.kind==='a'&&p.peer===PV.opp;o.tx=mine?clamp(nn(q.x,0,AX+AR,AX),AX-AR-1,AX+AR+1):4000;o.tz=mine?nn(q.z,-AR-1,AR+1):0;if(!mine){o.x=4000;o.z=0}}if(kl){const k=pvName(kl.k);if(k)pvFeed(k[0],k[1],o.name,o.nat);if(kl.mine)pvKill(o,kl.b)}pvReq(o)}}}
+diff --git a/raid2.js b/raid2.js
+index 0a6b400..d0f04b8 100644
+--- a/raid2.js
++++ b/raid2.js
+@@ -298,7 +298,7 @@ function enterTick(b,dt){b.it+=dt;const k=b.it/3.1,A=S&&RD.auto0;P.inv=M.max(P.i
+ let adT=0;function autoSafe(dt){if(!auto||P.dead||(adT-=dt)>0)return;adT=.12;const T_=teles.filter(t=>t.x>500&&t.dur-t.t>.12&&t.t>.42);if(!T_.length){if(RD.ad){RD.ad=0;dest=null}return}const bad=(x,z)=>T_.some(t=>tIn(t,x,z))||pools.some(p=>M.hypot(x-p.x,z-p.z)<p.r+.3)||M.hypot(x-RX,z)>25;for(const t of T_)if(t.ai===undefined)t.ai=t.k==="safe"||rnd()<.5;if(!T_.some(t=>t.ai&&tIn(t,P.x,P.z))){if(RD.ad&&dest&&bad(P.x,P.z)===false){RD.ad=0;dest=null}return}const sf=T_.find(t=>t.k==='safe');let B=null,bd=1e9;if(sf)for(const q of sf.s){const d=M.hypot(q[0]-P.x,q[1]-P.z);if(d<bd){bd=d;B=[q[0],q[1]]}}else for(const r of[2.2,4,6.5,9.5])if(!B)for(let i=0;i<12;i++){const a=i/12*TAU,x=P.x+sin(a)*r,z=P.z+cos(a)*r;if(bad(x,z))continue;const d=RD.b?M.abs(M.hypot(x-RD.b.x,z-RD.b.z)-6):0;if(d<bd){bd=d;B=[x,z]}}if(B){dest=B;path=[];RD.ad=1}}
+ /* ── 다시 나타나는 시간과 초기화권 ── */
+ const now_=()=>Date.now(),rdT=i=>{const t=S&&S.rcd&&S.rcd[RAID[i].k]||0;return M.max(0,t-now_())},rdOpen=i=>S.lv>=RAID[i].lv||(S.rb||0)*100>=RAID[i].lv,clk=ms=>{const s=M.ceil(ms/1000),h=M.floor(s/3600),m=M.floor(s%3600/60);return(h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s%60).padStart(2,'0')},cdN=m=>m<60?m+'분':m%60?`${M.floor(m/60)}시간 ${m%60}분`:`${m/60}시간`;
+-const pals=i=>[...peers.values()].filter(o=>o.nat===S.nat&&o.raid&&o.raid[0]===i&&now_()-nn(o.raid[2],0,now_())<240000);
++const pals=i=>[...peers.values()].filter(o=>o.nat===S.nat&&o.raid&&o.raid[0]===i&&now_()-nn(o.raid[2],0,now_())<240000).sort((a,b)=>ptIn(b)-ptIn(a));
+ {const e0=ensure;ensure=()=>{e0();const o=S.rcd&&typeof S.rcd==='object'&&!Array.isArray(S.rcd)?S.rcd:{},r={},t=now_();for(const d of BD){const v=+o[d.k];if(v>0&&isFinite(v))r[d.k]=M.min(v,t+d.cd*6e4)}S.rcd=r;S.rtk=cl(M.floor(+S.rtk||0),0,999);S.rar=[0,5,10,30,999].includes(+S.rar)?+S.rar:0;S.rpt=cl(+S.rpt||0,0,9999);if(!S.rd||typeof S.rd!=='object')S.rd={d:'',n:0,w:0}}}
+ // 예전의 하루 횟수 칸은 '지금 잡을 수 있는 우두머리가 있는지'를 알리는 데만 씀 (임무가 이 값을 봄)
+ const syncRd=()=>{const ok=RAID.some((_,i)=>rdOpen(i)&&!rdT(i));if(ok?S.rd.w!==0:S.rd.w!==3||S.rd.d!==day())S.rd=ok?{d:'',n:0,w:0}:{d:day(),n:0,w:3}};
+diff --git a/sculptui.js b/sculptui.js
+index d721bce..365e79a 100644
+--- a/sculptui.js
++++ b/sculptui.js
+@@ -99,3 +99,100 @@ globalThis.TWS=(()=>{const K='sp_tw',MAX=3,LIM=18e5,rd=()=>{try{const o=JSON.par
+  let n=0;const t=setInterval(()=>{if(++n>1200)return clearInterval(t);if(typeof started==='undefined'||!started||!S||!P.m||!P.m.bones||P.dead)return;clearInterval(t);setTimeout(ask,1200)},500);
+  const s=document.createElement('style');s.textContent=`.tws{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05070db0;padding:20px}.tws>div{width:min(420px,100%);padding:22px 20px 18px;text-align:center;color:#f3ead6;background:linear-gradient(#1d2036,#0d0f1c);border:1px solid #b08a45;box-shadow:0 12px 40px #000a}.tws b{font:900 24px var(--se);color:#ffe2a0}.tws p{margin:10px 0 16px;font-size:16px;line-height:1.6}.tws .row{display:flex;gap:10px}.tws button{flex:1;min-height:48px;font:900 16px var(--se);color:#e9edff;background:linear-gradient(#2b3150,#171a2e);border:1px solid #5f678f}.tws button.p{color:#2a1a00;background:linear-gradient(#ffe9a0,#d8a23c);border-color:#fff0b8}`;document.head.append(s);
+  return{rd,wr,ask,put,keep:keep_,ease}})();
++
++/* 다른 앱·다른 탭을 봐도 브라우저가 게임을 재우지 않게 함. 소리를 재생 중인 탭은 절전에서 빠지고, 휴대폰도 미디어 재생 중에는 살려 둠.
++   귀에 들리지 않는 낮은 소리(50Hz, 약 -61dB)를 틀어 둠. 완전한 무음은 재생으로 치지 않는 브라우저가 있어 0 으로 두지 말 것.
++   재생은 손가락·클릭 신호 안에서 시작해야 하므로 숨을 때가 아니라 놀이 중에 미리 틀어 둠. 설정의 '다른 앱에서도 계속'(OPTV.bg)으로 끔 */
++const BGK={el:null,stop:0,rel:null};
++{const mk=()=>{const r=8000,n=r*12,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)b.setUint8(o+i,t.charCodeAt(i))};
++  w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,r,true);b.setUint32(28,r*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
++  for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.round(Math.sin(i/r*Math.PI*100)*40),true);
++  const e=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));e.loop=true;e.playsInline=true;return e};
++ const lock=()=>{if(BGK.rel||!navigator.locks)return;BGK.rel=()=>{};navigator.locks.request('pc_bg_'+Math.random(),()=>new Promise(r=>BGK.rel=r)).catch(()=>{})};
++ const info=()=>{const m=navigator.mediaSession;if(!m)return;try{m.metadata=new MediaMetadata({title:'파천: 세 개의 왕좌',artist:'전장에 남아 있습니다',artwork:[{src:'icon.png',sizes:'512x512',type:'image/png'}]});
++  m.setActionHandler('pause',()=>{BGK.stop=1;run()});m.setActionHandler('play',()=>{BGK.stop=0;run()})}catch{}};
++ const run=BGK.run=()=>{const on=started&&OPTV.bg&&!BGK.stop;if(!on){if(BGK.el&&!BGK.el.paused)BGK.el.pause();if(BGK.rel){BGK.rel();BGK.rel=null}return}
++  lock();if(!BGK.el){BGK.el=mk();info()}if(BGK.el.paused)BGK.el.play().catch(()=>{})};
++ for(const n of['pointerup','touchend','keydown'])addEventListener(n,run,{passive:true,capture:true});
++ document.addEventListener('visibilitychange',()=>{if(!document.hidden)BGK.stop=0;run()});setInterval(run,1000)}
++
++/* ── 파티 함께 싸우기: 들판에서 같은 몬스터를 같이 때림. 서버 없이 접속 정보 U 칸만으로 맞춤. 구천탑은 혼자 오르는 곳이라 넣지 않음 ──
++   · 피해는 '최대 체력의 몇 분의 몇'으로 주고받음. 사람마다 레벨이 달라 체력 수가 달라도 어긋나지 않음
++   · 적이 노리는 사람은 '가장 많이 때린 사람'. 모두 같은 규칙으로 정하므로 적의 자리도 저절로 비슷해짐 */
++const PF=(()=>{const M=Math,D=Date.now,QN=1e4,N36=n=>M.round(n).toString(36),I36=s=>{const n=parseInt(s,36);return n>=0&&n<1e12?n:0};
++ const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=M.imul(h^s.charCodeAt(i),16777619);return h>>>0};
++ const rg=s=>()=>{s=s+0x6D2B79F5|0;let t=M.imul(s^s>>>15,1|s);t=t+M.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
++ const seeded=(k,f)=>{const r=M.random;M.random=rg(hs(k));try{return f()}finally{M.random=r}};
++ const rdE=s=>{const m=new Map();if(typeof s!=='string'||s.length>4000)return m;for(const e of s.split(',').slice(0,120)){const a=e.split(':');if(a.length>2&&a[0].length<24)m.set(a[0],{c:I36(a[1]),k:I36(a[2]),x:a.length>6?{kind:I36(a[3]),x:+a[4],z:+a[5],q:I36(a[6])}:null})}return m};
++ /* ── 파티원을 노리는 적: 그 사람 자리에 내가 있는 셈 치고 움직이되, 나에게 오는 피해는 버림 (그 사람 화면에서 따로 맞음) ── */
++ let as=0;const asM=(o,f)=>{const X=P.x,Z=P.z,d=P.dead,a=as,n=fx.length;as=1;P.x=o.x;P.z=o.z;P.dead=0;try{return f()}finally{P.x=X;P.z=Z;P.dead=d;as=a;for(let i=n;i<fx.length;i++){const e=fx[i],u=e.upd;if(u&&!e.pf){e.pf=1;e.upd=(...q)=>asM(o,()=>u(...q))}}}};
++ {const h0=hurt;hurt=(...a)=>{if(as)return;return h0(...a)}}
++ /* ── 남이 준 피해를 내 화면의 적에게 ── */
++ const quiet=u=>{if(u.dead)return;launch(u,0);u.dead=.001;u.hp=0;u.fx=null;if(u.o)u.o.dead=1;if(tgt===u)tgt=null};
++ const take=(u,p,e)=>{const r=u.pf_pr||(u.pf_pr={}),q=r[p]||(r[p]={c:0,k:0});if(e.c<q.c)q.c=0;const d=e.c-q.c,k=e.k!==q.k&&e.k>0;q.c=e.c;q.k=e.k;if(u.dead||u.off)return;
++  if(d>0){const v=u.mx*d/QN;u.hp-=v;if(!u.agr&&!u.tt)u.agr=1;if(M.hypot(u.x-P.x,u.z-P.z)<30)num(u.x+rnd(-.5,.5),hgt(u.x,u.z)+1.9*(u.scale||1),u.z,M.max(1,M.round(v)),'#8fe0c0',14)}
++  if(k||u.hp<=.5)quiet(u)};
++ /* ── 내가 준 피해 적기 ── */
++ const live=()=>!!PT.i&&!PV.on&&!RD.on&&!TW.on;
++ {const d0=deal;deal=(m,mul,o)=>{if(!m||m.pf_pi===undefined||!live())return d0(m,mul,o);const h=m.hp,c=m.pf_pc||0,r=d0(m,mul,o),d=(h-M.max(0,m.hp))/m.mx-((m.pf_pc||0)-c);if(d>0){m.pf_pc=(m.pf_pc||0)+d;m.pf_pt=now;note()}return r};
++  const s0=slay;slay=(m,cr)=>{const r=s0(m,cr);if(m&&m.pf_pi!==undefined&&m.dead&&live()){m.pf_pn=(m.pf_pn||0)+1;m.pf_pt=now;ut=0;dirty=1}return r}}
++ let nt=0;const note=()=>{if(now-nt>.2){nt=now;dirty=1}};
++ /* ───────── 들판 ───────── */
++ // 같은 나라 사람은 누구나 같은 적이 같은 자리에 있음: 이름표(사냥터·종류·차례)로 자리를 정함
++ const FD=new Map();
++ {const p0=populate;populate=()=>{seeded('pop'+S.nat,p0);FD.clear();const c={};for(const u of units){if(u.tmp||u.fort||u.sg)continue;const k=[u.zx,u.zz,u.zr,u.kind,u.nat,u.elite].join(),j=c[k]=(c[k]||0)+1;u.pf_pi=hs(k).toString(36)+'.'+j;FD.set(u.pf_pi,u);put(u)}};
++  const q0=put;put=u=>u.pf_pi!==undefined&&!u.tw&&!u.tmp?seeded('at'+u.pf_pi,()=>q0(u)):q0(u)}
++ const roam=u=>{const h=hs(u.pf_pi),t=M.floor((D()/1000+h%60)/7);if(u.pf_pw!==t){u.pf_pw=t;const r=rg(h^M.imul(t,7919));u.wx=u.hx+(r()-.5)*12;u.wz=u.hz+(r()-.5)*12}u.wt=9};
++ // 떼로 몰려온 적처럼 한쪽에만 있는 적은 종류와 자리를 함께 보내 상대 화면에도 만듦
++ const mir=(id,e)=>{const x=e.x;if(!x||e.k||!MOB[x.kind]||!isFinite(x.x)||!isFinite(x.z)||M.hypot(x.x-P.x,x.z-P.z)>60||units.filter(u=>u.mir&&!u.dead).length>30)return null;const m=mobAt(x.kind),q=clamp(x.q/100,.05,5),lo=q<1?.7:1,u=mkUnit({...m,kind:x.kind,hp:M.max(1,M.round(m.hp*q)),atk:M.round(m.atk*(q<1?.6:1)),xp:M.round(m.xp*lo),g:M.round(m.g*lo),tmp:1,ag:1},x.x,x.z,.4);u.pf_pi=id;u.mir=now;u.agr=1;FD.set(id,u);return u};
++ let hn=0;const eng=u=>u.pf_pt!==undefined&&now-u.pf_pt<9;
++ const fieldOut=()=>{if(!live()||!ptMem().length)return null;const l=[];for(const u of units){if(u.pf_pi===undefined&&u.hd&&!u.dead&&u.agr){u.pf_pi='h'+hs(MYP()).toString(36)+'.'+ ++hn;FD.set(u.pf_pi,u);u.pf_pt=now}if(u.pf_pi===undefined||u.tw)continue;if(eng(u))l.push(u);else if(u.pf_pc||u.pf_pn){u.pf_pc=0;u.pf_pn=0;u.pf_pt=undefined}}
++  if(!l.length)return null;l.sort((a,b)=>b.pf_pt-a.pf_pt);return l.slice(0,18).map(u=>{let s=u.pf_pi+':'+N36((u.pf_pc||0)*QN)+':'+N36(u.pf_pn||0);if(u.kind>=0&&!u.npc&&!u.elite&&!u.mir)s+=`:${N36(u.kind)}:${u.x.toFixed(1)}:${u.z.toFixed(1)}:${N36(u.mx/mobAt(u.kind).hp*100)}`;return s}).join()};
++ const foeOf=u=>{ // 이 적이 노릴 파티원. 나이거나 없으면 null
++  let b=null,c=-1,me=0;for(const o of ptMem()){const e=o.tU&&o.tU.get(u.pf_pi);if(!e||o.hp<=0||o.tx>500||M.hypot(o.x-u.x,o.z-u.z)>38)continue;if(e.c>c||e.c===c&&o.peer<b.peer){c=e.c;b=o}}if(!b)return null;me=P.dead||!eng(u)||inBase(P.x,P.z,S.nat)||M.hypot(P.x-u.x,P.z-u.z)>38?-1:M.round((u.pf_pc||0)*QN);
++  return me>c||me===c&&MYP()<b.peer?null:b};
++ {const t0=unitTick;unitTick=(u,dt)=>{if(u.pf_pi===undefined||PV.on)return t0(u,dt);
++   if(!u.agr&&!u.dead&&!u.tmp)roam(u);if(!PT.i||u.dead||RD.on||TW.on)return t0(u,dt);
++   if(u.mir&&now-u.mir>6&&!eng(u)){let k=0;for(const o of ptMem())if(o.tU&&o.tU.has(u.pf_pi))k=1;if(!k){u.off=1;u.gone=1;u.dead=9;if(u.o)sc.remove(u.o.g);if(tgt===u)tgt=null;FD.delete(u.pf_pi);const i=units.indexOf(u);if(i>=0)units.splice(i,1);return}u.mir=now-4}
++   if(!(u.pf_pq>now)){u.pf_pq=now+.6;u.pf_pm=foeOf(u)}const o=u.pf_pm;if(o&&peers.has(o.peer)&&o.hp>0){u.agr=1;return asM(o,()=>t0(u,dt))}
++   t0(u,dt);if(u.agr&&!P.dead&&M.hypot(u.x-P.x,u.z-P.z)<20){if(!eng(u))dirty=1;u.pf_pt=now}}}
++ const fieldIn=o=>{if(!o.tU||!live())return;for(const[id,e]of o.tU){let u=FD.get(id);if(u&&(u.gone||u.off&&u.tmp)){if(u.pf_pd)continue;u=null}if(!u)u=mir(id,e);if(u)take(u,o.peer,e)}};
++ {const on0=onPeers;onPeers=ch=>{on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;o.tU=ptIn(o)&&q.U?rdE(q.U):null;fieldIn(o)}}}
++ let us='',ut=0;{const p0=player;player=dt=>{p0(dt);if((ut-=dt)<0){ut=.25;const s=fieldOut()||'';if(s!==us){us=s;dirty=1}}}}
++ return{U:()=>us||null,FD,foeOf}})();
++
++/* ── 폰에서 간단한 화면: 싸울 때 쓰는 것(이동·공격·기술·회복약·자동·탈것)과 가방·메뉴만 남기고, 나머지는 메뉴(☰) 맨 위 줄로 옮김.
++   PC·태블릿은 그대로. 설정의 '간단한 화면'(OPTV.hs)으로 끔 ── */
++const HSM=(()=>{const B=document.body,more=$('more'),q=document.createElement('div');q.className='hsq';
++ const L=[['m-fun','활동'],['m-skill','기술'],['m-cube','천기함'],['m-mount','탈것'],['view','시점'],['pkm','전쟁']];
++ const phone=()=>matchMedia('(pointer:coarse)').matches&&(innerWidth<700||innerHeight<=560),on=()=>!!OPTV.hs&&phone();
++ // 숨긴 단추를 대신 눌러 줌
++ const draw=()=>{q.innerHTML=L.map(([i,n])=>{const e=$(i),v=i==='view'?e&&e.children[1]:e;if(!v||v.disabled)return'';const g=v.querySelector('img,svg');return`<button type="button" data-h="${i}" class="${v.classList.contains('dot')?'hd':''}"><i>${g?g.outerHTML:i==='pkm'?'⚔':''}</i><b>${i==='pkm'?S.pm?'무차별 끔':'무차별':n}</b></button>`}).join('')};
++ q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.h,v=i==='view'?$('view').children[1]:$(i);setTimeout(()=>v&&(i==='view'?v.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})):v.click()),0)});
++ more.prepend(q);new MutationObserver(()=>{if(!more.hidden&&on())draw()}).observe(more,{attributes:true,attributeFilter:['hidden']});
++ const run=()=>{const o=on();if(B.classList.contains('hs')!==o){B.classList.toggle('hs',o);dispatchEvent(new Event('resize'))}if(!o||!started||!S)return;if(!q.childElementCount)draw(); // 메뉴 크기를 미리 잡아 두어야 열 때 자리가 맞음
++  B.classList.toggle('hs-war',quest()[0]==='war'||Math.hypot(P.x,P.z)<45);B.classList.toggle('hs-pk',!!S.pm);B.classList.toggle('hs-v',!$('vpop').hidden);const m=$('m-fun');$('more-b').classList.toggle('dot',!!m&&m.classList.contains('dot'))};
++ // 채팅은 메뉴에서 열 때만 보이고, 바깥을 누르거나 접으면 닫힘
++ const o0=open;open=w=>{if(w==='chat'&&on())B.classList.add('hs-c');return o0(w)};addEventListener('pointerdown',e=>{if(B.classList.contains('hs-c')&&(!e.target.closest('#cht')||e.target.closest('#cht .mn')))setTimeout(()=>B.classList.remove('hs-c'),e.target.closest('#cht')?350:0)},true);
++ addEventListener('resize',run);setInterval(run,500);
++ const s=document.createElement('style');s.textContent=`.hsq{display:none}
++body.hs #menu>button:not(#more-b):not(#m-bag),body.hs #wxc,body.hs #net,body.hs #qre,body.hs #view,body.hs:not(.hs-c) #cht,body.hs:not(.hs-war) #war,body.hs:not(.hs-pk) #pkm,body.hs #act .sk.lk{display:none!important}
++body.hs{--q0:104px}body.hs #me{transform:scale(.78)!important;transform-origin:0 0}body.hs #mini{transform:scale(.78);transform-origin:100% 0}
++body.hs #quest{transform:scale(.88);transform-origin:0 0}
++body.hs #hud.hc{bottom:calc(13px + env(safe-area-inset-bottom,0px))!important}
++body.hs #stick{transform:scale(.86)!important;transform-origin:0 100%!important}body.hs #act{transform:scale(.88)!important;transform-origin:100% 100%!important}
++body.hs #menu{grid-template-columns:42px 42px!important;gap:6px!important;top:92px!important}body.hs #menu>button{width:42px!important;height:42px!important}
++@media(orientation:portrait){body.hs #more{grid-template-columns:repeat(4,1fr)!important;gap:7px!important}}
++@media(max-height:560px) and (min-width:560px){body.hs #hud #mnt{right:218px!important;bottom:18px!important}body.hs #menu{top:10px!important;right:94px!important}
++body.hs:not(.hs-c) #log{display:flex!important;left:150px!important;right:auto!important;top:auto!important;bottom:18px!important;width:230px!important}body.hs #log p:not(.c){display:none}}
++@media(orientation:portrait){body.hs #rinfo{max-width:calc(100vw - 107px);padding-right:12px}}
++body.hs #log{max-height:38px;overflow:hidden;opacity:.9;display:flex;flex-direction:column;justify-content:flex-end}
++body.hs #more .hsq{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px 2px;padding:0 0 8px;border-bottom:1px solid #d8a85055}
++.hsq button{all:unset;position:relative;display:grid;justify-items:center;gap:3px;min-height:54px;cursor:pointer}.hsq i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0e1830;box-shadow:0 0 0 1.5px #c9964c;color:#ffe9b8;font:900 20px/1 var(--go);font-style:normal}.hsq i img,.hsq i svg{width:26px!important;height:26px!important;position:static!important}.hsq b{font:800 12px/1.2 var(--go);letter-spacing:-.3px;color:#f3e6c8;white-space:nowrap}.hsq .hd::after{content:'';position:absolute;top:-2px;right:calc(50% - 22px);width:11px;height:11px;border-radius:50%;background:#e8402c;border:2px solid #ffe2a0}`;
++ document.head.append(s);run();return{run,on}})();
++
++/* ── 유저와 싸우는 동안의 회복 제한: 흡수·재생·물약을 모두 합쳐 1초에 최대 체력의 2%, 모아 둔 몫은 8%까지.
++   받는 피해에는 상한이 있는데 회복에는 없어, 키운 캐릭터끼리는 때려도 체력이 줄지 않았음. 비무장(대기열)은 자체 규칙이 있어 제외 ── */
++{const ON=()=>started&&S&&!P.dead&&!RD.on&&!TW.on&&(PV.on?PV.kind==='d'&&PV.st==='fight':now-(P.laT||-99)<5&&!inBase(P.x,P.z,S.nat));let hp=0,on=0,bg=0,t=0;
++ const fit=()=>{const o=ON();if(!o){on=0;return}if(P.sh>st.hp*.2)P.sh=st.hp*.2; /* 보호막도 최대 체력의 20%까지 */if(!on){on=1;hp=P.hp;bg=0;t=now;return}bg=Math.min(.08,bg+Math.max(0,now-t)*.02);t=now;const g=P.hp-hp;if(g>0){const k=Math.min(g,bg*st.hp);bg-=k/st.hp;P.hp=hp+k}hp=P.hp};
++ const h0=hurt,p0=player,d0=deal;deal=(...a)=>{const r=d0(...a);fit();return r}; /* 흡수로 잠깐 100%가 되어 화면과 상대에게 잘못 보이지 않게 바로 맞춤 */hurt=(...a)=>{fit();const r=h0(...a);hp=P.hp;return r};player=dt=>{p0(dt);fit()}}
+diff --git a/setwin.js b/setwin.js
+index 1af006c..476f80b 100644
+--- a/setwin.js
++++ b/setwin.js
+@@ -6,7 +6,7 @@ go=(a,k,t,d='',c='')=>`<button class="stg sgo ${c}" data-a="${a}" data-k="${k}">
+ box=(t,h)=>`<section class="stx"><h4>${t}</h4>${h}</section>`,
+ seg=(a,l,v)=>`<div class="sseg">${l.map(([k,t])=>`<button data-a="${a}" data-k="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
+ const V={snd:()=>box('소리',sw(!mute,'mute','','전체 소리','끄면 음악과 효과음이 모두 꺼집니다'))+box('크기',volView()),
+-fgt:()=>{const c=conf();return box('회복약',`<div class="stl"><b>자동으로 마시기</b><small>체력이 고른 값보다 낮아지면 마십니다</small></div>`+seg('pt',[[0,'끄기'],[30,'30%'],[50,'50%'],[70,'70%']],c.pot)+sw(c.buy,'jt','buy','떨어지면 자동 구매','10개씩, 280냥'))+box('진동',sw(OPTV.vb,'opt','vb','휴대폰 진동','때리거나 맞을 때 기기가 울립니다')+sw(OPTV.sk,'opt','sk','화면 흔들림','큰 공격 때 화면이 흔들립니다'))},
++fgt:()=>{const c=conf();return box('회복약',`<div class="stl"><b>자동으로 마시기</b><small>체력이 고른 값보다 낮아지면 마십니다</small></div>`+seg('pt',[[0,'끄기'],[30,'30%'],[50,'50%'],[70,'70%']],c.pot)+sw(c.buy,'jt','buy','떨어지면 자동 구매','10개씩, 280냥'))+box('진동',sw(OPTV.vb,'opt','vb','휴대폰 진동','때리거나 맞을 때 기기가 울립니다')+sw(OPTV.sk,'opt','sk','화면 흔들림','큰 공격 때 화면이 흔들립니다'))+box('폰 화면',sw(OPTV.hs,'opt','hs','간단한 화면','싸울 때 쓰는 단추만 남기고 나머지는 메뉴(☰) 안에 넣습니다. 폰에서만 적용됩니다'))+box('백그라운드',sw(OPTV.bg,'opt','bg','다른 앱에서도 계속','다른 앱이나 탭을 봐도 전투가 이어집니다. 배터리를 더 쓰고, 듣던 음악이 멈출 수 있습니다'))},
+ acc:()=>{const on=ACT.on&&ACT.t,w=ACT.on?(on?`${esc(ACT.u)} 님으로 접속 중`:'게스트로 플레이 중'):cloud?'클로드 계정에 저장 중':'이 기기에만 저장 중';
+  return box('계정',`<div class="stl"><b>${w}</b><small>${on||cloud?'같은 계정이면 휴대폰과 PC 어디서든 이어집니다':'기록이 이 기기에만 있습니다. 계정을 만들면 안전하게 보관됩니다'}</small></div>`+(ACT.on?(on?go('acct','me','비밀번호 변경·로그아웃'):go('acct','join','계정 만들기','지금 캐릭터가 그대로 옮겨집니다','hot')+go('acct','login','로그인')):''))
+  +box('캐릭터',go('save','','지금 저장')+go('lobby','','캐릭터 선택으로 나가기'))
+diff --git a/siege.js b/siege.js
+index a8fab14..c98334b 100644
+--- a/siege.js
++++ b/siege.js
+@@ -266,8 +266,8 @@ HEAD.siege='공성전';MENU.siege=x=>{x.beginPath();for(const p of[[18,112],[18,
+   // 아군 표시
+   o2.fillStyle='#7fe8b0';o2.strokeStyle='#04150f';o2.lineWidth=2;for(const m of SG.al){if(m.dead||!m.o||!m.o.g.visible)continue;const p=proj(m.x,hgt(m.x,m.z)+2.25,m.z);if(!p)continue;const s=Math.hypot(m.x-P.x,m.z-P.z)<16?5:3.5;o2.beginPath();o2.moveTo(p[0],p[1]);o2.lineTo(p[0]-s,p[1]-s*1.3);o2.lineTo(p[0]+s,p[1]-s*1.3);o2.closePath();o2.stroke();o2.fill()}};
+  // 접속 정보: 공성 상태를 알리고 받음
+- fnState=()=>{const f=f0();if(f)f[3]=SG.on&&SG.pn<SG.FIN?[SG.k,SG.pn]:0;return f};
+- onPeers=ch=>{on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),F=p.presence&&p.presence.F;if(!o)continue;const g=Array.isArray(F)&&Array.isArray(F[3])&&NAT[F[3][0]]?[F[3][0],Math.floor(nn(F[3][1],0,SG.FIN,0))]:null,was=o.sge;o.sge=g;if(g&&!was){if(o.nat===S.nat&&!SG.on){toast(`${o.name} 님이 공성전을 선포했습니다`);log(`${o.name} 님이 ${NAT[g[0]].n} 본성을 공격합니다. 메뉴의 공성전에서 합류하실 수 있습니다.`)}else if(g[0]===S.nat&&o.nat!==S.nat){SFX.horn();toast('본성이 공격받고 있습니다!');log(`${NAT[o.nat].n}의 ${o.name} 님이 본성을 공격합니다. 본성으로 돌아가 막으십시오.`)}}
++ fnState=()=>{const f=f0();if(f){while(f.length<6)f.push(0);f[6]=SG.on&&SG.pn<SG.FIN?[SG.k,SG.pn]:0}return f} /* 3번 칸은 roam.js 가 들판 우두머리로 덮어써 공성 상태가 아무에게도 안 갔음 → 6번 칸 */;
++ onPeers=ch=>{on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),F=p.presence&&p.presence.F;if(!o)continue;const g=Array.isArray(F)&&Array.isArray(F[6])&&NAT[F[6][0]]?[F[6][0],Math.floor(nn(F[6][1],0,SG.FIN,0))]:null,was=o.sge;o.sge=g;if(g&&!was){if(o.nat===S.nat&&!SG.on){toast(`${o.name} 님이 공성전을 선포했습니다`);log(`${o.name} 님이 ${NAT[g[0]].n} 본성을 공격합니다. 메뉴의 공성전에서 합류하실 수 있습니다.`)}else if(g[0]===S.nat&&o.nat!==S.nat){SFX.horn();toast('본성이 공격받고 있습니다!');log(`${NAT[o.nat].n}의 ${o.name} 님이 본성을 공격합니다. 본성으로 돌아가 막으십시오.`)}}
+   // 함께 싸우는 동료의 진행에 맞춤
+   if(g&&SG.on&&o.nat===S.nat&&g[0]===SG.k&&g[1]>SG.pn&&SG.pn<SG.FIN)sgSkip()}};
+  const more=$('more'),b=document.createElement('button');b.id='m-siege';b.className='orb';b.dataset.n='공성전';b.setAttribute('aria-label','공성전');b.innerHTML=`<img alt="" src="${paint(MENU.siege,mPal)}">`;b.onclick=()=>{SFX.ui();if(RD.on||TW.on)return toast('지금은 열 수 없습니다');open('siege')};more.prepend(b)}
