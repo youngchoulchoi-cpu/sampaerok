@@ -116,33 +116,27 @@ const BGK={el:null,stop:0,rel:null};
  for(const n of['pointerup','touchend','keydown'])addEventListener(n,run,{passive:true,capture:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)BGK.stop=0;run()});setInterval(run,1000)}
 
-/* ── 파티 함께 싸우기: 구천탑을 같이 오르고, 들판에서 같은 몬스터를 같이 때림. 서버 없이 접속 정보 T(탑)·U(들판) 칸만으로 맞춤 ──
-   · 피해는 '최대 체력의 몇 분의 몇'으로 주고받음. 사람마다 레벨·층 배율이 달라 체력 수가 달라도 어긋나지 않음
-   · 적이 노리는 사람은 '가장 많이 때린 사람'. 모두 같은 규칙으로 정하므로 적의 자리도 저절로 비슷해짐
-   · 탑은 가장 먼저 든 사람이 이끎: 다음 층의 종류와 문은 이끄는 사람 것을 따르고, 축복은 각자 고름 */
+/* ── 파티 함께 싸우기: 들판에서 같은 몬스터를 같이 때림. 서버 없이 접속 정보 U 칸만으로 맞춤. 구천탑은 혼자 오르는 곳이라 넣지 않음 ──
+   · 피해는 '최대 체력의 몇 분의 몇'으로 주고받음. 사람마다 레벨이 달라 체력 수가 달라도 어긋나지 않음
+   · 적이 노리는 사람은 '가장 많이 때린 사람'. 모두 같은 규칙으로 정하므로 적의 자리도 저절로 비슷해짐 */
 const PF=(()=>{const M=Math,D=Date.now,QN=1e4,N36=n=>M.round(n).toString(36),I36=s=>{const n=parseInt(s,36);return n>=0&&n<1e12?n:0};
  const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=M.imul(h^s.charCodeAt(i),16777619);return h>>>0};
  const rg=s=>()=>{s=s+0x6D2B79F5|0;let t=M.imul(s^s>>>15,1|s);t=t+M.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const MR=M.random,seeded=(k,f)=>{const r=M.random;M.random=rg(hs(k));try{return f()}finally{M.random=r}};
- const R={run:'',j:0,n:0,f:0,clr:0,wait:0,k:'',rw:'',c:0,log:new Map(),jn:null,seen:'',inv:'',U:'',ut:0,fc:0};
- /* ── 사람 ── */
- const okT=t=>{if(!t||typeof t!=='object'||typeof t.r!=='string'||!t.r||t.r.length>60)return null;const i=(v,b)=>M.floor(nn(v,0,b,0));return{r:t.r,j:i(t.j,1e14),f:i(t.f,9999),f0:M.max(1,i(t.f0,9999)),fr:t.fr===1?1:0,s:i(t.s,3),k:typeof t.k==='string'&&TWX.FT[t.k]?t.k:'',w:typeof t.w==='string'?t.w.slice(0,2):'',c:i(t.c,6),d:rdE(t.d)}};
+ const seeded=(k,f)=>{const r=M.random;M.random=rg(hs(k));try{return f()}finally{M.random=r}};
  const rdE=s=>{const m=new Map();if(typeof s!=='string'||s.length>4000)return m;for(const e of s.split(',').slice(0,120)){const a=e.split(':');if(a.length>2&&a[0].length<24)m.set(a[0],{c:I36(a[1]),k:I36(a[2]),x:a.length>6?{kind:I36(a[3]),x:+a[4],z:+a[5],q:I36(a[6])}:null})}return m};
- const mates=()=>R.run&&PT.i?ptMem().filter(o=>o.tT&&o.tT.r===R.run):[],same=()=>mates().filter(o=>o.tT.f===TW.f);
- const host=()=>{let b=null;for(const o of mates())if(!b||o.tT.j<b.tT.j||o.tT.j===b.tT.j&&o.peer<b.peer)b=o;return b&&(b.tT.j<R.j||b.tT.j===R.j&&b.peer<MYP())?b:null};
  /* ── 파티원을 노리는 적: 그 사람 자리에 내가 있는 셈 치고 움직이되, 나에게 오는 피해는 버림 (그 사람 화면에서 따로 맞음) ── */
  let as=0;const asM=(o,f)=>{const X=P.x,Z=P.z,d=P.dead,a=as,n=fx.length;as=1;P.x=o.x;P.z=o.z;P.dead=0;try{return f()}finally{P.x=X;P.z=Z;P.dead=d;as=a;for(let i=n;i<fx.length;i++){const e=fx[i],u=e.upd;if(u&&!e.pf){e.pf=1;e.upd=(...q)=>asM(o,()=>u(...q))}}}};
  {const h0=hurt;hurt=(...a)=>{if(as)return;return h0(...a)}}
  /* ── 남이 준 피해를 내 화면의 적에게 ── */
  const quiet=u=>{if(u.dead)return;launch(u,0);u.dead=.001;u.hp=0;u.fx=null;if(u.o)u.o.dead=1;if(tgt===u)tgt=null};
- const take=(u,p,e,tw)=>{const r=u.pf_pr||(u.pf_pr={}),q=r[p]||(r[p]={c:0,k:0});if(e.c<q.c)q.c=0;const d=e.c-q.c,k=e.k!==q.k&&e.k>0;q.c=e.c;q.k=e.k;if(u.dead||u.off)return;
+ const take=(u,p,e)=>{const r=u.pf_pr||(u.pf_pr={}),q=r[p]||(r[p]={c:0,k:0});if(e.c<q.c)q.c=0;const d=e.c-q.c,k=e.k!==q.k&&e.k>0;q.c=e.c;q.k=e.k;if(u.dead||u.off)return;
   if(d>0){const v=u.mx*d/QN;u.hp-=v;if(!u.agr&&!u.tt)u.agr=1;if(M.hypot(u.x-P.x,u.z-P.z)<30)num(u.x+rnd(-.5,.5),hgt(u.x,u.z)+1.9*(u.scale||1),u.z,M.max(1,M.round(v)),'#8fe0c0',14)}
-  if(k||u.hp<=.5){if(tw){u.pf_pk=1;slay(u,0)}else quiet(u)}};
+  if(k||u.hp<=.5)quiet(u)};
  /* ── 내가 준 피해 적기 ── */
- const live=()=>!!PT.i&&!PV.on&&!RD.on&&(TW.on?!!R.run:true);
- {const d0=deal;deal=(m,mul,o)=>{if(!m||m.pf_pi===undefined||!live())return d0(m,mul,o);const h=m.hp,c=m.pf_pc||0,r=d0(m,mul,o),d=(h-M.max(0,m.hp))/m.mx-((m.pf_pc||0)-c);if(d>0){m.pf_pc=(m.pf_pc||0)+d;m.pf_pt=now;note(m)}return r};
-  const s0=slay;slay=(m,cr)=>{const r=s0(m,cr);if(m&&m.pf_pi!==undefined&&m.dead&&!m.pf_pk&&live()){m.pf_pn=(m.pf_pn||0)+1;m.pf_pt=now;note(m)}return r}}
- const note=m=>{if(m.tw)R.log.set(String(m.pf_pi),[m.pf_pc||0,m.pf_pn||0]);if(now-R.ut>.2){R.ut=now;dirty=1}};
+ const live=()=>!!PT.i&&!PV.on&&!RD.on&&!TW.on;
+ {const d0=deal;deal=(m,mul,o)=>{if(!m||m.pf_pi===undefined||!live())return d0(m,mul,o);const h=m.hp,c=m.pf_pc||0,r=d0(m,mul,o),d=(h-M.max(0,m.hp))/m.mx-((m.pf_pc||0)-c);if(d>0){m.pf_pc=(m.pf_pc||0)+d;m.pf_pt=now;note()}return r};
+  const s0=slay;slay=(m,cr)=>{const r=s0(m,cr);if(m&&m.pf_pi!==undefined&&m.dead&&live()){m.pf_pn=(m.pf_pn||0)+1;m.pf_pt=now;ut=0;dirty=1}return r}}
+ let nt=0;const note=()=>{if(now-nt>.2){nt=now;dirty=1}};
  /* ───────── 들판 ───────── */
  // 같은 나라 사람은 누구나 같은 적이 같은 자리에 있음: 이름표(사냥터·종류·차례)로 자리를 정함
  const FD=new Map();
@@ -152,51 +146,17 @@ const PF=(()=>{const M=Math,D=Date.now,QN=1e4,N36=n=>M.round(n).toString(36),I36
  // 떼로 몰려온 적처럼 한쪽에만 있는 적은 종류와 자리를 함께 보내 상대 화면에도 만듦
  const mir=(id,e)=>{const x=e.x;if(!x||e.k||!MOB[x.kind]||!isFinite(x.x)||!isFinite(x.z)||M.hypot(x.x-P.x,x.z-P.z)>60||units.filter(u=>u.mir&&!u.dead).length>30)return null;const m=mobAt(x.kind),q=clamp(x.q/100,.05,5),lo=q<1?.7:1,u=mkUnit({...m,kind:x.kind,hp:M.max(1,M.round(m.hp*q)),atk:M.round(m.atk*(q<1?.6:1)),xp:M.round(m.xp*lo),g:M.round(m.g*lo),tmp:1,ag:1},x.x,x.z,.4);u.pf_pi=id;u.mir=now;u.agr=1;FD.set(id,u);return u};
  let hn=0;const eng=u=>u.pf_pt!==undefined&&now-u.pf_pt<9;
- const fieldOut=()=>{if(!live()||TW.on||!ptMem().length)return null;const l=[];for(const u of units){if(u.pf_pi===undefined&&u.hd&&!u.dead&&u.agr){u.pf_pi='h'+hs(MYP()).toString(36)+'.'+ ++hn;FD.set(u.pf_pi,u);u.pf_pt=now}if(u.pf_pi===undefined||u.tw)continue;if(eng(u))l.push(u);else if(u.pf_pc||u.pf_pn){u.pf_pc=0;u.pf_pn=0;u.pf_pt=undefined}}
+ const fieldOut=()=>{if(!live()||!ptMem().length)return null;const l=[];for(const u of units){if(u.pf_pi===undefined&&u.hd&&!u.dead&&u.agr){u.pf_pi='h'+hs(MYP()).toString(36)+'.'+ ++hn;FD.set(u.pf_pi,u);u.pf_pt=now}if(u.pf_pi===undefined||u.tw)continue;if(eng(u))l.push(u);else if(u.pf_pc||u.pf_pn){u.pf_pc=0;u.pf_pn=0;u.pf_pt=undefined}}
   if(!l.length)return null;l.sort((a,b)=>b.pf_pt-a.pf_pt);return l.slice(0,18).map(u=>{let s=u.pf_pi+':'+N36((u.pf_pc||0)*QN)+':'+N36(u.pf_pn||0);if(u.kind>=0&&!u.npc&&!u.elite&&!u.mir)s+=`:${N36(u.kind)}:${u.x.toFixed(1)}:${u.z.toFixed(1)}:${N36(u.mx/mobAt(u.kind).hp*100)}`;return s}).join()};
  const foeOf=u=>{ // 이 적이 노릴 파티원. 나이거나 없으면 null
-  let b=null,c=-1,me=0;if(u.tw){for(const o of same()){if(o.hp<=0)continue;const e=o.tT.d.get(String(u.pf_pi)),v=e?e.c:0;if(v>c||v===c&&o.peer<b.peer){c=v;b=o}}
-   if(!b)return null;me=P.dead?-1:M.round((u.pf_pc||0)*QN);if(c<=0&&me<=0){const l=same().filter(o=>o.hp>0).map(o=>[o.peer,o]);if(!P.dead)l.push([MYP(),null]);l.sort((p,q)=>p[0]<q[0]?-1:1);return l[u.pf_pi%l.length][1]}}
-  else{for(const o of ptMem()){const e=o.tU&&o.tU.get(u.pf_pi);if(!e||o.hp<=0||o.tx>500||M.hypot(o.x-u.x,o.z-u.z)>38)continue;if(e.c>c||e.c===c&&o.peer<b.peer){c=e.c;b=o}}if(!b)return null;me=P.dead||!eng(u)||inBase(P.x,P.z,S.nat)||M.hypot(P.x-u.x,P.z-u.z)>38?-1:M.round((u.pf_pc||0)*QN)}
+  let b=null,c=-1,me=0;for(const o of ptMem()){const e=o.tU&&o.tU.get(u.pf_pi);if(!e||o.hp<=0||o.tx>500||M.hypot(o.x-u.x,o.z-u.z)>38)continue;if(e.c>c||e.c===c&&o.peer<b.peer){c=e.c;b=o}}if(!b)return null;me=P.dead||!eng(u)||inBase(P.x,P.z,S.nat)||M.hypot(P.x-u.x,P.z-u.z)>38?-1:M.round((u.pf_pc||0)*QN);
   return me>c||me===c&&MYP()<b.peer?null:b};
  {const t0=unitTick;unitTick=(u,dt)=>{if(u.pf_pi===undefined||PV.on)return t0(u,dt);
-   if(u.tw){if(!R.run||u.dead||u.en||u.gb||u.kz||u.tt||u.fo!==undefined)return t0(u,dt);if(!(u.pf_pq>now)){u.pf_pq=now+.6;u.pf_pm=foeOf(u)}const o=u.pf_pm;if(!o||!peers.has(o.peer)||o.hp<=0||!o.tT||o.tT.f!==TW.f)return t0(u,dt);u.agr=1;return asM(o,()=>t0(u,dt))}
    if(!u.agr&&!u.dead&&!u.tmp)roam(u);if(!PT.i||u.dead||RD.on||TW.on)return t0(u,dt);
    if(u.mir&&now-u.mir>6&&!eng(u)){let k=0;for(const o of ptMem())if(o.tU&&o.tU.has(u.pf_pi))k=1;if(!k){u.off=1;u.gone=1;u.dead=9;if(u.o)sc.remove(u.o.g);if(tgt===u)tgt=null;FD.delete(u.pf_pi);const i=units.indexOf(u);if(i>=0)units.splice(i,1);return}u.mir=now-4}
    if(!(u.pf_pq>now)){u.pf_pq=now+.6;u.pf_pm=foeOf(u)}const o=u.pf_pm;if(o&&peers.has(o.peer)&&o.hp>0){u.agr=1;return asM(o,()=>t0(u,dt))}
    t0(u,dt);if(u.agr&&!P.dead&&M.hypot(u.x-P.x,u.z-P.z)<20){if(!eng(u))dirty=1;u.pf_pt=now}}}
- const fieldIn=o=>{if(!o.tU||!live()||TW.on)return;for(const[id,e]of o.tU){let u=FD.get(id);if(u&&(u.gone||u.off&&u.tmp)){if(u.pf_pd)continue;u=null}if(!u)u=mir(id,e);if(u)take(u,o.peer,e,0)}};
- /* ───────── 구천탑 ───────── */
- const over=f=>!!R.run&&f>(S.fn.tb||0)+1;
- const T=()=>{if(!R.run||!TW.on||TW.end||!R.f)return null;return{r:R.run,j:R.j,f:TW.f,f0:TW.f0,fr:TW.fr?1:0,s:R.wait?2:R.clr===TW.f?1:0,k:R.f===TW.f?R.k:'',w:R.rw,c:R.c,d:[...R.log].map(([i,v])=>i+':'+N36(v[0]*QN)+':'+N36(v[1])).join()}};
- const rise=()=>{if(!P.dead)return;P.dead=0;P.hp=st.hp*.5;P.inv=2;if(P.m){P.m.dead=0;resetAnim(P.m)}pillar(P.x,P.z,1.5,12,0x8affd6,1.3);SFX.heal();toast('파티원 덕분에 다시 일어섰습니다')};
- TWX.pf={over,guest:()=>!!R.run&&!!host(),
-  seed:()=>{if(R.run)M.random=rg(hs(R.run+'/'+TW.f))},foe:f=>R.run?seeded(R.run+'/'+TW.f+'/'+R.n,f):f(),
-  // 여럿이면 적의 체력을 한 사람마다 70% 늘림
-  add:u=>{if(!R.run)return;u.pf_pi=R.n++;const n=mates().length;if(n)u.hp=u.mx=M.round(u.mx*(1+.7*n))},
-  down:()=>{const l=same().filter(o=>o.hp>0&&!o.tT.s);if(!l.length)return false;if(!R.dn){R.dn=1;toast('쓰러졌습니다. 파티원이 이 층을 깨면 다시 일어섭니다')}return true}};
- const go=(n0,h)=>{if(h){const t=h.tT;TW.f=M.max(0,t.f-1);TW.f0=t.f0;TWX.rt=t.k?{k:t.k,r:t.w,c:t.c}:null}const rt=TWX.rt;R.wait=0;R.n=0;R.dn=0;R.log.clear();R.rw=rt&&rt.r||'';R.c=rt&&rt.c||0;const r=M.random;try{return n0()}finally{M.random=r;R.k=TWX.k;R.f=TW.f;dirty=1}};
- let nx=null;{const n0=TWX.next;nx=h=>go(n0,h);TWX.next=()=>{if(!R.run)return n0();if(R.jn){const h=R.jn;R.jn=null;return nx(h.tT&&h.tT.r===R.run?h:null)}if(!TWX.F||!mates().length)return nx();R.wait=now||.01;TW.st='';dirty=1}}
- {const w0=TWX.win;TWX.win=(...a)=>{if(R.run){R.clr=TW.f;dirty=1;rise()}return w0(...a)};
-  const i0=twIn;twIn=fr=>{if(TW.on)return i0(fr);const h=R.jn;R.log.clear();R.wait=0;R.clr=0;R.f=0;R.dn=0;if(PT.i){R.run=h?h.tT.r:MYP()+'~'+M.floor(MR()*1e9).toString(36);R.j=D()}else R.run='';const r=i0(fr);if(!TW.on){R.run='';R.jn=null}else if(h)TW.f0=h.tT.f0;R.inv=R.run||R.inv;dirty=1;return r};
-  const o0=twOut;twOut=()=>{const r=o0();R.run='';R.wait=0;R.jn=null;R.log.clear();dirty=1;return r};const e0=twEnd;twEnd=q=>{const r=e0(q);dirty=1;return r}}
- const wt=document.createElement('div');wt.id='pfw';wt.hidden=true;$('hud').append(wt);
- const tower=()=>{const l=mates(),h=host();let w='';if(TW.end){wt.hidden=true;return}
-  if(TW.st==='fight'){for(const o of same()){if(!o.tT.d.size)continue;const by=new Map(TW.u.map(u=>[String(u.pf_pi),u]));for(const[id,e]of o.tT.d){const u=by.get(id);if(u)take(u,o.peer,e,1);if(TW.st!=='fight')break}}
-   // 먼저 깬 파티원이 있으면 나도 이 층을 마무리
-   if(TW.st==='fight'&&TWX.F&&(same().some(o=>o.tT.s>0)||h&&h.tT.f>TW.f)){rise();if(TWX.k==='go'&&TWX.s.g&&TWX.s.g.dead&&!TWX.s.w)TWX.F.tk(TWX.s,0);for(const u of TW.u.slice())if(!u.dead){u.pf_pk=1;slay(u,0)}TWX.fin()}}
-  else if(R.wait){if(h){if(h.tT.f>TW.f&&h.tT.k)nx(h);else w='파티원을 기다리는 중입니다'}else{const s=l.filter(o=>!(o.tT.f===TW.f&&o.tT.s===2||o.tT.f>TW.f));if(!s.length||now-R.wait>15)nx();else w=`${s.map(o=>o.name).join(', ')} 님을 기다리는 중 ${M.max(0,M.ceil(15-(now-R.wait)))}`}}
-  // 이끄는 사람이 먼저 올라갔으면 고르던 것을 마저 골라 줌
-  else if(TW.st==='pick'&&h&&h.tT.f>TW.f&&TWX.pm!=='wait'&&now-TW.at>1){if(TWX.pm==='hid')$('twb').querySelector('[data-v=lv]')?.click();else twPick(M.max(0,TWX.best||0))}
-  if(wt.hidden!==!w)wt.hidden=!w;if(w&&wt.textContent!==w)wt.textContent=w};
- /* ── 함께 들어가기 ── */
- const ask=()=>{if(TW.on||RD.on||PV.on||PV.st||P.dead||PT.rq||ptBusy()||typeof SG!=='undefined'&&SG.on)return;const o=ptMem().find(o=>o.tT&&o.tT.r!==R.inv&&o.tT.f>0);if(!o)return;const t=o.tT;R.inv=t.r;PT.rq={tw:t.r,till:D()+25000};const hi=t.f>(S.fn.tb||0)+1;ptPop([`<b>구천탑 ${t.f}층</b><small>파티원 ${esc(o.name)} 님이 ${t.fr?'무한 돌파':'축복의 길'}에 들어갔습니다.<br>권장 ${twLv(t.f)}레벨${hi?'<br>내 기록보다 높은 층이라 최고 기록은 오르지 않습니다':''}</small>`,'함께 입장'])};
- {const a0=ptAns;ptAns=y=>{const r=PT.rq;if(!r||r.tw===undefined)return a0(y);PT.rq=null;$('ptq').hidden=true;if(!y)return;const o=ptMem().find(o=>o.tT&&o.tT.r===r.tw);if(!o)return toast('파티원이 이미 탑에서 나왔습니다');R.jn=o;twIn(o.tT.fr)};
-  const l0=ptLeave;ptLeave=m=>{l0(m);if(R.run&&TW.on){R.run='';if(R.wait){R.wait=0;TWX.next()}wt.hidden=true}}}
- {const on0=onPeers;onPeers=ch=>{on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;const m=ptIn(o);o.tT=m&&q.T?okT(q.T):null;o.tU=m&&q.U?rdE(q.U):null;
-    if(m&&R.run&&o.tT&&o.tT.r===R.run&&TW.on){o.tx=nn(q.x,AX-40,AX+40,AX);o.tz=nn(q.z,-40,40)}if(m&&!TW.on)fieldIn(o)}if(PT.i&&!TW.on)ask()}}
- let tk=0;{const t0=twTick;twTick=dt=>{t0(dt);if(!TW.on||!R.run){if(!wt.hidden)wt.hidden=true;return}if((tk-=dt)<0){tk=.1;tower()}}}
+ const fieldIn=o=>{if(!o.tU||!live())return;for(const[id,e]of o.tU){let u=FD.get(id);if(u&&(u.gone||u.off&&u.tmp)){if(u.pf_pd)continue;u=null}if(!u)u=mir(id,e);if(u)take(u,o.peer,e)}};
+ {const on0=onPeers;onPeers=ch=>{on0(ch);if(!started||!ch||!ch.peers)return;for(const p of ch.peers){const o=peers.get(p.peer),q=p.presence;if(!o||!q)continue;o.tU=ptIn(o)&&q.U?rdE(q.U):null;fieldIn(o)}}}
  let us='',ut=0;{const p0=player;player=dt=>{p0(dt);if((ut-=dt)<0){ut=.25;const s=fieldOut()||'';if(s!==us){us=s;dirty=1}}}}
- {const v0=twView;twView=(...a)=>v0(...a).replace('<div class="sec">보상</div>',`<div class="sec">파티</div><p class="stat">${PT.i&&ptMem().length?`지금 들어가시면 <b>파티원 ${ptMem().length}명</b>에게 함께 갈지 묻습니다. `:'파티를 맺고 들어가면 함께 오를 수 있습니다. '}축복은 각자 고르고, 문은 먼저 든 사람이 고릅니다. 쓰러져도 파티원이 층을 깨면 다시 일어섭니다. 적의 체력은 한 명마다 70% 늘어납니다.</p><div class="sec">보상</div>`)}
- {const s=document.createElement('style');s.textContent='#pfw{left:50%;top:32%;transform:translateX(-50%);max-width:86vw;padding:9px 18px;font:800 16px/1.4 var(--go);color:#eafff6;background:#0b1a1ce0;border:1px solid #5fd8a8;border-radius:10px;text-align:center;word-break:keep-all}';document.head.append(s)}
- return{T,U:()=>us||null,over,R,mates,host,near:o=>!!(R.run&&o.tT&&o.tT.r===R.run),FD,foeOf}})();
+ return{U:()=>us||null,FD,foeOf}})();
