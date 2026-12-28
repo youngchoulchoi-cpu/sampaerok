@@ -194,5 +194,5 @@ body.hs #more .hsq{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,
 /* ── 유저와 싸우는 동안의 회복 제한: 흡수·재생·물약을 모두 합쳐 1초에 최대 체력의 2%, 모아 둔 몫은 8%까지.
    받는 피해에는 상한이 있는데 회복에는 없어, 키운 캐릭터끼리는 때려도 체력이 줄지 않았음. 비무장(대기열)은 자체 규칙이 있어 제외 ── */
 {const ON=()=>started&&S&&!P.dead&&!RD.on&&!TW.on&&(PV.on?PV.kind==='d'&&PV.st==='fight':now-(P.laT||-99)<5&&!inBase(P.x,P.z,S.nat));let hp=0,on=0,bg=0,t=0;
- const fit=()=>{const o=ON();if(!o){on=0;return}if(!on){on=1;hp=P.hp;bg=0;t=now;return}bg=Math.min(.08,bg+Math.max(0,now-t)*.02);t=now;const g=P.hp-hp;if(g>0){const k=Math.min(g,bg*st.hp);bg-=k/st.hp;P.hp=hp+k}hp=P.hp};
- const h0=hurt,p0=player;hurt=(...a)=>{fit();const r=h0(...a);hp=P.hp;return r};player=dt=>{p0(dt);fit()}}
+ const fit=()=>{const o=ON();if(!o){on=0;return}if(P.sh>st.hp*.2)P.sh=st.hp*.2; /* 보호막도 최대 체력의 20%까지 */if(!on){on=1;hp=P.hp;bg=0;t=now;return}bg=Math.min(.08,bg+Math.max(0,now-t)*.02);t=now;const g=P.hp-hp;if(g>0){const k=Math.min(g,bg*st.hp);bg-=k/st.hp;P.hp=hp+k}hp=P.hp};
+ const h0=hurt,p0=player,d0=deal;deal=(...a)=>{const r=d0(...a);fit();return r}; /* 흡수로 잠깐 100%가 되어 화면과 상대에게 잘못 보이지 않게 바로 맞춤 */hurt=(...a)=>{fit();const r=h0(...a);hp=P.hp;return r};player=dt=>{p0(dt);fit()}}
