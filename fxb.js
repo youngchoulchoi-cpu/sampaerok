@@ -5,6 +5,9 @@ const FXB={on:true,calls:0};
  // 양면 투명 재료는 엔진이 두 번 그리며 매번 재료를 다시 계산함: 더하기 방식 재료는 한 번이면 같은 결과
  const h0=function(r,s,c,g,m){if(m.transparent&&m.side===2&&m.blending!==1){m.transparent=false;m.userData.sp=1}},h1=function(r,s,c,g,m){if(m.userData.sp){m.userData.sp=0;m.transparent=true}};
  const one=o=>{o.onBeforeRender=h0;o.onAfterRender=h1;return o};FXB.one=one;
+ // 무기·칭호·탈것에 붙은 효과도 모두 한 번에 그림 (전에는 유저 한 명마다 스무 조각을 두 번씩, 매번 재료를 새로 준비하며 그렸음). 얼음처럼 속이 비치는 덩어리만 앞뒤를 나눠 그림
+ T.ShaderMaterial.prototype.onBeforeRender=function(){if(this.transparent&&this.side===2&&this.blending===T.CustomBlending&&!this.depthWrite&&FXB.solo!==false&&this.userData.pk!=='sice'&&!(this.defines&&this.defines.K===FXK.ice)){this.transparent=false;this.userData.s1=1}};
+ {const b0=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,o,q){const l=o.userData.lm;if(l&&l.lod>0&&(m.isMeshDepthMaterial||m.side===1&&m.transparent/* 머리카락 뒷면 */||l.lod>1&&m.userData.s1)){if(m.userData.s1){m.userData.s1=0;m.transparent=true}return}try{return b0.call(this,c,s,g,m,o,q)}finally{if(m.userData.s1){m.userData.s1=0;m.transparent=true}}}}
  const e0=eff;eff=(g,m,...a)=>{const o=e0(g,m,...a);if(!(m.userData.pk==='sice'))one(o);return o};
  const t0=trailFor;trailFor=(...a)=>{const t=t0(...a);if(t&&t.m)one(t.m);return t};
  const VS0='flat varying float k,op,sd;flat varying vec3 c1,c2;varying vec2 u;varying vec3 N,E,W;uniform float t;uniform sampler2D n;attribute vec4 iA;attribute vec3 iC,iD;\n';

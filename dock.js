@@ -1,6 +1,6 @@
 /* 자리 배치기: 잠깐 뜨는 표시(연속 처치, 알림, 전리품, 지역 이름 …)가 단추나 다른 표시를 가리지 않게, 뜰 때마다 화면을 재서 가장 가까운 빈자리로 옮김.
    새 단추나 새 표시를 넣어도 여기서 알아서 피하므로 화면 크기마다 자리를 숫자로 적지 않아도 됨. 새로 뜨는 표시는 F 에 이름만 더함 (앞에 있을수록 제자리를 지킴) */
-const DOCK={on:1,F:['boss','evt','twb','txb','rgn','toast','cpf','loot','fla','fvt','stk','txr','txl'],
+const DOCK={on:1,F:['boss','evt','twb','txb','rgn','toast','cpf','loot','fla','fvt','stk','txr','txl','aum'],
  // 가리면 안 되는 것. 단추는 이름을 적지 않아도 모두 들어감
  O:'#hud button,#me,#mini,#stick,#net,#war,#rinfo,#twi,#gsq,#sgh,#pty,#bfs>*,#view,#exp,#cht form,#cht .tb'};
 {const M=Math,G=5,vis=e=>{if(!e||e.hidden||!e.isConnected)return null;const c=getComputedStyle(e);if(c.visibility==='hidden'||c.display==='none'||+c.opacity<.04)return null;const r=e.getBoundingClientRect();return r.width>3&&r.height>3?r:null};
@@ -14,11 +14,11 @@ const DOCK={on:1,F:['boss','evt','twb','txb','rgn','toast','cpf','loot','fla','f
   for(const[e,a0,id]of L){const cx=(a0[0]+a0[2])/2,cy=(a0[1]+a0[3])/2,w0=a0[2]-a0[0],h0=a0[3]-a0[1],fr=e.getBoundingClientRect(),ox=(fr.left+fr.right)/2,oy=(fr.top+fr.bottom)/2,C=[W*.5-46,H*.42,W*.5+46,H*.68];let R_=null;
    for(const z of[1,.86,.74,.64]){// 줄이면 틀의 가운데를 중심으로 작아짐
     const mx=ox+(cx-ox)*z,my=oy+(cy-oy)*z,a=[mx-w0*z/2,my-h0*z/2,mx+w0*z/2,my+h0*z/2],lim=(x,y)=>a[0]+x>=3&&a[2]+x<=W-3&&a[1]+y>=2&&a[3]+y<=H-18;
-    const cost=(x,y)=>{let s=M.hypot(x,y*.8);for(const o of O)if(hit(a,x,y,o))s+=o[4]&&id==='toast'?160+over(a,x,y,o)*.02:4000+over(a,x,y,o)*3;if(id!=='toast'&&id!=='boss')s+=over(a,x,y,C)*.04;return s};let bx=0,by=0,bs=cost(0,0)+(lim(0,0)?0:300);
+    const cost=(x,y)=>{let s=M.hypot(x,y*.8);for(const o of O)if(hit(a,x,y,o))s+=o[4]&&id==='toast'?900+over(a,x,y,o)*.02:4000+over(a,x,y,o)*3;if(id!=='toast'&&id!=='boss')s+=over(a,x,y,C)*.04;return s};let bx=0,by=0,bs=cost(0,0)+(lim(0,0)?0:300);
     if(bs>=1){const X0=3-a[0],X1=W-3-a[2],Y0=2-a[1],Y1=H-18-a[3],sx=M.max(8,(X1-X0)/60),sy=M.max(6,(Y1-Y0)/90);for(let y=Y0;y<=Y1;y+=sy)for(let x=X0;x<=X1;x+=sx){if(M.hypot(x,y*.8)>=bs)continue;const s=cost(x,y);if(s<bs){bs=s;bx=M.round(x);by=M.round(y)}}
      // 아까 자리도 아직 비어 있으면 흔들지 않음
      const d=e.dk;if(d&&d[2]===z&&(d[0]||d[1])&&lim(d[0],d[1])){const s=cost(d[0],d[1]);if(s<bs+36){bs=s;bx=d[0];by=d[1]}}}
-    if(!R_||bs<R_[0]-300)R_=[bs,bx,by,z,a];if(bs<4000)break}// 알림 띠는 2초면 사라지므로, 정 자리가 없으면 누르지 않는 글자 위에는 잠깐 겹쳐도 됨
+    if(!R_||bs<R_[0]-300)R_=[bs,bx,by,z,a];if(bs<(id==='toast'?900:4000))break}// 알림 띠는 2초면 사라지므로, 정 자리가 없으면 누르지 않는 글자 위에는 잠깐 겹쳐도 됨
    const[,bx,by,z,a]=R_;put(e,bx,by,z);O.push([a[0]+bx,a[1]+by,a[2]+bx,a[3]+by])}};
  /* 연속 처치는 전투 내내 떠 있으므로 화면마다 자리를 한 번만 정하고 움직이지 않음. 숫자가 네 자리까지 늘어날 칸을 미리 잡고, 버프 줄과 다른 표시가 여기를 피함 */
  DOCK.pin=()=>{const e=$('combo'),hu=$('hud');if(!e||!started||!hu||hu.hidden||document.hidden)return DOCK.pr;const W=innerWidth,H=innerHeight,k=[W,H,hu.classList.contains('pv')].join(),O=[];for(const q of document.querySelectorAll('#hud button,#me,#mini,#stick,#net,#war,#quest,#rinfo,#gsq,#cht form,#cht .tb,#exp')){if(q.closest('#boss,#evt,#twb,#txb,#rgn,#toast,#cpf,#loot,#bfs,#more,#combo'))continue;const r=vis(q);if(r)O.push([r.left,r.top,r.right,r.bottom])}

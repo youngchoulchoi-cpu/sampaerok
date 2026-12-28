@@ -226,3 +226,5 @@ function pvKill(o,k){const p=pvS(),b=pvBounty(k),rv=PV.rev&&PV.rev.p===o.peer&&P
  overlay=dt=>{ov0(dt);if(!started||PV.on)return;peers.forEach(o=>{const b=o.pv?pvBounty(o.pv.k):0,rv=PV.rev&&PV.rev.p===o.peer&&PV.rev.till>now;if(!b&&!rv||Math.hypot(o.x-P.x,o.z-P.z)>50)return;const p=proj(o.x,hgt(o.x,o.z)+2.1+(o.mt?.8:0),o.z);if(p)text(rv?'복수 대상':`현상금 ${fmt(b)}냥`,p[0],p[1]-23,13,rv?'#ff5a4a':'#ffcf5a')})};
  // 비무 도중 나갔던 기록이 있으면 패배로 정리
  const b0=begin;begin=async s=>{const r=await b0(s),p=S&&pvS();if(p&&Array.isArray(p.pend)){const E=1/(1+Math.pow(10,(nn(p.pend[1],0,3000,p.r)-p.r)/400)),d=Math.round(24*E);p.r=Math.max(0,p.r-d);p.l++;p.s=0;delete p.pend;log(`비무 도중 나가셔서 패배로 처리되었습니다. 점수 -${d}`);save(1);rank()}return r}}
+/* 비무 창을 열면 비무장을 뒤에서 미리 짓고 셰이더도 기다리지 않는 방식으로 준비해 둠: 시작하는 순간의 멈춤을 없앰 */
+{let w=0;const o0=open;open=(...a)=>{const r=o0(...a);if(a[0]==='pvp'&&!w&&started&&!PV.on&&!RD.on){w=1;setTimeout(()=>{try{pvBuild();if(typeof RF!=='undefined'&&RF.comp&&RF.on)RF.comp([WM.arena]).catch(()=>{})}catch(e){console.warn('비무장 준비',e)}},260)}return r};for(const k in o0)if(!(k in open))open[k]=o0[k]}

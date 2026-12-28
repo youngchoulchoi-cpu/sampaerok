@@ -120,7 +120,7 @@ const gv_=new T.Vector3(),gSet=o=>{/* 사람: 발 뼈의 점만. 짐승·돌거�
  gFit=(b,o,dt,d)=>{if(b.dead||b.jmp||b.up||o.world||b.md&&(b.md.t==='s'||b.md.fly)){b.lf=0;return}
   if(o.beast){const r=b.h*.28,s=sin(b.r),c=cos(b.r),k=M.min(1,dt*6),e=o.g.rotation;b.tp=(b.tp||0)+(cl(-M.atan((hgt(b.x+s*r,b.z+c*r)-hgt(b.x-s*r,b.z-c*r))/(2*r)),-.45,.45)-(b.tp||0))*k;b.tr_=(b.tr_||0)+(cl(M.atan((hgt(b.x+c*r*.5,b.z-s*r*.5)-hgt(b.x-c*r*.5,b.z+s*r*.5))/r),-.3,.3)-(b.tr_||0))*k;e.order='YXZ';e.x=b.tp;e.z=b.tr_}
   if(d>60||d>30&&(b.gn=(b.gn||0)+1)%3&&o.gv)return;const lo=gLow(o);if(lo>1e8)return;const w=cl((b.lf||0)-lo+.03,b.sps>.5?0:-.3,1.4);o.g.position.y+=w-(b.lf||0);b.lf=w};
-const show=(b,dt,sp,d)=>{b.far_=d>150;const V_=78+b.scale*4,o=b.o;if(!o){if(started&&d<V_+18&&!b.busy&&(!b.dead||b.dead<6))load(b);return}
+const show=(b,dt,sp,d)=>{b.far_=d>200;const V_=Math.max(78,MEM.far.vis*.9)+b.scale*4,o=b.o;if(!o){if(started&&d<V_+18&&!b.busy&&(!b.dead||b.dead<6))load(b);return}
  if(b.md&&(d>150||b.dead>7)){if((b.oft=(b.oft||0)+dt)>(b.dead>7?.5:6)){b.oft=0;b.o=null;XBM.free(o);return}}else b.oft=0;
  if(b.dead){b.dead+=dt;o.dead=1}const v=d<V_&&!(b.dead>6);if(o.g.visible!==v)o.g.visible=v;if(!v)return;b.sps=(b.sps||0)+(sp-(b.sps||0))*M.min(1,dt*8);const y=hgt(b.x,b.z)+(o.ly||0)+(b.up||0)+(b.lf||0)-(b.dead>4?(b.dead-4)*1.4:0);o.g.position.set(b.x,y,b.z);if(!o.world)o.g.rotation.y=b.r;
  if(d>46){b.fr=(b.fr||0)+1;b.adt=(b.adt||0)+dt;if(b.fr%2)return;dt=b.adt;b.adt=0}if(o.an)o.an(b,dt,b.sps);else{anim(o,b.dead||b.shield?0:b.sps/b.scale*1.35,now,dt*.8);if(b.lk_&&o.bones.head)o.bones.head.rotateY(b.lk_*.7)}
