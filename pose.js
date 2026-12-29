@@ -61,7 +61,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
  const q0=F6(4),v0=F6(3),v1=F6(3),ic=(o,qC,x,y,z)=>{q0[0]=-qC[0];q0[1]=-qC[1];q0[2]=-qC[2];q0[3]=qC[3];qv(o,0,q0,0,x,y,z)};
  const spot=(M,f,B,e,out,qC,qH)=>{const X=M.X,W=M.W,s=e?-1:1,sh=UA[e]*3,n=B.sp[e],F=M.o.f,a=B.a,I=e?IX.aRx:IX.aLx;if(!n){out[0]=a[I]*s*f.arm;out[1]=a[I+1]*f.arm;out[2]=a[I+2]*f.arm;if(B.pl[e]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;out[1]=max(-f.arm*.96,L+(B.x?.09:.02)-X[sh+1])}return}
   if(n==='grip'){const w=1-e,J=w?IX.aRx:IX.aLx,sw=w?-1:1,o2=UA[w]*3;v1[0]=a[J]*sw*f.arm;v1[1]=a[J+1]*f.arm;v1[2]=a[J+2]*f.arm;if(B.pl[w]){const t=M.o.wp&&(M.o.wp.userData.tk||M.o.wp.userData.tip),L=t?t.y:1.05;v1[1]=max(-f.arm*.96,L+.02-X[o2+1])}qv(v0,0,qC,0,v1[0],v1[1],v1[2]);const up=B.ty==='st'?-.16:.075;ic(out,qC,X[o2]+v0[0]-X[sh]+s*.015,X[o2+1]+v0[1]+up-X[sh+1],X[o2+2]+v0[2]-X[sh+2]+.01);return}
-  let b=0,x=0,y=0,z=0,Q=qH;if(n==='hip'){x=s*(F?.178:.205)+(B.x?s*(F?.014:.042):0);y=F?.085:.075;z=-.015}else if(n==='belt'){x=s*(F?.10:.125);y=.045;z=(F?.135:.165)+(B.x?.035:0)}else if(n==='thigh'){x=s*(F?.175:.17);y=F?-.17:-.12;z=F?.045:.13}else if(n==='heart'){b=9;Q=qC;x=s*.045;y=.075;z=F?.165:.185}else{b=HD*3;Q=null;if(n==='chin'){x=s*.080;y=-.150;z=F?.120:.135}else if(n==='hair'){x=s*.115;y=.045;z=-.015}else{x=s*(F?.095:.105);y=-.060;z=F?-.075:-.085}}
+  let b=0,x=0,y=0,z=0,Q=qH;if(n==='hip'){x=s*(F?.158:.205)+(B.x?s*(F?.014:.042):0);y=F?.118:.075;z=F?.030:-.015}else if(n==='belt'){x=s*(F?.10:.125);y=.045;z=(F?.135:.165)+(B.x?.035:0)}else if(n==='thigh'){x=s*(F?.175:.17);y=F?-.17:-.12;z=F?.045:.13}else if(n==='heart'){b=9;Q=qC;x=s*.045;y=.075;z=F?.165:.185}else{b=HD*3;Q=null;if(n==='chin'){x=s*.080;y=-.150;z=F?.120:.135}else if(n==='hair'){x=s*.115;y=.045;z=-.015}else{x=s*(F?.095:.105);y=-.060;z=F?-.075:-.085}}
   if(Q)qv(v0,0,Q,0,x,y,z);else{const qN=FIGHT.qN_;qv(v0,0,qN,0,x,y,z)}ic(out,qC,X[b]+v0[0]-X[sh],X[b+1]+v0[1]-X[sh+1],X[b+2]+v0[2]-X[sh+2])};
  const PG=IX,hk=F6(3);
  FIGHT.hook=(M,f,e,a,p,qC,qH,qN)=>{const X=M.X,sh=UA[e]*3;if(M.xd>0){// 쓰러질 때 손이 땅속으로 들어가지 않게
@@ -86,7 +86,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K&&typeof FIGHT!=='undefined'&&FIGHT.pose){co
  const tick_=(M,o,dt)=>{const Z=M.ps||(M.ps=mkS()),me=o===P.m,v=started&&!M.doll&&!(MK.on&&me);
   // 서 있은 시간과 싸우는 중인지
   const calm=M.s<.12&&!o.hit&&!(o.lock>0)&&!(o.bow>0)&&!M.fn&&!o.mv&&!o.tw;Z.q=calm?Z.q+dt:0;if(Z.evT>0&&(Z.evT-=dt)<=0)Z.ev=null;if((Z.ft=(Z.ft||0)-dt)<0){Z.ft=.4;Z.foe=v&&me?foe():0}
-  const vc=typeof GL!=='undefined'&&GL.vc&&GL.vc.on,need=v?(o.fgT>.5&&!Z.ev?99:me?(auto&&!Z.ev?6:3.2):4.5):.12;let on=calm&&!Z.foe&&!vc&&Z.q>(Z.ev?.12:need)&&M.cd<(me?99:12);if(M.doll)on=1;
+  const vc=typeof GL!=='undefined'&&GL.vc&&GL.vc.on,need=v?(o.fgT>.5&&!Z.ev?99:o.f?(auto&&!Z.ev&&me?1.6:.22):me?(auto&&!Z.ev?6:3.2):4.5):.12;let on=calm&&!Z.foe&&!vc&&Z.q>(Z.ev?.12:need)&&M.cd<(me?99:12);if(M.doll)on=1;
   const f=o.f?0:1;if(!on){Z.on=0;Z.et=0;M.vw=0;M.ey=M.ep=0;let s=0;if(v&&me&&M.s<.12&&!Z.foe&&!o.hit){where(M,o);s=V.k*(abs(V.y)<1.2?1:0)*[.5,.15][f]}M.smT=s;return 0}
   const c=where(M,o),C=CTX[c]||CTX.field,g=o.f?'f':'m',L=POSES.LS&&POSES.LS(o,c,typ(o))||C[g];
   if(Z.et>0&&(Z.et-=dt)<=0){Z.ei++;const E=EVT[Z.ek],l=E[g];if(Z.ei<l.length){setP(M,o,Z,l[Z.ei],.8);Z.et=E.t+.8}else{Z.et=0;Z.hold=0}}

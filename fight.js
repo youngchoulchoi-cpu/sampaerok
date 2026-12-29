@@ -11,7 +11,7 @@ if(typeof MOVE!=='undefined'&&MOVE.K){const qmc_=MOVE.K.qmc,{F6,qm,qcm,qv,qr,q2v
  const LAG=F6(NP);for(const[g,t]of[['h',-.030],['hr',-.034],['c',-.012],['n',-.030],['sL',.004],['sR',.004],['fL',-.030],['fR',-.030],['aL',.016],['eL',.016],['aR',.006],['eR',.004],['wR',.020],['wL',.024],['nL',.024],['k',-.03],['u',-.02],['cu',0]])for(const k of GRP[g])LAG[IX[k]]=t;
  const mk=(base,d)=>{const a=base?base.slice():F6(NP);for(const g in d){if(g==='t')continue;GRP[g].forEach((k,i)=>a[IX[k]]=d[g][i])}return a};
  /* 바탕 겨눔: 여자는 골반을 빼고 무릎을 모아 비스듬히, 남자는 넓게 딛고 등을 세움 */
- const G0={f:mk(null,{h:[-.012,-.01,.035],hr:[-.28,-.07,.02],c:[-.16,.05,-.10],n:[.02,-.03,-.02],sL:[-.02,.06],sR:[-.02,.02],fL:[.035,.17,0,.02],fR:[.050,-.13,.012,.52],aL:[.02,-.42,.62],eL:[.55,-1,-.25],aR:[.22,-.62,.42],eR:[.75,-.9,-.35],wR:[-.18,.62,.78],wL:[-.25,.55,.8],nL:[-.5,-.45,.6],cu:[.35],k:[-.24,-.10],u:[0,0]}),
+ const G0={f:mk(null,{h:[-.022,-.02,.018],hr:[-.34,-.10,.0],c:[-.30,.07,-.03],n:[.02,-.03,.02],sL:[-.03,-.08],sR:[-.03,.0],fL:[.012,.185,.018,.04],fR:[.022,-.110,0,.62],aL:[.34,-.82,-.16],eL:[.7,.0,-1],aR:[.20,-.60,.46],eR:[.7,-.8,-.5],wR:[-.10,.34,.94],wL:[.30,-.86,.25],nL:[-.75,-.25,-.5],cu:[.22],k:[-.26,-.08],u:[0,0]}),
   m:mk(null,{h:[0,-.02,.075],hr:[-.32,0,.02],c:[-.20,0,-.05],n:[.02,0,-.05],sL:[-.01,.05],sR:[0,.03],fL:[.125,.23,0,.06],fR:[.155,-.20,.010,.62],aL:[.05,-.42,.60],eL:[.75,-.9,-.3],aR:[.24,-.55,.48],eR:[.95,-.7,-.3],wR:[-.12,.60,.80],wL:[-.25,.55,.8],nL:[-.5,-.45,.6],cu:[.75],k:[.05,.12],u:[0,0]})};
  const A={};// 이름 → {f:[열쇠자세...], m:[...]}
  const def=(n,T,L)=>{A[n]={T,f:build(L,'f'),m:build(L,'m')}},build=(L,s)=>{let p=G0[s];return L.map(k=>{const d={...k,...(k[s]||{})};for(const x of['f','m','g'])delete d[x];p=mk(k.g?G0[s]:p,d);return{t:k.t,a:p}}).concat([])};
@@ -225,5 +225,5 @@ if(typeof MOVE!=='undefined'&&MOVE.K){const qmc_=MOVE.K.qmc,{F6,qm,qcm,qv,qr,q2v
      go(M,n,cl((n[1]==='3'?.90:.72)/D,.9,2.2))}else M.fn=null}return r};
   if(typeof evade==='function'){const e0=evade;evade=(...a)=>{const r=e0(...a),M=P.m&&P.m.mvm;if(M&&M.go&&!M.fn&&!(P.m.lock>.05))go(M,'e1');return r}}}
  MOVE.fight=(M,o,dt,ev)=>{if(!FIGHT.on)return 0;if(M.fr0==='roll'&&!o.hit&&M.s<1&&!M.fn)go(M,'r0');M.fr0=o.hit;if(!M.fn)return 0;const a=A[M.fn],bw=o.opt.cls===1&&M.fn[0]==='b',t=M.ft;M.ft+=dt*(t>.17?M.fk:1);
-  const mv=M.s>1.2;if(M.ft>a.T||mv&&M.ft>.44){M.fn=null;return 0}const p=at(o.f?a.f:a.m,t,out),lb=mv?0:1;RK.on=0;if(bw&&o.bow>0){grab(M);RK.on=1}pose(M,o,p,lb);M.fu=lb?[p[IX.uL],p[IX.uR]]:null;{const j=o.opt.job,t=j===3||j===4?0:cl(1-p[IX.cu]*1.15,0,.94);M.cop=(M.cop||0)+(t-(M.cop||0))*min(1,dt*16);M.coe=o.opt.cls===1?1:0}const on=RK.on;RK.on=0;return 1+(lb?1:0)+(on?2:0)};
+  const mv=M.s>1.2;if(M.ft>a.T||mv&&M.ft>.44){M.fn=null;return 0}const p=at(o.f?a.f:a.m,t,out),mvl=mv&&FIGHT.legs&&FIGHT.legs(M,o,p,dt)||0,lb=mv&&!mvl?0:1;RK.on=0;if(bw&&o.bow>0){grab(M);RK.on=1}pose(M,o,p,lb);M.fu=lb&&!mvl?[p[IX.uL],p[IX.uR]]:null;{const j=o.opt.job,t=j===3||j===4?0:cl(1-p[IX.cu]*1.15,0,.94);M.cop=(M.cop||0)+(t-(M.cop||0))*min(1,dt*16);M.coe=o.opt.cls===1?1:0}const on=RK.on;RK.on=0;return mvl?9:1+(lb?1:0)+(on?2:0)};
 }

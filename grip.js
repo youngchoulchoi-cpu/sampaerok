@@ -21,14 +21,14 @@ const POSE=(()=>{const a=V(),b=V(),d=V(),X=V(),U=V(0,1,0),q1=new T.Quaternion(),
  const lean=(p,q,s,c)=>{p.updateWorldMatrix(true,false);q.updateWorldMatrix(true,false);a.setFromMatrixPosition(p.matrixWorld);b.setFromMatrixPosition(q.matrixWorld);d.subVectors(b,a);return Math.atan2(d.x*s+d.z*c,d.y)};
  // 고개: 앞을 똑바로 보고, 가만히 있을 때는 보는 사람 쪽으로 자연스럽게 돌림
  const HF=new WeakMap(),hf=V(),hd=V(),look=(o,h,r,k,run,hit,dt)=>{let w=HF.get(h);if(!w){const q=new T.Quaternion();for(let b=h;b&&b.userData.q;b=b.parent)q.premultiply(b.userData.q);w=V(0,0,1).applyQuaternion(q.invert());HF.set(h,w)}h.updateWorldMatrix(true,false);h.getWorldQuaternion(q1);hf.copy(w).applyQuaternion(q1).normalize();
-  let y=0,p=-.035;if(!hit&&run<.1&&!o.war){hd.setFromMatrixPosition(h.matrixWorld);const C=o.vw||cam.position,dx=C.x-hd.x,dz=C.z-hd.z,g=Math.hypot(dx,dz);const a=wrap(Math.atan2(dx,dz)-r);if(g>.4&&Math.abs(a)<1.5){y=clamp(a,-.62,.62)*(Math.abs(a)>1.05?1-(Math.abs(a)-1.05)/.45:1);p=clamp(Math.atan2(C.y-hd.y-.06,g),-.16,.12)}}
+  let y=0,p=-.035;if(!hit&&run<.1&&!o.war){hd.setFromMatrixPosition(h.matrixWorld);const C=o.vw||cam.position,dx=C.x-hd.x,dz=C.z-hd.z,g=Math.hypot(dx,dz);const a=wrap(Math.atan2(dx,dz)-r);if(g>.4&&Math.abs(a)<1.5){y=clamp(a,-.62,.62)*(Math.abs(a)>1.05?1-(Math.abs(a)-1.05)/.45:1);p=clamp(Math.atan2(C.y-hd.y-.06,g),-.16,.12)}}if(o.f)p=Math.min(p,.07)-.045;
   o.lky=(o.lky||0)+(y-(o.lky||0))*Math.min(1,(dt||.016)*3.5);o.lkp=(o.lkp===undefined?p:o.lkp)+(p-(o.lkp===undefined?p:o.lkp))*Math.min(1,(dt||.016)*3.5);const Y=r+o.lky,cp_=Math.cos(o.lkp);hd.set(Math.sin(Y)*cp_,Math.sin(o.lkp),Math.cos(Y)*cp_);q2.setFromUnitVectors(hf,hd);const ID=q0_.identity().slerp(q2,k*.95);h.parent.getWorldQuaternion(q3);h.quaternion.copy(q3.invert().multiply(ID).multiply(q1))},q0_=new T.Quaternion();
  return(o,sp,dt)=>{STAND(o,sp,dt);const B=o.bones;if(!B||!B.spine003||!B.neck||!B.head||o.opt.mob)return;const L=o.psL||(o.psL=[B.spine001,B.spine002,B.spine003,B.neck,B.shoulderL,B.shoulderR,B.head]);for(const x of L)x&&base(x);
   const off=o.dead||o.rl>0||o.hs||o.mt,hit=o.hit||o.lock>0||o.bow>0,w=off?0:hit?.3:1;o.psw=(o.psw===undefined?w:o.psw)+(w-(o.psw===undefined?w:o.psw))*Math.min(1,(dt||.016)*9);const k=o.psw;if(k<.02)return;
   const r=o.g.rotation.y,s=Math.sin(r),c=Math.cos(r),run=clamp(((sp||0)-2)/4,0,1),f=o.f;X.set(c,0,-s);
-  let t=(-2+9*run)*R_,e=clamp(t-lean(B.hips,B.spine003,s,c),-.75,.5)*k;turn(B.spine001,X,e*.5);turn(B.spine002,X,e*.5);
-  t=((f?-12:-6)+11*run)*R_;e=clamp(t-lean(B.spine003,B.neck,s,c),-.6,.5)*k;turn(B.spine003,X,e);
-  t=(13+4*run)*R_;e=clamp(t-lean(B.neck,B.head,s,c),-.6,.6)*k;turn(B.neck,X,e*.9);look(o,B.head,r,k,run,hit,dt);
+  let t=((f?15:-2)+(f?5:9)*run)*R_,e=clamp(t-lean(B.hips,B.spine003,s,c),-.75,.5)*k;turn(B.spine001,X,e*.5);turn(B.spine002,X,e*.5);
+  t=((f?-7:-6)+11*run)*R_;e=clamp(t-lean(B.spine003,B.neck,s,c),-.6,.5)*k;turn(B.spine003,X,e);
+  t=((f?8:13)+4*run)*R_;e=clamp(t-lean(B.neck,B.head,s,c),-.6,.6)*k;turn(B.neck,X,e*.9);look(o,B.head,r,k,run,hit,dt);
   if(!hit&&run<.5){turn(B.shoulderL,U,(f?.10:.08)*k);turn(B.shoulderR,U,-(f?.10:.08)*k)}
   for(const x of L)x&&mark(x)}})();
 
