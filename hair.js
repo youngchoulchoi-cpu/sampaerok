@@ -259,7 +259,7 @@ else if(hKd>2.5){float a=vHK.w>.995?1.:smoothstep(hTx.g*.6,hTx.g*.6+.4,vHK.w)*sm
 else if(hKd<1.5){float sr=.5+.5*sin(vUv.x*60.);diffuseColor=vec4(hG*hAo*(.75+.25*sr)*.9,1.);}else diffuseColor=vec4(vec3(.72,.46,.16)*hAo,1.);`)
   .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;hTn=normalize(vHT);if(hKd>.5&&dot(normal,vViewPosition)<0.)normal=-normal;normal=normalize(normal+hTn*((hTx.g-.5)*.18));')
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=hKd>1.5?.28:hKd>.5?.6:.46;').replace('#include <metalnessmap_fragment>','float metalnessFactor=hKd>1.5?.9:0.;')
-  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(hKd<.5){reflectedLight.indirectDiffuse*=mix(.6,1.3,hAo);reflectedLight.indirectSpecular*=hAo*(.16+.95*hTx.r*hTx.r)*(hC*3.+.22);}')};
+  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(hKd<.5){reflectedLight.indirectDiffuse*=mix(.7,1.55,hAo);reflectedLight.indirectSpecular*=hAo*(.30+1.35*hTx.r*hTx.r)*(hC*3.+.36);}')};
  m.customProgramCacheKey=()=>'hr3';
  const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});d.defines={USE_UV:''};d.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=SWAY+'attribute vec4 hK;varying vec2 vU2;varying float vF;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 hq_=vec3(0.,-1.,0.);vec3 transformed=hSw(position,vec3(0.,0.,1.),hK.y,hq_);vU2=uv;vF=hK.w;');s.fragmentShader='uniform sampler2D hTxr;varying vec2 vU2;varying float vF;\n'+s.fragmentShader.replace('#include <map_fragment>','if(vU2.x<=1.&&texture2D(hTxr,vU2).a*vF<.35)discard;')};d.customProgramCacheKey=()=>'hrd2';
  return{m,d,U}}

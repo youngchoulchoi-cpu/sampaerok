@@ -45,9 +45,9 @@ float flN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(flH(
 void flDirect(const in IncidentLight dl,const in GeometricContext g,const in PhysicalMaterial m,inout ReflectedLight r){vec3 L=dl.direction;float a=dot(g.normal,L),s=dot(flNg,L);
  vec3 w=vec3(.34,.13,.07),nl=mix(vec3(s),vec3(a),vec3(.30,.68,.84)),d=clamp((nl+w)/(1.+w),0.,1.);d*=mix(d,vec3(1.),vec3(.55,.8,.9));vec3 c=dl.color;
 #if NUM_DIR_LIGHTS>0
- vec3 S0=FLSUN.color;if(dot(L,FLSUN.direction)>.9999){float sh=clamp(dl.color.g/max(S0.g,1e-4),0.,1.),k=smoothstep(.22,-.08,s);vec3 q=vec3(pow(sh,.80),sh,pow(sh,1.12));q=max(q,vec3(.46,.27,.20)*k);c=S0*q;
+ vec3 S0=FLSUN.color;if(dot(L,FLSUN.direction)>.9999){float sh=clamp(dl.color.g/max(S0.g,1e-4),0.,1.),k=smoothstep(.22,-.08,s);vec3 q=vec3(pow(sh,.80),sh,pow(sh,1.12));q=max(q,vec3(.15,.075,.05)*k);c=S0*q;
   // 얇은 살(귀·콧방울)을 지나온 빛
-  float t=pow(clamp(dot(g.viewDir,-normalize(L+flNg*.35)),0.,1.),2.)*flT+.22*flT*clamp(-s,0.,1.);r.directDiffuse+=S0*vec3(.60,.115,.045)*t*.55*max(sh,.55);}
+  float t=pow(clamp(dot(g.viewDir,-normalize(L+flNg*.35)),0.,1.),2.)*flT+.22*flT*clamp(-s,0.,1.);r.directDiffuse+=S0*vec3(.60,.115,.045)*t*.55*max(sh,.12);}
 #endif
  r.directDiffuse+=c*d*BRDF_Lambert(m.diffuseColor);
  vec3 I=dl.color*clamp(a,0.,1.);
@@ -81,16 +81,16 @@ void flDirect(const in IncidentLight dl,const in GeometricContext g,const in Phy
  eU=smoothstep(17.,-1.,el);eL=smoothstep(-21.,-11.,el);float ao=mix(.20,1.,eU)*mix(.55,1.,eL)*mix(1.,.55,smoothstep(26.,54.,abs(az)));diffuseColor.rgb*=mix(vec3(ao),vec3(1.),.0)*mix(vec3(1.05,.93,.90),vec3(1.),ao);eU=ao;}
 `,
  EYE=`#include <lights_fragment_end>
-{vec3 li=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.008));float ll=min(1.6,dot(li,vec3(.35,.5,.15)));vec3 n=normalize(vNormal);
+{vec3 li=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.008));float ll=min(1.4,dot(li,vec3(.35,.5,.15)));vec3 n=normalize(vNormal);
  float a=max(dot(n,normalize(vec3(-.20,.25,1.))),0.),b=max(dot(n,normalize(vec3(.18,-.20,1.))),0.);
  float el=atan(normalize(vEo).y,length(normalize(vEo).xz))*57.3;reflectedLight.indirectSpecular*=.55*eU;reflectedLight.directSpecular*=.6*eU;
- totalEmissiveRadiance=vec3(1.,.98,.95)*ll*flE.y*(smoothstep(.9945,.9978,a)*.95+smoothstep(.985,.9995,b)*.10*eI)*smoothstep(.10,.5,eU);
+ totalEmissiveRadiance=vec3(1.,.98,.95)*min(1.6,ll*1.7)*flE.y*(smoothstep(.9945,.9978,a)*.95+smoothstep(.985,.9995,b)*.10*eI)*smoothstep(.10,.5,eU);
  // 아래 눈꺼풀에 고인 눈물
  totalEmissiveRadiance+=vec3(1.,.95,.92)*ll*.16*smoothstep(-10.5,-13.,el)*smoothstep(-17.,-14.,el)*(.4+.6*smoothstep(.93,.99,a));}`;
  const RP=(s,a,b)=>{if(!s.includes(a)){FLESH.miss=(FLESH.miss||'')+'|'+a.slice(0,40);return s}return s.replace(a,()=>b)};
  const m0=lkMat;lkMat=(kind,ap,f)=>{const r=m0(kind,ap,f);if(!FLESH.on||kind!=='skin'&&kind!=='eye'||r.userData.fl)return r;r.userData.fl=1;const b0=r.onBeforeCompile,k0=r.customProgramCacheKey();
   if(kind==='skin'){if(!LOW())r.defines={...r.defines,FLHI:''};r.onBeforeCompile=function(q,g){b0.call(r,q,g);q.uniforms.flA=U.sk;let s=q.fragmentShader;
-    s=RP(s,'diffuseColor.rgb*=mix(vec3(1.),vColor.rgb,lkF);','diffuseColor.rgb*=mix(vec3(1.),vColor.rgb,lkF);'+COL(f));
+    s=RP(s,'diffuseColor.rgb*=mix(vec3(1.),vColor.rgb,lkF);','{vec3 vc=clamp(vColor.rgb,.02,1.);diffuseColor.rgb*=mix(vec3(1.),pow(vc,vec3(.50,.60,.62)),lkF);}'+COL(f));
     s=RP(s,'#include <normal_fragment_maps>','flNg=normal;\n#include <normal_fragment_maps>');s=RP(s,'*f*.30*(1.-lkS));','*f*flA.z*(1.-lkS));');
     s=RP(s,'#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>'+DIR);
     s=RP(s,'#include <lights_physical_fragment>','roughnessFactor=mix(clamp(roughnessFactor*1.16+.05-flO*.12+(flX-1.)*.16,.30,.85),.30+.14*flX,flW);\n#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.62,.95,flW)*(.75+.35*flX);');
