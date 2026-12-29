@@ -52,7 +52,8 @@ void flDirect(const in IncidentLight dl,const in GeometricContext g,const in Phy
  r.directDiffuse+=c*d*BRDF_Lambert(m.diffuseColor);
  vec3 I=dl.color*clamp(a,0.,1.);
 #ifdef FLHI
- r.directSpecular+=I*(.80*BRDF_GGX(L,g.viewDir,g.normal,m.specularColor,m.specularF90,min(1.,m.roughness*1.22))+.24*BRDF_GGX(L,g.viewDir,normalize(mix(g.normal,flNg,.35)),m.specularColor,m.specularF90,max(.16,m.roughness*.62)));
+ vec3 n2=normalize(mix(g.normal,flNg,.35)+vec3(1e-5));// 겹마다 제 쪽 빛 각도를 곱해야 테두리에서 터지지 않음
+ r.directSpecular+=I*.80*BRDF_GGX(L,g.viewDir,g.normal,m.specularColor,m.specularF90,min(1.,m.roughness*1.22))+dl.color*clamp(dot(n2,L),0.,1.)*.24*BRDF_GGX(L,g.viewDir,n2,m.specularColor,m.specularF90,max(.16,m.roughness*.62));
 #else
  r.directSpecular+=I*BRDF_GGX(L,g.viewDir,g.normal,m.specularColor,m.specularF90,m.roughness);
 #endif
@@ -95,7 +96,7 @@ void flDirect(const in IncidentLight dl,const in GeometricContext g,const in Phy
     s=RP(s,'#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>'+DIR);
     s=RP(s,'#include <lights_physical_fragment>','roughnessFactor=mix(clamp(roughnessFactor*1.16+.05-flO*.12+(flX-1.)*.16,.30,.85),.30+.14*flX,flW);\n#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.62,.95,flW)*(.75+.35*flX);');
     s=RP(s,'vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;',TON);
-    q.fragmentShader=SKP+s};r.customProgramCacheKey=()=>k0+'|fl2'}
+    q.fragmentShader=SKP+s};r.customProgramCacheKey=()=>k0+'|fl3'}
   else{r.onBeforeCompile=function(q,g){b0.call(r,q,g);q.uniforms.flE=U.ey;const v='#include <skinning_vertex>';q.vertexShader='varying vec3 vEo,vEd;varying float vEs;\n'+RP(q.vertexShader,v,EYV);let s=q.fragmentShader;const i=s.indexOf('uniform vec3 ic;');if(i>=0)s=s.replace('uniform vec3 ic;','');
     // look.js 가 넣은 눈 그림과 늘 켜진 반짝임을 새 것으로 바꿈
     const cut=(a,z,n)=>{const i=s.indexOf(a),j=i<0?-1:s.indexOf(z,i);if(j<0){FLESH.miss=(FLESH.miss||'')+'|'+a.slice(0,30);return}s=s.slice(0,i)+n+s.slice(j+z.length)};
