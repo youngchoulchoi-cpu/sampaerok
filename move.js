@@ -41,7 +41,7 @@ const MOVE={on:1,n:0,far:22};
  const LV=[],mkM=o=>{const B=o.bones,M=o.mvm={o,on:0,lk:o.lk,b:NM.map(n=>B[n]),L:F6(NQ*4),W:F6(NQ*4),X:F6(N*3),P:F6(N*3),S:F6(N),bq:F6(4),raw:F6(NQ*4),rp:F6(3),hp:F6(3),
    a1:F6(NQ*4),a2:F6(NQ*4),in1:F6(NQ*4),iv:F6(NQ*3),ox:F6(NQ*3),ov:F6(NQ*3),oa:new Uint8Array(NQ),om:F6(NQ),hx:F6(3),hv:F6(3),h1:F6(3),
    x:0,z:0,vx:0,vz:0,fx:0,fz:0,s:0,sv:F6(2),yaw:0,yv:0,ts:1,k:1,t:-9,cn:0,hit:null,sn:0,cur:null,
-   br:random()*6,ex:0,sw:random()*9,wt:0,wg:0,wT:2+random()*4,wv:F6(2),
+   br:random()*6,rt:.84+random()*.34,ra:.85+random()*.4,ex:0,sw:random()*9,wt:0,wg:0,wT:2+random()*4,wv:F6(2),
    sp:F6(24),ga:F6(8),gT:2,gM:0,gE:0,bk:0,bT:1+random()*3,bN:0,bC:0,sy:0,sq:0,sT:1,gy:0,gp:0,eye:F6(4),fi:null,
    f:[0,1].map(()=>({st:0,lx:0,lz:0,ly:0,dx:0,dz:0,vx:0,vz:0,dy:0,t:0,T:.3,x0:0,z0:0,y0:0,yw:0,dw:0,w0:0,nx:0,nz:0,cw:0,ax:0,az:0,gy:0,ang:0})),dr:0,ms:0,sm:0,wk:0,ty:F6(2),si:F6(8),wh:F6(8)};
   bind(M);return M};
@@ -109,7 +109,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
  /* ── 발: 디딘 자리는 땅에 붙들고, 뗀 발은 부드럽게 다음 자리로 ── */
  const foot=(M,o,e,dt,c)=>{const{X,W}=M,f=M.f[e],i=FT[e]*3,t=TO[e]*3,s=c.sc,sn_=c.sn,cs_=c.cs,g=o.g.position;
   // 걸음의 보폭·폭 고치기
-  let ax=X[i],ay=X[i+1],az=X[i+2],bx=X[t]-ax,by=X[t+1]-ay,bz=X[t+2]-az;if(c.gw>0){const h=c.hz;const mx=mix(1,c.nr,c.gw),K=mix(1,M.k,c.gw),u=h+(az+bz-h)*K-bz;az=u;const m0=(X[HIP*3]);ax=m0+(ax-m0)*mx;const lo=M.gb+c.hl;ay=mix(ay,lo-by+max(0,ay+by-lo)*mix(1,cl(.30+.72*M.k,.3,1.1),c.gw),c.gw)}
+  let ax=X[i],ay=X[i+1],az=X[i+2],bx=X[t]-ax,by=X[t+1]-ay,bz=X[t+2]-az;if(c.gw>0){const h=c.hz;const mx=mix(1,c.nr,c.gw),K=mix(1,M.k,c.gw),u=h+(az+bz-h)*K-bz;az=u;const m0=(X[HIP*3]);ax=m0+(ax-m0)*mx;const lo=M.gb+c.hl;let u_=max(0,ay+by-lo)*mix(1,cl(.30+.72*M.k,.3,1.1),c.gw);if(c.wk>0)u_=mix(u_,.155*(1-exp(-u_/.155)),c.wk);ay=mix(ay,lo-by+u_,c.gw)}
   if(c.gait&&c.g.d<1&&c.gw>.5){const w=c.g.w[e],q=(c.p-w[0]+2)%1;if(q>w[1]*.96){const h=M.gb+c.gw*.05*sm(min(q-w[1]*.96,1-q)/.05+.25);if(ay+by<h)ay=h-by}}
   const by0=ay+by;if(by0<M.gb&&!c.air)ay+=M.gb-by0;
   // 발볼의 세상 자리
@@ -150,11 +150,11 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
   fk(M);keep(M);const c=C_,g=o.g,sc=c.sc=g.scale.x||1,ry=g.rotation.y;c.sn=sin(ry);c.cs=cos(ry);const s=M.s;
   // 걸음의 비중과 때
   let gw=0,ws=0,gk=null,gm=0;for(const k in o.wl){const q=o.wl[k];ws+=q;if(GAIT[k]){gw+=q;if(q>gm){gm=q;gk=k}}}gw=ws>0?gw/ws:0;const G=gaitOf(o),gt=gk&&G?G[gk]:null;let ph=0;if(gt){const a=o.act[gk].lo;ph=((a.time/gt.d)%1+1)%1}
-  const rev=o.rev?-1:1,mvg=gt&&M.s>.3&&gw>.35;c.gw=gt?gw:0;c.gait=mvg?1:0;c.g=gt;c.p=ph;c.air=(o.mv&&(o.mv.h>.05||o.mv.turn))?1:0;c.jy=c.air?g.position.y-H_(g.position.x,g.position.z):0;c.quick=ps?0:fg?2:hit?1:0;c.raw=fg===9?1:0;c.tt=M.tt?wr(M.yaw-(M.py===undefined?M.yaw:M.py)):0;M.py=M.yaw;
+  const rev=o.rev?-1:1,mvg=gt&&M.s>.3&&gw>.35;c.gw=gt?gw:0;c.wk=c.gw*(1-cl((s-2.2)/1.2,0,1));c.gait=mvg?1:0;c.g=gt;c.p=ph;c.air=(o.mv&&(o.mv.h>.05||o.mv.turn))?1:0;c.jy=c.air?g.position.y-H_(g.position.x,g.position.z):0;c.quick=ps?0:fg?2:hit?1:0;c.raw=fg===9?1:0;c.tt=M.tt?wr(M.yaw-(M.py===undefined?M.yaw:M.py)):0;M.py=M.yaw;
   const th=gt?TAU_*(ph-gt.c[0]):0,cT=cos(th),sT=sin(th),run=cl((s-2.2)/3,0,1);
   // 힘든 정도: 달리고 싸우면 숨이 가빠지고 천천히 가라앉음
   M.ex+=((atk?1:run*.8)-M.ex)*(atk||run>.3?1-exp(-dt*.5):1-exp(-dt*.16));const ex=M.ex;
-  M.br+=dt*TAU_/(f?3.7:4.5)*(1+1.1*ex);const b0=M.br+.35*sin(M.br),b1=sin(b0),b2=sin(b0-.45),b3=sin(b0-.9),ba=o.dead?0:(1-.75*gw)*(1+1.5*ex);
+  M.br+=dt*TAU_/(f?3.7:4.5)*M.rt*(1+.10*sin(M.sw*.23+M.rt*40))*(1+1.1*ex);const b0=M.br+.35*sin(M.br),b1=sin(b0),b2=sin(b0-.45),b3=sin(b0-.9),ba=o.dead?0:(1-.75*gw)*(1+1.5*ex)*M.ra*(M.o===P.m&&started?1.25:1.55);
   // 앞뒤로 버티는 무게 (출발 · 멈춤) 와 도는 쪽으로 기울기
   const F0=c.sn,F1=c.cs,vf=M.vx*F0+M.vz*F1,af=(vf-(M.vf===undefined?vf:M.vf))/dt;M.vf=vf;const cm=!M.free&&!M.tt;spr(Z,0,cm?cl(af*.0085,-.20,.17)*(atk?.4:1):0,11,dt);spr(Z,2,cm?cl(-M.yv*min(s,8)*.0062,-.19,.19):0,9,dt);
   // 공격: 감기 → 풀기 → 여운
@@ -168,7 +168,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
   // 어깨와 팔은 허리를 늦게 뒤따라 감
   bob(Z,14,Z[4],19,.55,dt);bob(Z,16,Z[6],17,.55,dt);
   // 무게 옮기기와 미세한 흔들림
-  const sd=(1-gw)*(hit||o.dead?0:1);if(s<.2&&!hit){if((M.wT-=dt)<0){M.wT=5+random()*6;M.wg=(o.f?.55:1)*(M.wg>.3?(random()<.3?0:-1):M.wg<-.3?(random()<.3?0:1):random()<.5?1:-1)}}else{M.wg=0;M.wT=2+random()*3}
+  const sd=(1-gw)*(hit||o.dead?0:1);if(s<.2&&!hit){if((M.wT-=dt)<0){M.wT=4+random()*6;M.wg=(o.f?.6:1)*(started?1:1.15)*(M.wg>.3?(random()<.3?0:-1):M.wg<-.3?(random()<.3?0:1):random()<.5?1:-1)}}else{M.wg=0;M.wT=2+random()*3}
   spr(M.wv,0,M.wg,2.6,dt);M.sw+=dt;const q_=M.sw,nx=(sin(q_*1.31)+.6*sin(q_*2.17+1))*.0032,nz=(sin(q_*1.03+2)+.6*sin(q_*1.77))*.0034,wv=M.wv[0]*sd*(ps?.35:1),wd=abs(M.wv[1])*.012*sd;
   spr(Z,18,cl(M.dy,-1.3,1.3)*(o.bow>0?0:1),24,dt);
   // 고개와 시선
@@ -202,11 +202,15 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
   // 어깨: 숨을 들이쉴 때 늦게 따라 올라감
   const cu=(f?.018:.013)*b2*vb+(f?.002:.004)*ex;for(let e=0;e<2;e++){const q=e?-1:1;re(M,CLA[e],0,q*.006*b2*vb+k4*.05*bw,q*cu+(e?1:1)*-wv*.012);
    const sg=(sin(q_*.9+e*2.1)*.5+sin(q_*1.63+e)*.5)*sd*bw;re(M,UA[e],sg*.012+(-Z[0]*.35)*bw,0,-q*cu*.75+q*(.008*b3*ba)*bw+(-lnR*.25)*bw);re(M,FA[e],-sg*.014-Z[0]*.2*bw,0,0);re(M,HA[e],sg*.02*sd,0,0)}
-  gest(M,o,dt,s,hit,near,f);weap(M,dt,ev,w);wrt(M,o,near,b1*vb)};
+  swing(M,o,dt,c.wk,cT,sT,rev,f,hit);gest(M,o,dt,s,hit,near,f);weap(M,dt,ev,w);wrt(M,o,near,b1*vb)};
+ /* ── 걸을 때 빈손: 허리에 얹었던 손을 내리고, 반대쪽 다리에 맞춰 팔꿈치가 늦게 따라오는 진자처럼 흔듦 ── */
+ const swing=(M,o,dt,wk,cT,sT,rev,f,hit)=>{const j=o.opt.job,c1=o.opt.cls===1,e=j===3||j===4?-1:c1?1:0,ok=e>=0&&!hit&&!M.fg&&!(o.bow>0)&&!(M.o.wp&&hold_(M,e?0:1)===HA[e]&&hold_(M,0)<0);M.aw=(M.aw||0)+((ok?wk*sm((M.s-.25)/.6):0)-(M.aw||0))*min(1,dt*(ok&&wk>.3?5:4));const w=sm(M.aw);if(w<.01||e<0)return;
+  const{X,W}=M,q=e?-1:1,U_=UA[e]*3,L1=hypot(M.P[FA[e]*3],M.P[FA[e]*3+1],M.P[FA[e]*3+2]),L2=hypot(M.P[HA[e]*3],M.P[HA[e]*3+1],M.P[HA[e]*3+2]),L=(L1+L2)*M.S[UA[e]],sg=(e?-1:1)*rev,a=sg*(cT*.94+sT*.34),b=sg*(cT*.70+sT*.71),an=.06+(f?.36:.32)*a*cl(M.s/1.3,.4,1.2),bd=.24+.16*max(0,b);
+  const rch=L*(1-.055-bd*.10),tx=X[U_]+q*L*(f?.17:.20),ty=X[U_+1]-cos(an)*rch*.97,tz=X[U_+2]+sin(an)*rch+L*bd*.12;ik(M,UA[e],FA[e],HA[e],mix(X[HA[e]*3],tx,w),mix(X[HA[e]*3+1],ty,w),mix(X[HA[e]*3+2],tz,w),q*.28,-.1,-1,w*.9);palm(M,e,q*-.04,-1,.10+.35*max(0,an),-q*.96,-.05,-.22,w*.92);M.op=max(M.op||0,w*.55);M.oe=e};
  /* ── 가끔 나오는 짧은 몸짓: 머리 넘기기 · 어깨 풀기 · 무기 고쳐 쥐기 ── */
  const spin_=(M,i,x,y,z)=>{re(M,i,x,y,z)},gest=(M,o,dt,s,hit,near,f)=>{const j=o.opt.job,c1=o.opt.cls===1,fr=j===3||j===4?-1:c1?1:0,wp=c1?0:1;let g=M.gs||(M.gs={k:0,t:0,T:1,w:0,n:9+random()*9});
   if(M.fg||hit||s>.15||M.free||o.bow>0||(o.bk||0)>.05){g.w=max(0,g.w-dt*7);if(g.w<=0)g.k=0;g.n=max(g.n,6+random()*3)}else if(g.k===0){if((g.n-=dt)<0&&near){const l=f&&fr>=0?[1,1,2,3]:[2,2,3,3];g.k=o.wp||l[0]!==3?l[random()*4|0]:2;g.t=0;g.T=[0,2.8,1.9,1.7][g.k];g.w=1;g.n=12+random()*13}}
-  M.op=M.fg&&M.cop>0?M.cop:0;M.oe=M.cop>0?M.coe:M.oe;if(!g.k)return;g.t+=dt;const u=g.t/g.T;if(u>=1){g.k=0;return}const w=sm(u/.24)*sm((1-u)/(g.k===1?.40:.30))*g.w,{X,L,W}=M;
+  if(M.fg&&M.cop>0||!(M.aw>.01))M.op=M.fg&&M.cop>0?M.cop:0;M.oe=M.cop>0?M.coe:M.oe;if(!g.k)return;g.t+=dt;const u=g.t/g.T;if(u>=1){g.k=0;return}const w=sm(u/.24)*sm((1-u)/(g.k===1?.40:.30))*g.w,{X,L,W}=M;
   if(g.k===2){// 어깨 풀기: 두 어깨가 차례로 올라갔다 뒤로 돌아 내려오고 고개를 기울임
    const a=u*TAU_;for(let e=0;e<2;e++){const q=e?-1:1,p=a*1.15-e*.8,up=max(0,sin(p))*.16*w,bk=(1-cos(p))*.10*w;re(M,CLA[e],0,q*bk*(1),q*up);re(M,UA[e],0,0,-q*up*.7);re(M,FA[e],0,0,0);re(M,HA[e],0,0,0)}re(M,NK_,.03*w,0,sin(a)*.12*w);re(M,HD,.02*w,0,sin(a)*.12*w);return}
   if(g.k===3){// 무기 고쳐 쥐기: 손목을 굴리며 무기를 흘끗 봄
