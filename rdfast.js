@@ -180,8 +180,10 @@ const PC={},BLK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAA
 for(const k of KS){const q=R_[k],D=RAID.find(d=>d.k===k),f0=RB2.MK[k];if(!D||!f0)continue;D.n=q[3];D.e=q[4];if(q[5])D.d=q[5];D.h=q[2];D.sc=q[1]*.95;if(q[6])RB2.ADD[k][0]=q[6];if(q[7])q[7].forEach((n,i)=>{if(D.tp[i])D.tp[i][0]=n});RB2.MK[k]=async()=>{try{return await DIV.make(q,D)}catch(e){console.warn('div raid',e);return f0()}}}
 {const f=RB2.MK.twin;RB2.MK.twin=async()=>{const o=await f();o.ly=.25;return o}}
 {const t=RAID.find(d=>d.k==='drown');if(t)t.tp[3][1]='맞으면 신장 앞으로 끌려갑니다';const u=RAID.find(d=>d.k==='monk');if(u)u.tp[3][1]='신장의 곁으로 달려드십시오';const v=RAID.find(d=>d.k==='xax');if(v)v.tp[1][1]='나간 칼날은 비스듬히 돌아옵니다'}
-RB2.img=k=>R_[k]?(PC[k]||BLK)+`#rb_${k}.webp`:i0?i0(k):null;
-{const im=new Image();im.onload=()=>{const s=im.naturalWidth/4;KS.forEach((k,i)=>{const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,(i%4)*s,(i/4|0)*s,s,s,0,0,s,s);PC[k]=c.toDataURL('image/webp',.88)});if(typeof sheet!=='undefined'&&sheet==='raid'&&S)open('raid')};im.src='rb_div.webp'}
+/* 여덟 장을 잘라 만드는 일은 레이드 창을 처음 열 때, 또는 시작하고 한참 뒤에 (시작할 때 0.3초를 먹었음) */
+let ld=()=>{ld=()=>{};cut_()};{const t=setInterval(()=>{if(!started||now<45||document.hidden)return;clearInterval(t);ld()},5000)}
+RB2.img=k=>R_[k]?(ld(),PC[k]||BLK)+`#rb_${k}.webp`:i0?i0(k):null;
+const cut_=()=>{const im=new Image();im.onload=()=>{const s=im.naturalWidth/4;KS.forEach((k,i)=>{const c=document.createElement('canvas');c.width=c.height=s;c.getContext('2d').drawImage(im,(i%4)*s,(i/4|0)*s,s,s,0,0,s,s);PC[k]=c.toDataURL('image/webp',.88)});if(typeof sheet!=='undefined'&&sheet==='raid'&&S)open('raid')};im.src='rb_div.webp'};
 }
 }
 

@@ -22,10 +22,16 @@
 ## 주의
 
 - 파일을 통째로 덮어쓰지 않습니다. 원본에만 있는 작업이 사라집니다. 안 맞는 부분은 양쪽을 모두 살려 손으로 합칩니다.
-- index.html, sw.js, ver.json, check.html 은 버전 번호만 바뀐 것이라 옮기지 않습니다. 다음 배포 버전은 261228190819 보다 커야 합니다.
+- index.html, sw.js, ver.json, check.html 은 버전 번호만 바뀐 것이라 옮기지 않습니다. 다음 배포 버전은 261229114110 보다 커야 합니다.
 
 ## 이어서 옮길 것 (WORK.md #102~#105)
 
 `art-game-96-101.patch` 를 먼저 적용한 뒤 같은 방법으로 `art-game-102-105.patch` 를 적용합니다. 새 파일은 `solo.js`, `seat.js` 이고, `index.html` 의 `sculptui.js` 다음에 `seat.js`, `solo.js` 차례로 부릅니다.
 
     curl -fL -o /tmp/p2.patch https://raw.githubusercontent.com/youngchoulchoi-cpu/sampaerok/main/guide/patch/art-game-102-105.patch
+
+## 이어서 옮길 것 (WORK.md #106)
+
+`art-game-102-105.patch` 다음에 같은 방법으로 `art-game-106.patch` 를 적용합니다. 새 파일은 없습니다. `buildWorld` 가 async 로 바뀌었으니, 원본에서 이 함수를 감싼 곳이 더 있으면 `await` 를 붙입니다.
+
+    curl -fL -o /tmp/p3.patch https://raw.githubusercontent.com/youngchoulchoi-cpu/sampaerok/main/guide/patch/art-game-106.patch

@@ -125,7 +125,7 @@ const safe=(n,f)=>{try{f()}catch(e){console.warn('RL '+n,e)}};
 // 질감은 시작 화면에서 모두 그래픽 메모리에 올려 두어, 새 지역에 처음 들어설 때 멈칫하지 않게 함
 {const up=()=>{for(const t of MY)if(t.image&&!t.rlu){t.rlu=1;try{R.initTexture(t)}catch{}}},w=warmFx;warmFx=()=>{up();w();Promise.all(LOADS).then(up)}}
 {const g0=buildGround;buildGround=()=>{safe('ao',()=>{for(const w of WALLS){if(w.kind==='wall')PATCH.push([w.x,w.z,2.4,.42]);else if(w.kind==='tower')PATCH.push([w.x,w.z,4,.45])}});g0()};
- const w0=buildWorld;buildWorld=()=>{w0();safe('house',houseFx);if(GL2)safe('ground',groundFx);safe('grass',grassFx);safe('peb',pebbles);safe('rock',rockFx);if(GL2)safe('tree',treeFx);safe('water',waterFx)};
+ const w0=buildWorld;buildWorld=async()=>{await w0();for(const[k,f,on]of[['house',houseFx,1],['ground',groundFx,GL2],['grass',grassFx,1],['peb',pebbles,1],['rock',rockFx,1],['tree',treeFx,GL2],['water',waterFx,1]]){await bwNap();if(on)safe(k,f)}};
  const l0=setupLight;setupLight=()=>{l0();sc.fog.color.setRGB(.505,.590,.680);for(const[i,k,F]of[[0,.80,200],[1,.80,250],[2,.94,105],[3,1,205],[4,.80,215],[5,.86,430]]){const b=BA[i];b.f=b.f.map(v=>v*k);b.F=F}BA[2].i=.74;BA[2].s=BA[2].s.map(v=>v*1.08)};
  const b0=bakeImp;bakeImp=()=>{b0();safe('imp',()=>{const m=IMP.material;m.fragmentShader=rep(m.fragmentShader,'vec3 f=vec3(-rt.z,0.,rt.x);','{float gy=dot(al,vec3(.3,.55,.15)),mx_=max(al.r,max(al.g,al.b));al=mix(vec3(gy),al,.88);al*=.92/(1.+1.2*max(mx_-.16,0.));}vec3 f=vec3(-rt.z,0.,rt.x);');m.needsUpdate=true})};
  // 매 프레임: 그림자 그림과 햇빛 색을 풀·자갈에 전달하고, 0.2초마다 바위 단계를 다시 고름
