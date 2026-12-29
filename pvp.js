@@ -219,7 +219,7 @@ function pvKill(o,k){const p=pvS(),b=pvBounty(k),rv=PV.rev&&PV.rev.p===o.peer&&P
  advAct=(a,k)=>{const r=pvAct(a,k);if(r){if(r===1)open('pvp');return true}return a0(a,k)};
  player=dt=>{const u=P.x,w=P.z;if(PV.on&&PV.st!=='fight'){jx=jy=0;dest=null;path=[];P.want=undefined;P.chase=0;const k=keys;for(const c of['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])k[c]=0}const au=auto;if(PV.on&&PV.st!=='fight')auto=false;p0(dt);if(PV.on){if(PV.st!=='fight')auto=au;
    // 회복 제한: 자연 회복은 없애고 나머지는 40%
-   if(!P.dead){const g=P.hp-PV.lh-st.hp*(inBase(P.x,P.z,S.nat)?.07:.008)*dt;P.hp=g>0?Math.min(st.hp,PV.lh+g*.4):Math.min(P.hp,PV.lh);PV.lh=P.hp}
+   if(!P.dead){const g=P.hp-PV.lh-st.hp*(inWall(P.x,P.z,S.nat)?.07:.008)*dt;P.hp=g>0?Math.min(st.hp,PV.lh+g*.4):Math.min(P.hp,PV.lh);PV.lh=P.hp}
    const R=PV.kind==='d'?13.4:AR-.4,x=P.x-PV.c[0],z=P.z-PV.c[1],L=Math.hypot(x,z);if(L>R){P.x=PV.c[0]+x/L*R;P.z=PV.c[1]+z/L*R}
    if(PV.ring)PV.ring.material.uniforms.t.value=now;else if(WM.arena){const G=WM.arena.userData;PV.cheer=Math.max(0,(PV.cheer||0)-dt);const e=heat*.5+(PV.cheer>0?1:0);G.cr.forEach((m,i)=>m.position.y=Math.abs(Math.sin(now*(3+i*.7)+i*2))*(.05+.2*Math.min(1,e)));G.sl.rotation.y=now*.05}}
   pvTick(dt)};

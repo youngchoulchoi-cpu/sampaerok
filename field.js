@@ -74,7 +74,7 @@ function rvBrain(u,dt){const dp=Math.hypot(P.x-u.x,P.z-u.z);if(u.dead){u.dead+=d
  begin=async s=>{const r=await b0(s);if(S){S.pm=S.pm?1:0;S.red=+S.red||0;pkBtn()}return r}}
 
 /* 다른 창을 보는 동안에도 전장에 남아 있음: 받은 피해·부활·접속 정보를 계속 처리 (멈춘 채 안 죽는 일을 막음) */
-{let last=0;setInterval(()=>{if(!started||!S||!document.hidden){last=0;return}const t=performance.now(),dt=last?Math.min(2,(t-last)/1000):1;last=t;if(t-(P.vis||0)<700)return;now+=dt;P.cap=Math.min(st.hp*.45,P.cap+st.hp*.22*dt);P.inv=Math.max(0,(P.inv||0)-dt);if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;P.pvd=0;home();P.hp=st.hp*.6;P.mp=st.mp;if(P.m){P.m.dead=0;resetAnim(P.m)}dirty=1}}else{const s=inBase(P.x,P.z,S.nat);P.hp=Math.min(st.hp,P.hp+st.hp*(s?.07:.008)*dt)}lastS=-9;pushP()},500);const t0=tick;tick=dt=>{P.vis=performance.now();t0(dt)}}
+{let last=0;setInterval(()=>{if(!started||!S||!document.hidden){last=0;return}const t=performance.now(),dt=last?Math.min(2,(t-last)/1000):1;last=t;if(t-(P.vis||0)<700)return;now+=dt;P.cap=Math.min(st.hp*.45,P.cap+st.hp*.22*dt);P.inv=Math.max(0,(P.inv||0)-dt);if(P.dead){P.dead-=dt;if(P.dead<=0){P.dead=0;P.pvd=0;home();P.hp=st.hp*.6;P.mp=st.mp;if(P.m){P.m.dead=0;resetAnim(P.m)}dirty=1}}else{const s=inWall(P.x,P.z,S.nat);P.hp=Math.min(st.hp,P.hp+st.hp*(s?.07:.008)*dt)}lastS=-9;pushP()},500);const t0=tick;tick=dt=>{P.vis=performance.now();t0(dt)}}
 
 /* 자리를 비워 멈춘 상대(휴대폰 화면 꺼짐, 다른 앱 사용): 피해에 응답이 없으면 내 화면에서 직접 쓰러뜨림 */
 const ghMx=o=>(CLS[o.job||o.cls].hp+o.lv*30)*1.9*rbMul(o.rb);
