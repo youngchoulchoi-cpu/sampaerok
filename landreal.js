@@ -8,12 +8,13 @@ const rep=RL.rep;
 const std=(m,key,f)=>{if(!m||m.lr_)return;m.lr_=1;const o=m.onBeforeCompile,k0=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';m.onBeforeCompile=(s,r)=>{o&&o.call(m,s,r);if(LR.on)f(s)};m.customProgramCacheKey=()=>(LR.on?'lr_'+key+'|':'')+k0();m.needsUpdate=true;LR.l.push(()=>{m.needsUpdate=true})};
 /* 직접 쓴 셰이더: 두 벌을 갖고 있다가 바꿔 끼움 */
 const raw=(m,vs,fs)=>{if(!m||m.lr_)return;m.lr_=1;const a=[m.vertexShader,m.fragmentShader],b=[vs?vs(a[0]):a[0],fs?fs(a[1]):a[1]],go=()=>{const q=LR.on?b:a;m.vertexShader=q[0];m.fragmentShader=q[1];m.needsUpdate=true};go();LR.l.push(go)};
+LR.std=std;LR.rep=rep;
 const val=(o,k,v)=>{const v0=o[k],go=()=>{o[k]=LR.on?v:v0};go();LR.l.push(go)};
 LR.set=on=>{on=!!on&&!LR.bad;if(on===LR.on)return;LR.on=on;for(const f of LR.l)f()};
 /* 높이 값으로 면을 울퉁불퉁하게 (미터 단위) */
 const BUMP=`vec3 lrB(vec3 n,float h,float k){vec3 p=-vViewPosition,a=dFdx(p),b=dFdy(p);float x=dFdx(h),y=dFdy(h);vec3 r=cross(b,n),q=cross(n,a);float d=dot(a,r);vec3 g=sign(d)*(x*r+y*q)*k;float l=length(g),m=abs(d)*.7+1e-9;g*=min(1.,m/max(l,1e-9));return normalize(abs(d)*n-g);}
 `,main='void main() {',SUNSKY=(a,b,c,k)=>`#include <lights_fragment_end>
-reflectedLight.directDiffuse*=vec3(${a},${b},${c});reflectedLight.indirectDiffuse*=${k};`;
+reflectedLight.directDiffuse*=vec3(${a},${b},${c});reflectedLight.indirectDiffuse*=${k};`;LR.BUMP=BUMP;
 const BACK=`
 #if NUM_DIR_LIGHTS>0
 #ifndef FLAT_SHADED
@@ -75,10 +76,10 @@ const house=()=>{const T_={wall:'s',slab:'s',rock:'s',plaster:'p',white:'p',wood
   std(m,'h'+(k==='rock'?'k':t),s=>{let f=s.fragmentShader;if(!f.includes('varying vec3 vWq')){return}
   const N='vec3 q0=texture2D(nz,vec2(vWq.x+vWq.z,vWq.y)*.043+.1).rgb,q1=texture2D(nz,vec2((vWq.x-vWq.z)*.9,vWq.y*.10)*.55).rgb,q2=texture2D(nz,vec2(vWq.x+vWq.z,vWq.y*1.1)*.63).rgb;float lm_=dot(diffuseColor.rgb,vec3(.30,.55,.15));';
   // 벽: 얼룩 그림을 두 크기로 겹쳐 드물게만 남기고, 처마 아래로 흐른 빗물과 튄 흙을 따로 그림
-  if(t==='p')f=rep(f,'#include <map_fragment>',`vec4 tx=texture2D(map,vUv),ty=texture2D(map,vUv*vec2(.61,.53)+.37);{float kp=smoothstep(.56,.70,texture2D(nz,vec2(vWq.x+vWq.z,vWq.y)*.031+.7).r);float d1=smoothstep(.42,.24,dot(tx.rgb,vec3(.34))),d2=smoothstep(.42,.24,dot(ty.rgb,vec3(.34)));vec3 mn=vec3(.555,.482,.362);tx.rgb=mix(mix(tx.rgb,mn,.45),mn,d1*(1.-kp));ty.rgb=mix(mix(ty.rgb,mn,.45),mn,d2);tx.rgb=mix(tx.rgb,ty.rgb,.45);}diffuseColor*=tx;`);
+  if(t==='p')f=rep(f,'#include <map_fragment>',`vec4 tx=texture2D(map,vUv),ty=texture2D(map,vUv*vec2(.61,.53)+.37);tx.rgb=mix(tx.rgb,ty.rgb,.42)*mix(vec3(1.),vec3(1.02,.98,.92),texture2D(nz,vec2(vWq.x+vWq.z,vWq.y)*.031+.7).r);diffuseColor*=tx;`);
   if(k==='rock')f=rep(rep(rep(f,'#include <map_fragment>',`vec3 nW=normalize(cross(dFdx(vWq),dFdy(vWq))+1e-6);${ROCK('.21','vWq','nW')}diffuseColor.rgb*=rc*1.25;`),'#include <normal_fragment_maps>','normal=lrB(normal,rh_,.5);'),main,BUMP+main);
   const X={
-  p:`diffuseColor.rgb*=.86*mix(.80,1.12,q0.r)*mix(vec3(1.),vec3(.80,.74,.64),smoothstep(.56,.82,q1.g)*.75)*(.92+.16*q2.g);`,
+  p:`diffuseColor.rgb*=.86*mix(.80,1.12,q0.r)*mix(vec3(1.),vec3(.80,.74,.64),smoothstep(.60,.90,q1.g)*.22)*(.90+.20*q2.g);`,
   s:`diffuseColor.rgb=mix(vec3(lm_),diffuseColor.rgb,.78)*mix(vec3(.74,.75,.76),vec3(1.20,1.13,1.02),q0.r)*(1.-.30*smoothstep(.55,.80,q1.g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.29,.235)*(.6+q2.g*.7),smoothstep(.66,.78,q2.r*.7+q0.g*.36)*.42);`,
   w:`diffuseColor.rgb=mix(diffuseColor.rgb*1.45,vec3(lm_)*vec3(2.35,1.66,1.14),.24+.34*smoothstep(.42,.72,q0.r))*(.74+.62*q1.g);`,
   r:`diffuseColor.rgb=mix(diffuseColor.rgb*1.25,vec3(lm_)*vec3(1.9,1.35,1.12),.22+.30*smoothstep(.42,.72,q0.r))*(.70+.58*q1.g);{float pe=smoothstep(.62,.72,q2.r*.62+q1.r*.30+q0.b*.18);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.082,.055)*(.5+q2.g),pe*.62);}`,
