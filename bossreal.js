@@ -258,8 +258,9 @@ BRL.PZ=PZ;BRL.pose=(o,b,dt)=>{const B=o.bones;if(!B||!B.hips||!B.thighL||!B.foot
 /* 쓰러짐: 무릎이 풀리고, 점점 빠르게 넘어가 땅에서 한 번 튐 → [무릎, 기울기] */
 BRL.fall=(d,T_=1.15)=>{const k=se(d/(T_*.45)),u=cl((d-T_*.22)/(T_*.78),0,1);let e=u*u*u;if(d>T_){const v=(d-T_)/.34;e=v<1?1-.055*sin(PI*v):1}return[k,e]};
 /* ── 6. 사람형: 꾸밈 없는 우두머리에게도 정밀한 얼굴과 머리카락을 줌 ── */
-BRL.body=m=>{if(!m)return false;const s=m.map&&m.map.image&&m.map.image.src||'';if(/skin_|\/eye\.|brow|lash|hg\d|hair/.test(s))return true;if(typeof LKM_!=='undefined')for(const k in LKM_)if(LKM_[k]===m)return true;return false};
-BRL.skin=m=>{const s=m&&m.map&&m.map.image&&m.map.image.src||'';return/skin_/.test(s)};
+BRL.body=m=>{if(!m)return false;const s=m.map&&m.map.image&&m.map.image.src||'';if(/skin_|nb_[bh]\.|\/eye\.|brow|lash|hg\d|hair/.test(s))return true;if(typeof LKM_!=='undefined')for(const k in LKM_)if(LKM_[k]===m)return true;return false};
+/* nb_b·nb_h = 새 여자 몸과 머리(chars.js nbMat). 눈알은 살빛을 곱하지 않음 */
+BRL.skin=m=>{const s=m&&m.map&&m.map.image&&m.map.image.src||'';if(typeof NBM!=='undefined')for(const k in NBM)if(NBM[k]===m)return!/^neye/.test(k);return/skin_/.test(s)};
 BRL.ap=(opt,look)=>{try{const o=lkRead(opt.ap||lkAuto(opt.n,opt.cls,opt.job));return lkPack({...o,...look})}catch{return opt.ap}};
 const FL={0:{hc:8,hs:6,sk:4,be:4,mk:2,ec:6},1:{hc:8,hs:6,sk:0,ec:3},2:{hc:0,hs:7,sk:1,ec:7,mk:1},3:{hc:1,hs:3,be:4,sk:4,ec:2}};
 if(typeof FB!=='undefined')for(const b of FB)if(b.opt&&!b.opt.ap&&FL[b.id]&&typeof lkRead==='function'){const p=BRL.ap(b.opt,FL[b.id]);if(p){b.opt={...b.opt,ap:p};if(typeof BS!=='undefined')for(const q of BS)if(q.id===b.id&&!q.raid&&!q.md)q.opt=b.opt}}

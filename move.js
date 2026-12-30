@@ -149,7 +149,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
    weap(M,dt,ev,w);wrt(M,o,0);return}M.xt=0;
   fk(M);keep(M);const c=C_,g=o.g,sc=c.sc=g.scale.x||1,ry=g.rotation.y;c.sn=sin(ry);c.cs=cos(ry);const s=M.s;
   // 걸음의 비중과 때
-  let gw=0,ws=0,gk=null,gm=0;for(const k in o.wl){const q=o.wl[k];ws+=q;if(GAIT[k]){gw+=q;if(q>gm){gm=q;gk=k}}}gw=ws>0?gw/ws:0;const G=gaitOf(o),gt=gk&&G?G[gk]:null;let ph=0;if(gt){const a=o.act[gk].lo;ph=((a.time/gt.d)%1+1)%1}
+  let gw=0,ws=0,gk=null,gm=0;for(const k in o.wl){const q=o.wl[k];ws+=q;if(GAIT[k]){gw+=q;if(q>gm){gm=q;gk=k}}}gw=ws>0?gw/ws:0;if(fg===9)gw=0;const G=gaitOf(o),gt=gk&&G?G[gk]:null;let ph=0;if(gt){const a=o.act[gk].lo;ph=((a.time/gt.d)%1+1)%1}
   const rev=o.rev?-1:1,mvg=gt&&M.s>.3&&gw>.35;c.gw=gt?gw:0;c.wk=c.gw*(1-cl((s-2.2)/1.2,0,1));c.gait=mvg?1:0;c.g=gt;c.p=ph;c.air=(o.mv&&(o.mv.h>.05||o.mv.turn))?1:0;c.jy=c.air?g.position.y-H_(g.position.x,g.position.z):0;c.quick=ps?0:fg?2:hit?1:0;c.raw=fg===9?1:0;c.tt=M.tt?wr(M.yaw-(M.py===undefined?M.yaw:M.py)):0;M.py=M.yaw;
   const th=gt?TAU_*(ph-gt.c[0]):0,cT=cos(th),sT=sin(th),run=cl((s-2.2)/3,0,1);
   // 힘든 정도: 달리고 싸우면 숨이 가빠지고 천천히 가라앉음

@@ -89,7 +89,7 @@ void flDirect(const in IncidentLight dl,const in GeometricContext g,const in Phy
  // 아래 눈꺼풀에 고인 눈물
  totalEmissiveRadiance+=vec3(1.,.95,.92)*ll*.16*smoothstep(-10.5,-13.,el)*smoothstep(-17.,-14.,el)*(.4+.6*smoothstep(.93,.99,a));}`;
  const RP=(s,a,b)=>{if(!s.includes(a)){FLESH.miss=(FLESH.miss||'')+'|'+a.slice(0,40);return s}return s.replace(a,()=>b)};
- const m0=lkMat;lkMat=(kind,ap,f)=>{const r=m0(kind,ap,f);if(!FLESH.on||kind!=='skin'&&kind!=='eye'||r.userData.fl)return r;r.userData.fl=1;const b0=r.onBeforeCompile,k0=r.customProgramCacheKey();
+ const m0=lkMat;lkMat=(kind,ap,f)=>{const r=m0(kind,ap,f);if(!FLESH.on||kind!=='skin'&&kind!=='eye'||r.userData.fl||f&&typeof nbMat!=='undefined'&&kind==='skin')return r;/* 새 여자 몸(nbMat)은 그림 배치가 달라 얼굴 자리표가 안 맞으므로 제 재질 그대로 둠 */r.userData.fl=1;const b0=r.onBeforeCompile,k0=r.customProgramCacheKey();
   if(kind==='skin'){if(!LOW())r.defines={...r.defines,FLHI:''};r.onBeforeCompile=function(q,g){b0.call(r,q,g);q.uniforms.flA=U.sk;let s=q.fragmentShader;
     s=RP(s,'diffuseColor.rgb*=mix(vec3(1.),vColor.rgb,lkF);','{vec3 vc=clamp(vColor.rgb,.02,1.);diffuseColor.rgb*=mix(vec3(1.),pow(vc,vec3(.50,.60,.62)),lkF);}'+COL(f));
     s=RP(s,'#include <normal_fragment_maps>','flNg=normal;\n#include <normal_fragment_maps>');s=RP(s,'*f*.30*(1.-lkS));','*f*flA.z*(1.-lkS));');
