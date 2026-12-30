@@ -10,8 +10,8 @@ if(typeof CW!=='undefined'&&CW.on){
   else if(opt.mob===2){a.sk=3;a.be=0;a.hs=3;a.hc=0;a.ec=6;a.b=5;a.w=3}
   return{...opt,low:0,mob:0,ap:lkPack(a)}};
  // 살빛: 망자는 핏기 없는 잿빛, 도깨비는 검붉은 살 (물감 같은 원색 대신 살결이 비치게)
- const TN={1:[.70,.74,.66],2:[.92,.50,.40]},TM_=new Map();
- CW.tone=(o,opt)=>{if(!o.blob){o.blob=new T.Mesh(blobG,blobM);o.blob.position.y=.05;o.g.add(o.blob)}const c=TN[opt.mob];if(!c)return;const sk=new Set();for(const k in o.parts)o.parts[k].traverse(q=>{if(q.isMesh&&/^ap:(skin|nface)$/.test(q.userData.mt))sk.add(q.material)});
+ const TN={1:[.70,.74,.66],2:[.64,.45,.41]},TM_=new Map();
+ CW.tone=(o,opt)=>{if(!o.blob){o.blob=new T.Mesh(blobG,blobM);o.blob.position.y=.05;o.g.add(o.blob)}const c=TN[opt.mob]||[1,1,1];const sk=new Set();for(const k in o.parts)o.parts[k].traverse(q=>{if(q.isMesh&&/^ap:(skin|nface)$/.test(q.userData.mt))sk.add(q.material)});
   /* 새 여자 몸은 다리 재질(wear.js legMat)이 사본이라 그림 이름으로도 찾음. 눈알(neye)은 뺌 */const nb=m=>o.nb&&m&&m.map&&m.map.image&&/nb_[bh]\./.test(m.map.image.src||'')&&m.vertexColors;
-  o.g.traverse(q=>{if(!q.isMesh||Array.isArray(q.material)||!sk.has(q.material)&&!nb(q.material))return;const m=q.material,k=m.uuid+opt.mob;let r=TM_.get(k);if(!r){r=m.clone();r.onBeforeCompile=m.onBeforeCompile;r.customProgramCacheKey=m.customProgramCacheKey;r.color.multiply(new T.Color(...c));TM_.set(k,r)}q.material=r})};
+  o.g.traverse(q=>{if(!q.isMesh||Array.isArray(q.material)||!sk.has(q.material)&&!nb(q.material))return;const m=q.material,k=m.uuid+(opt.mob||0);let r=TM_.get(k);if(!r){r=m.clone();r.onBeforeCompile=m.onBeforeCompile;r.customProgramCacheKey=m.customProgramCacheKey;r.color.multiply(new T.Color(...c));r.userData={...m.userData,cwK:1};/* 살이라는 표시: 무리에서 적마다 살빛을 달리함 */TM_.set(k,r)}q.material=r})};
 }

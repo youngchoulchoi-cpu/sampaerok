@@ -278,7 +278,7 @@ const mq=(o,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const t=ax+by+cz;let x,y,z,w,s;if(t>0)
 
  // 다른 파일이 같은 계산을 쓰도록 내어 놓음
  MOVE.mk=o=>{const k=o.mvm,M=mkM(o);o.mvm=k;return M};MOVE.post=(M,o,dt)=>{M.t=now;M.cn++;post(M,o,0,0,o.g.rotation.y,0,dt)};MOVE.face=faceUp;
- MOVE.K={F6,qm,qcm,qmc,qv,qr,ql,q2v,mq,nlerp,spr,bob,fk,re,kin,ik,setW,palm,mix,sm,cl,wr,slotOf,PA,N,CLA,UA,FA,HA,TH,SH,FT,TO};
+ MOVE.K={mkM,F6,qm,qcm,qmc,qv,qr,ql,q2v,mq,nlerp,spr,bob,fk,re,kin,ik,setW,palm,mix,sm,cl,wr,slotOf,PA,N,CLA,UA,FA,HA,TH,SH,FT,TO};
  /* ── 게임에 연결 ── */
  {const p0_=play;play=(o,k,fd,sp=1)=>{const M=o.mvm;if(!M||!M.go||!GAIT[k])return p0_(o,k,fd,sp);const old=o.cur,nw=!(o.wl&&o.wl[k]);const r=p0_(o,k,fd,sp<0?-M.ts:M.ts);if(nw){const G=gaitOf(o),a=o.act[k];if(G&&a){const n=G[k];let p=n.c[0];if(GAIT[old]&&o.act[old]){const g=G[old];p=(((o.act[old].lo.time/g.d)%1)-g.c[0]+n.c[0]+2)%1}else if(M.f)p=(n.w[M.f[1].st===2?1:0][0]+.02)%1;a.time=a.lo.time=p*n.d}}return r};
   const s0_=strike;strike=(o,...a)=>{if(o&&o.bones)o.mvn=(o.mvn||0)+1;return s0_(o,...a)}}

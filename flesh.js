@@ -17,7 +17,7 @@ float flN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(flH(
  float n1=flN(vUv*46.),n2=flN(vUv*130.+7.),n3=flN(vUv*420.+3.);
  if(e>0.){vec2 p=vec2(u.x,abs(u.y-.5245));float lip=flG(p,vec2(.630,.0),vec2(.052,.080)),eye=flG(p,vec2(.340,.108),vec2(.040,.075)),brow=flG(p,vec2(.265,.11),vec2(.030,.085)),nos=flG(p,vec2(.505,.03),vec2(.035,.040)),kp=clamp(1.-1.15*max(max(lip,eye),max(brow*.8,nos)),0.,1.);
 #ifdef FLHI
-  vec3 lo=textureLod(fm,u,5.6).rgb,av=textureLod(fm,vec2(.42,.5245),8.).rgb;diffuseColor.rgb*=mix(vec3(1.),clamp(av/max(lo,vec3(.02)),.6,1.6),.72*kp*e);
+  vec3 lo=textureLod(fm,u,5.6).rgb,av=textureLod(fm,vec2(.42,.5245),8.).rgb;diffuseColor.rgb*=mix(vec3(1.),clamp(av/max(lo,vec3(.02)),.6,1.6),.50*kp*e);
 #endif
   float ch=flG(p,vec2(.455,.205),vec2(.085,.085)),nt=flG(p,vec2(.462,.0),vec2(.050,.050)),ear=flG(p,vec2(.375,.455),vec2(.085,.050)),cn=flG(p,vec2(.780,.0),vec2(.060,.09)),fh=flG(p,vec2(.150,.0),vec2(.085,.20)),br=flG(p,vec2(.40,.0),vec2(.09,.028)),ue=flG(p,vec2(.392,.108),vec2(.020,.060)),jaw=smoothstep(.56,.68,u.x)*(1.-lip);
   float b=clamp(ch*.62+nt*.60+ear*.95+cn*.30+eye*.30,0.,1.)*(.70+.6*n1);diffuseColor.rgb*=mix(vec3(1.),${f?'vec3(1.05,.80,.79)':'vec3(1.03,.80,.76)'},b*e*${f?'.16':'.36'});diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.985,.90),fh*.7*e);diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.84,.88),ue*.55*e);
@@ -35,6 +35,8 @@ float flN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(flH(
 #ifdef FLHI
  {vec2 g=vUv*vec2(150.,150.),c=floor(g);float r=flH(c+17.);if(r>.972){vec2 o=vec2(flH(c+3.),flH(c+9.))*.6+.2;float d=length(fract(g)-o),s=.05+.13*flH(c+5.);diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.55,.48),smoothstep(s,s*.35,d)*(.25+.5*flH(c+1.)));}}
 #endif
+ // 몸의 살빛을 얼굴과 맞춤: 주황기를 덜고, 넓은 얼룩과 비치는 핏줄 기운을 옅게 더함. 얼굴은 조금 덜 희게
+ {float bd=1.-e,n4=flN(vUv*17.+3.);vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.55,.15));c=mix(c,mix(vec3(l),c,.74)*vec3(.97,1.0,1.05),bd);c*=mix(vec3(1.),mix(vec3(1.05,.97,.94),vec3(.93,.98,1.0),smoothstep(.3,.7,n4)),bd*.8);c*=mix(vec3(1.),vec3(.93,.895,.865),e);diffuseColor.rgb=c*(.955+.09*flN(vUv*900.));}
  flX=.6+.8*n3;}
 `,
  // 2) 빛: 붉은빛은 그늘 쪽으로 더 번지고, 살결 요철은 푸른빛에서 더 또렷함. 번들거림은 넓은 것과 좁은 것 두 겹
@@ -43,9 +45,9 @@ float flN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(flH(
 #define FLSUN directionalLights[0]
 #endif
 void flDirect(const in IncidentLight dl,const in GeometricContext g,const in PhysicalMaterial m,inout ReflectedLight r){vec3 L=dl.direction;float a=dot(g.normal,L),s=dot(flNg,L);
- vec3 w=vec3(.34,.13,.07),nl=mix(vec3(s),vec3(a),vec3(.30,.68,.84)),d=clamp((nl+w)/(1.+w),0.,1.);d*=mix(d,vec3(1.),vec3(.55,.8,.9));vec3 c=dl.color;
+ vec3 w=vec3(.25,.12,.07),nl=mix(vec3(s),vec3(a),vec3(.30,.68,.84)),d=clamp((nl+w)/(1.+w),0.,1.);d*=mix(d,vec3(1.),vec3(.55,.8,.9));vec3 c=dl.color;
 #if NUM_DIR_LIGHTS>0
- vec3 S0=FLSUN.color;if(dot(L,FLSUN.direction)>.9999){float sh=clamp(dl.color.g/max(S0.g,1e-4),0.,1.),k=smoothstep(.22,-.08,s);vec3 q=vec3(pow(sh,.80),sh,pow(sh,1.12));q=max(q,vec3(.15,.075,.05)*k);c=S0*q;
+ vec3 S0=FLSUN.color;if(dot(L,FLSUN.direction)>.9999){float sh=clamp(dl.color.g/max(S0.g,1e-4),0.,1.),k=smoothstep(.22,-.08,s);vec3 q=vec3(pow(sh,.88),sh,pow(sh,1.06));q=max(q,vec3(.105,.068,.054)*k);c=S0*q;
   // 얇은 살(귀·콧방울)을 지나온 빛
   float t=pow(clamp(dot(g.viewDir,-normalize(L+flNg*.35)),0.,1.),2.)*flT+.22*flT*clamp(-s,0.,1.);r.directDiffuse+=S0*vec3(.60,.115,.045)*t*.55*max(sh,.12);}
 #endif
@@ -75,7 +77,7 @@ void flDirect(const in IncidentLight dl,const in GeometricContext g,const in Phy
  float cr=smoothstep(12.,44.,abs(az)),vn=smoothstep(.62,.95,flN(vec2(an*9.,r*3.)+flN(vec2(an*22.,r*9.))*1.6))*smoothstep(1.15,2.2,r);
  vec3 sc_=mix(vec3(.66,.60,.55),vec3(.58,.40,.34),cr*.62)*(.82+.30*dot(ts,vec3(.45)));sc_=mix(sc_,sc_*vec3(1.,.55,.50),vn*.45);float nz=smoothstep(-25.,-46.,az);sc_=mix(sc_,vec3(.52,.24,.20),nz*.85);
  // 홍채: 결이 살아 있는 고리, 어두운 테, 아래쪽이 더 밝음
- vec3 ic_=max(ic,vec3(.060,.030,.016));float fi=clamp((tx.r-.02)*3.4,0.,1.6),st=.72+.5*flN(vec2(an*26.,r*2.2));vec3 iv=ic_*(.34+1.75*fi)*st;iv*=mix(1.25,.72,smoothstep(.45,.9,r));iv+=ic_*vec3(1.3,1.1,.9)*smoothstep(.62,.40,r)*.35;iv*=1.+.55*clamp(-(d.y-.0)*2.6,-.6,1.);
+ vec3 ic_=max(ic,vec3(.060,.030,.016));{float hi=max(ic_.r,max(ic_.g,ic_.b)),l=dot(ic_,vec3(.3,.55,.15)),k=smoothstep(.16,.45,hi);ic_=mix(ic_,mix(vec3(l),ic_,.72)*.52,k);}float fi=clamp((tx.r-.02)*3.4,0.,1.6),st=.72+.5*flN(vec2(an*26.,r*2.2));vec3 iv=ic_*(.34+1.75*fi)*st;iv*=mix(1.25,.72,smoothstep(.45,.9,r));iv+=ic_*vec3(1.3,1.1,.9)*smoothstep(.62,.40,r)*.35;iv*=1.+.55*clamp(-(d.y-.0)*2.6,-.6,1.);
  float pu=smoothstep(.40,.33,r),lb=smoothstep(.74,1.0,r);iv=mix(iv,vec3(.010,.008,.008),pu);iv=mix(iv,vec3(.020,.015,.013),lb*.82);
  eI=1.-smoothstep(.93,1.09,r);diffuseColor.rgb=mix(sc_,iv,eI);
  // 눈꺼풀이 드리우는 그늘과 눈가 오목한 어둠
@@ -96,10 +98,32 @@ void flDirect(const in IncidentLight dl,const in GeometricContext g,const in Phy
     s=RP(s,'#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>'+DIR);
     s=RP(s,'#include <lights_physical_fragment>','roughnessFactor=mix(clamp(roughnessFactor*1.16+.05-flO*.12+(flX-1.)*.16,.30,.85),.30+.14*flX,flW);\n#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.62,.95,flW)*(.75+.35*flX);');
     s=RP(s,'vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;',TON);
-    q.fragmentShader=SKP+s};r.customProgramCacheKey=()=>k0+'|fl3'}
+    q.fragmentShader=SKP+s};r.customProgramCacheKey=()=>k0+'|fl4'}
   else{r.onBeforeCompile=function(q,g){b0.call(r,q,g);q.uniforms.flE=U.ey;const v='#include <skinning_vertex>';q.vertexShader='varying vec3 vEo,vEd;varying float vEs;\n'+RP(q.vertexShader,v,EYV);let s=q.fragmentShader;const i=s.indexOf('uniform vec3 ic;');if(i>=0)s=s.replace('uniform vec3 ic;','');
     // look.js 가 넣은 눈 그림과 늘 켜진 반짝임을 새 것으로 바꿈
     const cut=(a,z,n)=>{const i=s.indexOf(a),j=i<0?-1:s.indexOf(z,i);if(j<0){FLESH.miss=(FLESH.miss||'')+'|'+a.slice(0,30);return}s=s.slice(0,i)+n+s.slice(j+z.length)};
     cut(ap.f>9?'{vec2 ce=vUv.x<vUv.y':'#include <map_fragment>','smoothstep(.02,.42,normalize(vNormal).y);}',EYC);cut('#include <lights_fragment_end>','*.28);}',EYE);
-    q.fragmentShader=EYM()+s};r.customProgramCacheKey=()=>k0+'|fle2';r.roughness=.16;r.envMapIntensity=.7}
+    q.fragmentShader=EYM()+s};r.customProgramCacheKey=()=>k0+'|fle3';r.roughness=.16;r.envMapIntensity=.7}
   return r}}
+/* 남자 등과 어깨 뒤: 옷 속이라 지워 둔 살 때문에 옷깃 뒤가 톱니처럼 찢겨 보이던 것을 고침.
+   열린 테두리를 매끈하게 펴고 얇은 면으로 이음. 합칠 때만 바꿔 끼우고, 본래 모양은 그대로 둠 */
+{const FB=new WeakMap(),fill=q=>{const g=q.geometry;if(FB.has(g))return FB.get(g);let r=g;try{const p=g.attributes.position,x=g.index,n=p.count,K=new Map(),id=new Int32Array(n);for(let i=0;i<n;i++){const k=Math.round(p.getX(i)*1e4)+','+Math.round(p.getY(i)*1e4)+','+Math.round(p.getZ(i)*1e4);if(!K.has(k))K.set(k,i);id[i]=K.get(k)}
+  const E=new Set(),nx=new Map(),vis=new Set();for(let i=0;i<x.count;i+=3)for(let j=0;j<3;j++)E.add(id[x.getX(i+j)]*n+id[x.getX(i+(j+1)%3)]);for(const e of E){const a=Math.floor(e/n),b=e%n;if(!E.has(b*n+a))nx.set(a,b)}
+  let L=null;for(const s of nx.keys()){if(vis.has(s))continue;const l=[];let c=s;while(c!==undefined&&!vis.has(c)){vis.add(c);l.push(c);c=nx.get(c)}if(c===s&&l.length>60&&(!L||l.length>L.length))L=l}
+  if(L){// 비어 있는 곳은 목 옆에서 어깨 위까지의 띠. 그 테두리를 고르게 펴고, 어깨 근육 모양의 곡선으로 뒤쪽 옷 밑까지 이음
+   const b=lkS_(q),S=[b[0],b[5],b[10]],O=[b[12],b[13],b[14]],N=L.length;let Z=L.map(i=>[p.getX(i)*S[0]+O[0],p.getY(i)*S[1]+O[1],p.getZ(i)*S[2]+O[2]]);
+   let t0=0;const tp=i=>Z[i][1]-Math.abs(Z[i][0])*3;for(let i=1;i<N;i++)if(tp(i)>tp(t0))t0=i;const at=(i,s)=>((t0+s*i)%N+N)%N,I0=4,I1=25,top=new Set();for(let i=I0+1;i<I1;i++)for(const s of[1,-1])top.add(at(i,s));
+   for(let t=0;t<5;t++)Z=Z.map((c,i)=>top.has(i)?c.map((v,k)=>v*.4+(Z[(i+1)%N][k]+Z[(i+N-1)%N][k])*.3):c);
+   // 이어 붙인 면 안쪽은 훨씬 매끈한 줄을 따라가 톱니 물결이 번지지 않게 함
+   let Y=Z;for(let t=0;t<40;t++)Y=Y.map((c,i)=>top.has(i)?c.map((v,k)=>v*.4+(Y[(i+1)%N][k]+Y[(i+N-1)%N][k])*.3):c);
+   const C=6,J=C+1,RW=I1-I0,G=[],nr=[],NV=[],ix=[],W=new Map(L.map((v,i)=>[v,i])),lo=(c,k)=>(c[k]-O[k])/S[k];
+   const V_=(a,b)=>a.map((v,k)=>v-b[k]),X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+   for(const sd of[1,-1]){const o0=G.length,sx=Math.sign(Z[at(12,sd)][0])||1;for(let i=0;i<=RW;i++){const a=Z[at(i+I0,sd)],w=i/RW,e=[sx*(.030+.150*w),1.526-.086*w-.018*Math.sin(w*Math.PI),-.040-.034*w];for(let j=0;j<=C;j++){const v=j/C,u=Math.sin(v*Math.PI),y_=Y[at(i+I0,sd)],r_=Math.min(1,j/2),B=a.map((q,k)=>q+(y_[k]-q)*r_);G.push([B[0]*(1-v)+e[0]*v,B[1]*(1-v)+e[1]*v+u*(.003+.023*Math.max(0,1-w*1.35))-(j?.002:0),B[2]*(1-v)+e[2]*v]);nr.push(L[at(i+I0,sd)])}}
+    const Q=(i,j)=>G[o0+i*J+j],n0=NV.length;let y=0;for(let i=0;i<=RW;i++)for(let j=0;j<=C;j++){const c=X(V_(Q(i,Math.min(C,j+1)),Q(i,Math.max(0,j-1))),V_(Q(Math.min(RW,i+1),j),Q(Math.max(0,i-1),j))),l=Math.hypot(...c)||1;NV.push(c.map(v=>v/l));y+=c[1]/l}
+    const fl=y<0;if(fl)for(let i=n0;i<NV.length;i++)NV[i]=NV[i].map(v=>-v);for(let i=0;i<RW;i++)for(let j=0;j<C;j++){const u=n+o0+i*J+j,T_=[u,u+1,u+J,u+1,u+J+1,u+J];for(let k=0;k<6;k+=3)fl?ix.push(T_[k+1],T_[k],T_[k+2]):ix.push(T_[k],T_[k+1],T_[k+2])}}
+   const inn=G,m=G.length;
+   r=new T.BufferGeometry();for(const k in g.attributes){const s=g.attributes[k],z=s.itemSize,/* 여러 자료를 한 줄로 엮어 둔 것도 있음 */R_=s.data?s.data.array:s.array,sd=s.data?s.data.stride:z,of=s.data?s.offset:0,fp=k==='position',a=fp?new Float32Array((n+m)*z):new R_.constructor((n+m)*z);
+    for(let i=0;i<n+m;i++){const w=i<n&&fp?W.get(id[i]):undefined;for(let c=0;c<z;c++)a[i*z+c]=fp?(i>=n?lo(inn[i-n],c):w!==undefined?lo(Z[w],c):[p.getX(i),p.getY(i),p.getZ(i)][c]):i>=n&&k==='normal'&&(i-n)%J>0?(s.normalized||R_.constructor!==Float32Array?NV[i-n][c]*(R_ instanceof Int8Array?127:R_ instanceof Int16Array?32767:1)||0:NV[i-n][c]):R_[(i<n?i:nr[i-n])*sd+of+c]}
+    r.setAttribute(k,new T.BufferAttribute(a,z,fp?false:s.normalized))}
+   const I=new(n+m>65535?Uint32Array:Uint16Array)(x.count+ix.length);I.set(x.array.subarray(0,x.count));I.set(ix,x.count);r.setIndex(new T.BufferAttribute(I,1));r.boundingSphere=g.boundingSphere;r.boundingBox=g.boundingBox}}catch(e){r=g;console.warn('살 메우기',e.message)}FB.set(g,r);return r};FLESH.fill=fill;
+ const m1=merge;merge=(o,key)=>{if(o.f||!o.parts.base)return m1(o,key);const l=[];o.parts.base.traverse(q=>{if(q.isSkinnedMesh&&(q.userData.mt0||q.userData.mt)==='skin'&&!q.geometry.morphAttributes.position){const g=q.geometry,f=fill(q);if(f!==g){l.push([q,g]);q.geometry=f}}});try{return m1(o,key)}finally{for(const[q,g]of l)q.geometry=g}}}

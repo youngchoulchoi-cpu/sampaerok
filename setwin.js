@@ -1,5 +1,5 @@
 /* 설정 창: 소리 · 전투 · 계정 · 정보 네 묶음. 다른 파일이 덧붙인 줄은 지우고 여기서 한 번에 그림 */
-{const CRED=`효과음 출처: JC Sounds (CC BY 4.0), dklon (CC BY 3.0), Additional Sound FX by Will Leamon (OGA-BY 3.0), 나라 노래: 「달려라 해동이여」 「붉은 깃발 높이」 「보랏빛 맹세」 찰스(Suno로 제작) · 합창: Sonatina Symphonic Orchestra (CC Sampling Plus 1.0) · 독창·함성·얼후: sfzinstruments (CC0) · 관현악: Versilian Studios VSCO 2 CE·VCSL (CC0), 그 외 CC0 음원 · 말 모형: “Horse” by MAXDESIGN-3D (CC BY 4.0, 수정함)<br>인체 원형 MakeHuman, 기본 동작 Quaternius (모두 CC0)`;
+{const CRED=`효과음 출처: JC Sounds (CC BY 4.0), dklon (CC BY 3.0), Additional Sound FX by Will Leamon (OGA-BY 3.0), 나라 노래: 「달려라 해동이여」 「붉은 깃발 높이」 「보랏빛 맹세」 찰스(Suno로 제작) · 합창: Sonatina Symphonic Orchestra (CC Sampling Plus 1.0) · 독창·함성·얼후: sfzinstruments (CC0) · 관현악(공성전·난전 음악 포함): Versilian Studios VSCO 2 CE·VCSL (CC0) · 전투 소리: OpenGameArt 의 CC0 음원 · 대사 음성: AI 음성(Supertonic 3)으로 제작, 그 외 CC0 음원 · 말 모형: “Horse” by MAXDESIGN-3D (CC BY 4.0, 수정함)<br>인체 원형 MakeHuman, 기본 동작 Quaternius (모두 CC0)`;
 let tb='snd';const T_=[['snd','소리'],['fgt','전투'],['acc','계정'],['inf','정보']],
 sw=(on,a,k,t,d='')=>`<button class="stg" role="switch" aria-checked="${!!on}" data-a="${a}" data-k="${k}"><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><i></i></button>`,
 go=(a,k,t,d='',c='')=>`<button class="stg sgo ${c}" data-a="${a}" data-k="${k}"><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><em>›</em></button>`,

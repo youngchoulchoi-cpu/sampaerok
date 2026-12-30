@@ -106,7 +106,7 @@ const grass=()=>raw(WM.grass.material,v=>{v=rep(v,'p.x*=(.034+.044*d)*(.75+.6*fr
 /* ── 연못과 해자: 청록 물감 같던 물을 깊은 녹갈색으로 (바다는 그대로) ── */
 const water=()=>raw(WM.water,0,f=>{f=rep(f,'float sw=1.-smoothstep(.03,.09,abs(w.y+1.35));','float sw=1.-smoothstep(.03,.09,abs(w.y+1.35)),fw=step(-2.3,w.y);{vec3 k2=mix(bed*vec3(.82,.80,.72),vec3(.130,.165,.115),smoothstep(.03,.7,dp));k2=mix(k2,vec3(.030,.062,.056),smoothstep(.5,2.4,dp));k=mix(k,k2,fw*.85);}');return rep(f,'k+=vec3(.03,.09,.08)*','k+=mix(vec3(.03,.09,.08),vec3(.03,.05,.03),fw)*')});
 /* ── 하늘: 그림은 이미 펴진 값으로 읽히는데 한 번 더 펴서 어둡고 짙던 것을, 보이는 하늘에서만 바로잡음 (비치는 빛은 그대로) ── */
-const heaven=()=>{raw(sky.material,0,f=>rep(f,'if(env>.5){','if(env<.5){k=srgb(k);float hl=dot(k,vec3(.22,.70,.08));k=mix(vec3(hl),k,mix(.62,.80,smoothstep(.05,.5,d.y)));k*=mix(vec3(.93,.95,.97),vec3(.70,.76,.80),smoothstep(.10,.75,d.y));}if(env>.5){'));
+const heaven=()=>{raw(sky.material,0,f=>rep(f,'if(env>.5){','if(env<.5){k=srgb(k);float hl=dot(k,vec3(.22,.70,.08));k=mix(vec3(hl),k,.90);k*=mix(vec3(.93,.94,.96),vec3(.84,.87,.90),smoothstep(.10,.75,d.y));}if(env>.5){'));
  const st=document.createElement('style');st.textContent='html.lr #vig{background:linear-gradient(#0005,#0000 13%,#0000 80%,#0007)}';document.head.append(st);const go=()=>document.documentElement.classList.toggle('lr',LR.on);go();LR.l.push(go)};
 const safe=(n,f)=>{try{f()}catch(e){console.warn('LR '+n,e)}};
 safe('sky',heaven);

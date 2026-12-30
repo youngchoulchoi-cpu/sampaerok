@@ -33,3 +33,20 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
+
+
+== 공성전·들판 전투 소리 ==
+음악 악기 소리: VSCO 2 Community Edition (Versilian Studios) — CC0 1.0
+https://github.com/sgossner/VSCO-2-CE
+
+전투 효과음: OpenGameArt.org 의 CC0 자료를 섞고 다듬음
+https://opengameart.org/node/146863
+https://opengameart.org/node/122900
+https://opengameart.org/node/195932
+https://opengameart.org/content/crowd-shoutingspeaking-ambience
+https://opengameart.org/content/horse-trotting
+https://opengameart.org/content/battle-at-sea
+https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+
+대사 음성: AI 로 만든 목소리입니다 (Supertone Supertonic 3). 실제 사람의 녹음이 아닙니다.
+https://huggingface.co/Supertone/supertonic-3

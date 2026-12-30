@@ -8,6 +8,8 @@ var MEM=(()=>{const M=Math,U={on:true,up:new Map(),ev:0,dn:0},ua=navigator.userA
  // 기억 공간이 넉넉한 휴대폰도 화면은 작으므로, 그림은 그대로 두고 선명도 배수와 그림자 크기만 한 단계 아래로
  if(!U.lv&&tp&&ph){U.ratio=1.3;U.sh=1536}
  if(U.lv>1)Q=M.min(Q,.55);
+ // 하늘 그림: 큰 화면만 가로 8192, 그 밖에는 절반 크기 파일
+ U.sk=U.lv||tp&&ph?1:0;
  /* 먼 곳까지 미리: vis 적이 보이는 거리, mk 미리 만들어 두는 거리(달리는 앞쪽은 +25), cl 덤불·꽃, gr 풀의 반지름, gn 풀포기 수. 기기 등급이 낮을수록 덜 늘림 */
  U.far=U.lv>1?{vis:84,mk:100,cl:44,gr:25,gn:0}:U.lv||tp&&ph?{vis:110,mk:132,cl:60,gr:28,gn:15000}:{vis:120,mk:145,cl:70,gr:30,gn:18000};
  /* 느려지면 먼 것부터 한 단계씩 거둠: 2 다 보임, 1 가운데, 0 예전 거리. main.js 의 loop 가 2초마다 fps 를 알려 줌. 되돌리기는 20초 동안 넉넉할 때만, 세 번까지. 다음에 켤 때도 그 단계로 시작 */
@@ -16,7 +18,7 @@ var MEM=(()=>{const M=Math,U={on:true,up:new Map(),ev:0,dn:0},ua=navigator.userA
   let l0=2;try{const v=localStorage.getItem('far_lv');if(v!==null)l0=Math.max(0,Math.min(2,+v||0))}catch{}F.lv=2;if(l0<2)U.farSet(l0)}
  const size=t=>{const i=t.image;if(!i)return 0;const w=i.width||i.videoWidth||0,h=i.height||0;return w*h*(i.depth||1)*(t.format===T.RGFormat?2:t.format===T.RedFormat?1:4)*(t.type===T.FloatType?4:t.type===T.HalfFloatType?2:1)*(t.generateMipmaps?1.334:1)*(t.isCubeTexture?6:1)/1048576};U.size=size;
  /* ── 불러올 때부터 알맞은 크기로: 원본을 줄여 그린 뒤 원본은 놓아줌 ── */
- const KEEP=/^(sky|eye|hg\d|brow|lash|kr_|lg_num|gl_num)/,capOf=u=>{const n=String(u).split('/').pop().split('?')[0];return/^sky/.test(n)?M.max(2048,U.tx):/^(gl_|leaf|tw_dragon|lz_|ep_|rb_|pp_)/.test(n)?M.min(U.tx,1024):/_(n|r)\.(jpg|webp)$/.test(n)?M.min(U.tx,U.lv>1?256:512):U.tx};
+ const KEEP=/^(sky|eye|hg\d|brow|lash|kr_|lg_num|gl_num)/,capOf=u=>{const n=String(u).split('/').pop().split('?')[0];return/^sky/.test(n)?U.sk?M.max(2048,U.tx):8192:/^(gl_|leaf|tw_dragon|lz_|ep_|rb_|pp_)/.test(n)?M.min(U.tx,1024):/_(n|r)\.(jpg|webp)$/.test(n)?M.min(U.tx,U.lv>1?256:512):U.tx};
  const fit=(im,cap)=>{const w=im.width,h=im.height,k=cap/M.max(w,h);if(!(k<1))return im;const c=document.createElement('canvas');c.width=M.max(1,M.round(w*k));c.height=M.max(1,M.round(h*k));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);return c};
  if(U.lv>0){const l0=T.TextureLoader.prototype.load;T.TextureLoader.prototype.load=function(u,ok,pg,er){return l0.call(this,u,t=>{try{const a=t.image,b=fit(a,capOf(u));if(b!==a){t.image=b;t.needsUpdate=true;U.dn++}}catch(e){}ok&&ok(t)},pg,er)}}
  /* ── 올라간 그림의 목록과 마지막으로 쓴 때 ── */

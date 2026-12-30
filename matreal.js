@@ -17,3 +17,21 @@
  float ck=smoothstep(.045,.0,abs(n1.r-.5))*smoothstep(.42,.62,n2.g)+smoothstep(.03,.0,abs(n2.r-.47))*.6,fr=smoothstep(.50,.78,n3.g*.6+n1.b*.5),cl=smoothstep(.3,.8,n1.g);
  vec3 dp=mix(vec3(.10,.24,.33),vec3(.36,.57,.66),cl);diffuseColor.rgb=mix(dp,vec3(.72,.84,.90),clamp(ck*.75,0.,1.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.88,.93),fr*.62);roughnessFactor=mix(.10,.78,fr);}`)})}};
  buildWorld=async()=>{const r=await w0();for(const f of[lamp,flag,ice])try{f()}catch(e){console.warn('재질',e.message)}return r}}
+/* ── 옷과 갑옷: 가죽은 구김과 닳은 자국, 천은 접힌 결, 쇠는 때와 흠집. 매끈한 비닐·장난감처럼 보이던 것을 바로잡음.
+   그림 파일은 늘지 않고 이미 있는 잡음 그림만 읽음. 가볍게 하기에서는 저절로 빠짐 ── */
+if(typeof LR!=='undefined'&&LR.ok&&typeof noiseT!=='undefined'){const rep=LR.rep,F={
+ // 가죽: 굵은 구김 + 잔금, 튀어나온 곳은 닳아 밝고 거칢
+ l:['float a=texture2D(gz,vUv*.9).g,b=texture2D(gz,vUv*vec2(3.1,2.3)+.37).r,c=texture2D(gz,vUv*vec2(.55,1.9)+.6).r,e=1.-abs(c*2.-1.);gN=vec4(a,b,smoothstep(.80,.98,e),texture2D(gz,vUv*9.+.2).g);diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.55,.15))),diffuseColor.rgb,.85)*(.74+.38*a)*(.82+.32*b)*(1.-.20*gN.z);{float w=smoothstep(.50,.70,b*.55+gN.w*.45);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.45+vec3(.010,.009,.007),w*.40);}',
+  'roughnessFactor=clamp(.62+.22*gN.y-.10*gN.x+.10*gN.w,.50,.92);','textureLod(gz,vUv*.9,1.5).g*.0055+textureLod(gz,vUv*vec2(3.1,2.3)+.37,1.).r*.0010-smoothstep(.70,1.,1.-abs(textureLod(gz,vUv*vec2(.55,1.9)+.6,.5).r*2.-1.))*.0013'],
+ // 천: 느슨한 접힘과 바랜 얼룩
+ c:['float a=texture2D(gz,vUv*vec2(1.1,.42)).g,b=texture2D(gz,vUv*2.1+.4).r;gN=vec4(a,b,0.,0.);diffuseColor.rgb*=(.80+.28*a)*(.88+.20*b);',
+  'roughnessFactor=clamp(roughnessFactor*.9+.10+.10*gN.y,.3,1.);','textureLod(gz,vUv*vec2(1.1,.42),2.).g*.006+textureLod(gz,vUv*vec2(2.2,1.3)+.3,1.5).r*.0014'],
+ // 쇠·금: 틈에 낀 때, 고르지 않은 윤, 가는 흠집
+ m:['float a=texture2D(gz,vUv*.55).g,b=texture2D(gz,vUv*2.3+.4).r,c=texture2D(gz,vUv*vec2(.7,9.)).r;gN=vec4(a,b,c,0.);diffuseColor.rgb*=(.70+.42*a)*(.84+.28*b);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.42,.36,.30),smoothstep(.62,.80,b*.6+a*.4)*.32);',
+  'roughnessFactor=clamp(roughnessFactor*(.78+.62*gN.y)+.10*smoothstep(.60,.72,gN.z),.12,.95);','']},
+ put=(m,t)=>{if(!m||!m.isMeshStandardMaterial||!m.map||m.lr_)return m;const[c,r,h]=F[t];if(t==='l')m.envMapIntensity=Math.min(m.envMapIntensity,.7);/* 본래 셰이더가 다르면 열쇠도 다르게: 등급 물들임·망토 안감이 서로 섞이지 않게 */let kh=7;for(const c of String(m.onBeforeCompile))kh=(kh*31+c.charCodeAt(0))|0;LR.std(m,'gr'+t+kh,s=>{s.uniforms.gz={value:noiseT};let f='uniform sampler2D gz;vec4 gN;\n'+s.fragmentShader;if(h&&!f.includes('vec3 lrB('))f=rep(f,'void main() {',LR.BUMP+'void main() {');
+  f=rep(f,'#include <color_fragment>','#include <color_fragment>\n{'+c+'}');f=rep(f,'#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+r);if(t==='l')f=rep(f,'#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular*=.55+.35*gN.w;reflectedLight.indirectSpecular*=.75;');if(h)f=rep(f,'#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float h='+h+';normal=lrB(normal,h,smoothstep(16.,5.,length(vViewPosition)));}');s.fragmentShader=f});return m};
+ const K={leather:'l',cloth:'c',silk:'c',cape:'c',felt:'c',steel:'m',gold:'m',scale:'m',brig:'c',lace:'m'};
+ const m0=mat;mat=function(m,...a){return K[m]?put(m0(m,...a),K[m]):m0(m,...a)};
+ if(typeof SUT!=='undefined'&&SUT.mat){const s0=SUT.mat,Z=k=>/^lea|^iron$/.test(k)?'l':/^(silk2?|ink|tun2?|wool|wolB|cot|ram|cord|coat)$/.test(k)?'c':/^(lam|sca)$/.test(k)?'m':0;SUT.mat=(k,...a)=>{const z=Z(k),m=s0(k,...a);return z?put(m,z):m}}
+ LR.put=put}
